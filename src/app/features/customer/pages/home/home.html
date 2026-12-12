@@ -1,0 +1,132 @@
+@if (vp.phone()) {
+  <div class="space-y-6 px-4 pb-4 pt-4">
+    <section class="relative overflow-hidden rounded-[28px] bg-forest-900 p-5 text-white">
+      <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-marigold-500/20 blur-2xl"></div>
+      <p class="text-sm text-white/70">Welcome to</p>
+      <h1 class="font-display text-[1.7rem] font-extrabold leading-tight">{{ hotel().name }}</h1>
+      @if (hotel().tagline) { <p class="mt-1 text-sm text-white/70">{{ hotel().tagline }}</p> }
+      <p class="mt-3 inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold"><i class="fa-solid fa-chair text-marigold-400"></i> Table {{ cart.table() }}</p>
+      <div class="mt-4 grid grid-cols-[1fr_auto] gap-2.5">
+        <a [routerLink]="base() + '/menu'" class="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-marigold-400 font-display font-extrabold text-forest-950 active:scale-[.98]"><i class="fa-solid fa-utensils text-sm"></i> Open the menu</a>
+        <button type="button" (click)="callWaiter()" class="grid h-12 w-12 place-items-center rounded-2xl bg-white/12 text-lg active:scale-95" aria-label="Call a waiter"><i class="fa-solid fa-bell"></i></button>
+      </div>
+    </section>
+
+    @if (orders.outbox().length) {
+      <a [routerLink]="base() + '/orders'" class="flex items-center gap-3 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm font-semibold text-chili-600"><i class="fa-solid fa-cloud-arrow-up"></i> {{ orders.outbox().length }} order not sent yet. Tap to check.</a>
+    }
+    @if (running().length) {
+      <a [routerLink]="base() + '/orders'" class="block rounded-2xl border border-line bg-white p-4">
+        <p class="text-xs font-bold uppercase tracking-wide text-muted">In progress</p>
+        @for (o of running(); track o.pk) {
+          <p class="mt-1.5 flex items-center justify-between text-sm font-semibold">
+            <span>{{ o.id }}</span>
+            <span class="rounded-full px-3 py-1 text-xs font-bold" [class]="o.status === 'preparing' ? 'bg-marigold-300/50 text-marigold-600' : 'bg-paper text-muted'">{{ o.status === 'preparing' ? 'Preparing' : o.seen ? 'Received' : 'Sent' }}</span>
+          </p>
+        }
+      </a>
+    }
+
+    <section aria-label="Categories">
+      <h2 class="text-lg font-extrabold">Categories</h2>
+      <ul class="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1">
+        @for (c of categories(); track c.id) {
+          <li class="shrink-0">
+            <a [routerLink]="base() + '/menu'" [queryParams]="{ cat: c.id }" class="flex w-24 flex-col items-center rounded-3xl p-3 text-center active:scale-95" [style.background]="c.tint">
+              <img [src]="cover(c)" alt="" width="64" height="64" class="h-16 w-16 object-contain" />
+              <span class="mt-1.5 text-xs font-bold leading-tight">{{ c.name }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section aria-label="Popular dishes">
+      <h2 class="text-lg font-extrabold">Most ordered</h2>
+      <div class="mt-3 space-y-3">
+        @for (d of popular(); track d.id) { <app-dish-card [dish]="d" layout="row" /> }
+      </div>
+    </section>
+  </div>
+} @else {
+<app-hero-slider />
+
+<section class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20" aria-labelledby="cats-title">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 id="cats-title" class="text-3xl font-extrabold sm:text-4xl">What are you in the mood for?</h2>
+      <p class="mt-2 max-w-xl text-muted">Pick a category and jump straight to those dishes.</p>
+    </div>
+    <a [routerLink]="base() + '/menu'" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-forest-900 px-5 text-sm font-bold text-forest-900 transition hover:bg-forest-900 hover:text-white">
+      Full menu <i class="fa-solid fa-arrow-right text-xs"></i>
+    </a>
+  </div>
+
+  <ul class="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-7">
+    @for (c of categories(); track c.id) {
+      <li>
+        <a
+          [routerLink]="base() + '/menu'"
+          [queryParams]="{ cat: c.id }"
+          class="group flex h-full flex-col items-center rounded-[28px] p-4 text-center transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(12,53,48,.45)]"
+          [style.background]="c.tint"
+        >
+          <img [src]="cover(c)" alt="" width="120" height="120" loading="lazy" class="h-24 w-24 object-contain transition duration-500 group-hover:rotate-12 group-hover:scale-110 sm:h-28 sm:w-28" />
+          <span class="mt-3 font-display text-[1.02rem] font-bold leading-tight">{{ c.name }}</span>
+          <span class="mt-0.5 text-xs text-ink/60">{{ c.count }} dishes</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="bg-white py-16 lg:py-20" aria-labelledby="popular-title">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <h2 id="popular-title" class="text-3xl font-extrabold sm:text-4xl">Most ordered at this hotel</h2>
+    <p class="mt-2 max-w-xl text-muted">The dishes guests add again and again.</p>
+  </div>
+  <div class="no-scrollbar mx-auto mt-9 flex max-w-7xl snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:px-8 lg:grid lg:grid-cols-3 lg:overflow-visible xl:gap-5">
+    @for (d of popular(); track d.id) {
+      <div class="w-[17rem] shrink-0 snap-start sm:w-[19rem] lg:w-auto">
+        <app-dish-card [dish]="d" layout="tile" />
+      </div>
+    }
+  </div>
+</section>
+
+<section id="how" class="relative scroll-mt-16 overflow-hidden bg-forest-900 py-16 text-white lg:py-24" aria-labelledby="how-title">
+  <div class="pointer-events-none absolute -left-24 top-10 h-96 w-96 rounded-full bg-marigold-500/15 blur-3xl"></div>
+  <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+    <div class="order-2 lg:order-1">
+      <h2 id="how-title" class="text-3xl font-extrabold sm:text-4xl lg:text-5xl">From scan to bill in four steps</h2>
+      <ol class="relative mt-10 space-y-8 before:absolute before:bottom-4 before:left-[21px] before:top-4 before:w-px before:bg-white/20">
+        @for (s of steps; track s.title; let i = $index) {
+          <li class="relative flex gap-5">
+            <span class="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-marigold-400 font-display text-lg font-extrabold text-forest-950 ring-8 ring-forest-900">{{ i + 1 }}</span>
+            <div>
+              <h3 class="flex items-center gap-2 font-display text-xl font-bold"><i class="fa-solid {{ s.icon }} text-sm text-marigold-400"></i>{{ s.title }}</h3>
+              <p class="mt-1 max-w-md leading-relaxed text-white/70">{{ s.text }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+    <div class="order-1 lg:order-2">
+      <app-qr-art [table]="cart.table() || 1" />
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+  <div class="flex flex-col items-center justify-between gap-6 rounded-[32px] bg-marigold-400 px-7 py-10 text-center text-forest-950 sm:flex-row sm:px-12 sm:text-left">
+    <div>
+      <h2 class="text-3xl font-extrabold sm:text-4xl">Table {{ cart.table() }} is ready when you are.</h2>
+      <p class="mt-1.5 text-forest-950/75">Start with a drink while you decide.</p>
+    </div>
+    <a [routerLink]="base() + '/menu'" class="inline-flex h-14 shrink-0 items-center gap-2 rounded-2xl bg-forest-900 px-8 font-display text-lg font-extrabold text-white transition hover:bg-forest-800">
+      Open the menu <i class="fa-solid fa-arrow-right text-sm"></i>
+    </a>
+  </div>
+</section>
+
+}

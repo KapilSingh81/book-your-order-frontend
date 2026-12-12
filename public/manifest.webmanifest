@@ -1,0 +1,19 @@
+{
+  "name": "Book Your Order",
+  "short_name": "Book Order",
+  "description": "Scan the QR on your table, browse the menu and order from your phone.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c3530",
+  "theme_color": "#0c3530",
+  "lang": "en",
+  "categories": ["food", "restaurants"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

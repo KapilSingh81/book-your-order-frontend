@@ -1,0 +1,127 @@
+<main class="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-16 pt-5 sm:px-6">
+  <h1 class="sr-only">Counter</h1>
+
+  <!-- numbers -->
+  <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Summary">
+    <div class="rounded-2xl p-4" [class]="orders.newOrders().length ? 'ring-2 ring-marigold-500 bg-marigold-300/40' : 'bg-white ring-1 ring-line'">
+      <p class="text-sm font-semibold text-muted">New orders</p>
+      <p class="font-display text-3xl font-extrabold tabular-nums">{{ orders.newOrders().length }}</p>
+    </div>
+    <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
+      <p class="text-sm font-semibold text-muted">Preparing</p>
+      <p class="font-display text-3xl font-extrabold tabular-nums">{{ orders.cooking().length }}</p>
+    </div>
+    <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
+      <p class="text-sm font-semibold text-muted">Tables in use</p>
+      <p class="font-display text-3xl font-extrabold tabular-nums">{{ occupied() }}<span class="text-lg font-bold text-muted"> / {{ tableCount() }}</span></p>
+    </div>
+    <div class="rounded-2xl bg-forest-900 p-4 text-white">
+      <p class="text-sm font-semibold text-white/65">Today's sales</p>
+      <p class="font-display text-3xl font-extrabold tabular-nums text-marigold-400">{{ orders.todaySales() | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</p>
+    </div>
+  </section>
+
+  <!-- waiter and bill requests -->
+  @if (orders.pendingAlerts().length) {
+    <section class="mt-4 flex flex-wrap gap-2" aria-label="Requests from tables" aria-live="polite">
+      @for (a of orders.pendingAlerts(); track a.id) {
+        <div class="flex items-center gap-3 rounded-2xl bg-chili-500 py-2 pl-4 pr-2 text-white shadow">
+          <i class="fa-solid" [class]="a.type === 'bill' ? 'fa-receipt' : 'fa-bell'"></i>
+          <span class="text-sm font-bold">Table {{ a.table }}{{ a.guestName ? ' (' + a.guestName + ')' : '' }} {{ a.type === 'bill' ? 'wants the bill' : 'called a waiter' }}</span>
+          <span class="text-xs text-white/75">{{ minutesAgo(a.at) }} min ago</span>
+          @if (a.type === 'bill') {
+            <button type="button" (click)="selected.set(a.table)" class="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-chili-600 hover:bg-marigold-300">Open bill</button>
+          }
+          <button type="button" (click)="orders.resolveAlert(a.id)" class="rounded-xl bg-white/20 px-3 py-1.5 text-xs font-bold hover:bg-white/30">Done</button>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- tabs -->
+  <div class="mt-5 flex items-center gap-2" role="tablist" aria-label="Counter views">
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'orders'" (click)="tab.set('orders')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'orders' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
+      <i class="fa-solid fa-list-check mr-1.5"></i>Orders
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'tables'" (click)="tab.set('tables')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'tables' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
+      <i class="fa-solid fa-chair mr-1.5"></i>Tables and bills
+    </button>
+  </div>
+
+  @if (tab() === 'orders') {
+  <div class="mt-3 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="How to arrange orders">
+    <span class="font-semibold text-muted">Arrange</span>
+    <button type="button" (click)="orders.grouped.set(true)" [attr.aria-pressed]="orders.grouped()" class="h-9 rounded-full px-4 font-bold transition" [class]="orders.grouped() ? 'bg-marigold-400 text-forest-950' : 'bg-white ring-1 ring-line'">By table and customer</button>
+    <button type="button" (click)="orders.grouped.set(false)" [attr.aria-pressed]="!orders.grouped()" class="h-9 rounded-full px-4 font-bold transition" [class]="!orders.grouped() ? 'bg-marigold-400 text-forest-950' : 'bg-white ring-1 ring-line'">By time</button>
+  </div>
+    <div class="mt-4 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <!-- new -->
+      <section aria-labelledby="col-new" class="rounded-[28px] bg-marigold-300/25 p-3 ring-1 ring-marigold-500/30">
+        <h2 id="col-new" class="flex items-center justify-between px-2 pb-3 pt-1 font-display text-lg font-extrabold">
+          New orders <span class="grid h-7 min-w-7 place-items-center rounded-full bg-marigold-500 px-2 text-sm text-forest-950">{{ orders.newOrders().length }}</span>
+        </h2>
+        <div class="space-y-3">
+          @for (g of orders.groups(orders.newOrders()); track g.key) {
+          @if (g.label) { <p class="col-span-full flex items-center gap-2 px-1 pt-1 text-sm font-bold"><span class="rounded-full bg-forest-800 px-3 py-1 text-white">{{ g.label }}</span><span class="opacity-80"><i class="fa-solid fa-user mr-1 text-xs"></i>{{ g.sub }}</span></p> }
+          @for (o of g.orders; track o.id) { <app-order-ticket [order]="o" mode="counter" /> }
+        }
+          @empty { <p class="rounded-2xl bg-white/70 px-4 py-10 text-center text-sm text-muted">No new orders. When a guest sends one, it shows up here with a sound.</p> }
+        </div>
+      </section>
+
+      <!-- kitchen -->
+      <section aria-labelledby="col-kitchen" class="rounded-[28px] bg-white p-3 ring-1 ring-line">
+        <h2 id="col-kitchen" class="flex items-center justify-between px-2 pb-3 pt-1 font-display text-lg font-extrabold">
+          Preparing <span class="grid h-7 min-w-7 place-items-center rounded-full bg-paper px-2 text-sm">{{ orders.cooking().length }}</span>
+        </h2>
+        <div class="space-y-3">
+          @for (g of orders.groups(orders.cooking()); track g.key) {
+          @if (g.label) { <p class="col-span-full flex items-center gap-2 px-1 pt-1 text-sm font-bold"><span class="rounded-full bg-forest-800 px-3 py-1 text-white">{{ g.label }}</span><span class="opacity-80"><i class="fa-solid fa-user mr-1 text-xs"></i>{{ g.sub }}</span></p> }
+          @for (o of g.orders; track o.id) { <app-order-ticket [order]="o" mode="counter" /> }
+        }
+          @if (!orders.cooking().length) { <p class="rounded-2xl bg-paper px-4 py-10 text-center text-sm text-muted">Nothing is being cooked right now.</p> }
+        </div>
+      </section>
+
+      <!-- ready -->
+      <section aria-labelledby="col-ready" class="rounded-[28px] bg-leaf/10 p-3 ring-1 ring-leaf/25 md:col-span-2 xl:col-span-1">
+        <h2 id="col-ready" class="flex items-center justify-between px-2 pb-3 pt-1 font-display text-lg font-extrabold">
+          Served <span class="grid h-7 min-w-7 place-items-center rounded-full bg-leaf px-2 text-sm text-white">{{ orders.served().length }}</span>
+        </h2>
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-1">
+          @for (g of orders.groups(orders.served()); track g.key) {
+          @if (g.label) { <p class="col-span-full flex items-center gap-2 px-1 pt-1 text-sm font-bold"><span class="rounded-full bg-forest-800 px-3 py-1 text-white">{{ g.label }}</span><span class="opacity-80"><i class="fa-solid fa-user mr-1 text-xs"></i>{{ g.sub }}</span></p> }
+          @for (o of g.orders; track o.id) { <app-order-ticket [order]="o" mode="counter" /> }
+        }
+          @empty { <p class="rounded-2xl bg-white/70 px-4 py-10 text-center text-sm text-muted md:col-span-2 xl:col-span-1">Served orders that are not paid yet stay here.</p> }
+        </div>
+      </section>
+    </div>
+  } @else {
+    <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      @for (t of orders.tables(); track t.number) {
+        <li>
+          <button type="button" (click)="selected.set(t.number)" class="flex h-full w-full flex-col items-start rounded-3xl border-2 p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg" [class]="stateStyle[t.state]">
+            <span class="flex w-full items-center justify-between">
+              <span class="font-display text-3xl font-extrabold leading-none">{{ t.number }}</span>
+              @if (t.state === 'bill') { <span class="ring grid h-7 w-7 place-items-center rounded-full bg-chili-500 text-xs text-white"><i class="fa-solid fa-receipt"></i></span> }
+            </span>
+            <span class="mt-3 text-sm font-bold">{{ stateLabel[t.state] }}</span>
+            @if (t.guests.length) { <span class="text-xs font-semibold text-forest-800"><i class="fa-solid fa-users mr-1"></i>{{ t.guests.length }} {{ t.guests.length === 1 ? 'guest' : 'guests' }} · {{ t.seats }} seats</span> }
+            <span class="text-xs text-muted">
+              @if (t.state === 'free') { Tap to view } @else { {{ t.items }} {{ t.items === 1 ? 'item' : 'items' }} &middot; {{ t.total | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} }
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+      <span><i class="fa-solid fa-square mr-1 text-line"></i>Free</span>
+      <span><i class="fa-solid fa-square mr-1 text-marigold-500"></i>Eating</span>
+      <span><i class="fa-solid fa-square mr-1 text-chili-500"></i>Wants the bill</span>
+      <span><i class="fa-solid fa-square mr-1 text-leaf"></i>Paid, not cleared</span>
+    </p>
+  }
+</main>
+
+<app-table-drawer [table]="selected()" (closed)="selected.set(null)" />

@@ -1,0 +1,75 @@
+<div class="flex min-h-dvh flex-col">
+  <app-header />
+  <main
+    class="flex-1 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0"
+    [class]="isHome() ? 'md:pt-0' : 'md:pt-16'"
+  >
+    @if (menu.loaded() && menu.slug() === slug()) {
+      <router-outlet />
+    } @else if (menu.error()) {
+      <div class="mx-auto grid min-h-[60vh] max-w-lg place-items-center px-6 text-center">
+        <div>
+          <img src="images/dishes/_plate.svg" alt="" class="mx-auto h-32 w-32 opacity-80" />
+          <h1 class="mt-4 text-2xl font-extrabold">We could not open this menu</h1>
+          <p class="mt-2 text-muted">{{ menu.error() }}</p>
+          <button type="button" (click)="retry()" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-forest-900 px-7 font-bold text-white hover:bg-forest-800">Try again</button>
+        </div>
+      </div>
+    } @else {
+      <div class="grid min-h-[60vh] place-items-center text-muted" role="status"><span><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Loading the menu</span></div>
+    }
+  </main>
+  @if (!vp.phone()) { <app-footer /> }
+</div>
+
+@if (showBar()) {
+  <button
+    type="button"
+    (click)="cart.open()"
+    class="pop fixed inset-x-3 bottom-[calc(4.9rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 rounded-2xl bg-forest-900 px-4 py-3 text-left text-white shadow-[0_14px_36px_rgba(7,38,34,.45)] ring-1 ring-white/10 transition hover:bg-forest-800 md:inset-x-auto md:bottom-8 md:right-8 md:w-[380px] md:px-5 md:py-3.5 print:hidden"
+  >
+    <span class="flex items-center gap-3">
+      <span class="grid h-9 w-9 place-items-center rounded-full bg-marigold-400 text-forest-950"><i class="fa-solid fa-bag-shopping"></i></span>
+      <span>
+        <span class="block text-sm font-bold leading-tight">{{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }} added</span>
+        <span class="block text-xs text-white/65">Table {{ cart.table() }}</span>
+      </span>
+    </span>
+    <span class="flex items-center gap-2 font-display text-base font-bold">
+      {{ cart.subtotal() | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
+      <span class="text-sm font-semibold text-marigold-400">View <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></span>
+    </span>
+  </button>
+}
+
+<!-- Phone: app jaisa bottom tab bar -->
+<nav class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden" aria-label="App">
+  <ul class="mx-auto grid max-w-md grid-cols-4">
+    <li>
+      <a [routerLink]="menu.base()" routerLinkActive="active-tab" [routerLinkActiveOptions]="{ exact: true }" class="tab">
+        <span class="pill"><i class="fa-solid fa-house"></i></span><span class="lbl">Home</span>
+      </a>
+    </li>
+    <li>
+      <a [routerLink]="menu.base() + '/menu'" routerLinkActive="active-tab" class="tab">
+        <span class="pill"><i class="fa-solid fa-utensils"></i></span><span class="lbl">Menu</span>
+      </a>
+    </li>
+    <li>
+      <a [routerLink]="menu.base() + '/orders'" routerLinkActive="active-tab" class="tab">
+        <span class="pill relative"><i class="fa-solid fa-bell-concierge"></i>
+          @if (activeCount() > 0) { <span class="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-chili-500 px-1 text-[10px] font-bold text-white">{{ activeCount() }}</span> }
+        </span><span class="lbl">Orders</span>
+      </a>
+    </li>
+    <li>
+      <a [routerLink]="menu.base() + '/bill'" routerLinkActive="active-tab" class="tab">
+        <span class="pill relative"><i class="fa-solid fa-receipt"></i>
+          @if (billDue()) { <span class="absolute -right-1 top-0 h-2.5 w-2.5 rounded-full bg-marigold-500 ring-2 ring-white"></span> }
+        </span><span class="lbl">Bill</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<app-cart-drawer />

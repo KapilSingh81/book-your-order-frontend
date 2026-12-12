@@ -1,0 +1,158 @@
+<div
+  class="fixed inset-0 z-50 transition-[visibility] print:hidden"
+  [class]="cart.drawerOpen() ? 'visible' : 'invisible delay-300'"
+>
+  <div
+    class="absolute inset-0 bg-forest-950/60 backdrop-blur-[2px] transition-opacity duration-300"
+    [class]="cart.drawerOpen() ? 'opacity-100' : 'opacity-0'"
+    (click)="cart.close()"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-title"
+    class="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl transition-transform duration-300 ease-out md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[470px] md:rounded-none md:rounded-l-[28px]"
+    [class]="cart.drawerOpen() ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-y-0 md:translate-x-full'"
+  >
+    <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+      <div>
+        <h2 id="cart-title" class="font-display text-xl font-extrabold">Your order</h2>
+        <p class="text-sm text-muted">{{ cart.table() ? 'Table ' + cart.table() : 'Choose your table' }} · {{ round() > 1 ? 'Order ' + round() + ' · ' : '' }} {{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}</p>
+      </div>
+      <button #closeBtn type="button" (click)="cart.close()" class="grid h-10 w-10 place-items-center rounded-full bg-paper hover:bg-line" aria-label="Close your order">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    @if (cart.detailed().length === 0) {
+      <div class="grid flex-1 place-items-center px-6 py-14 text-center">
+        <div>
+          <img src="images/dishes/masala-chai.svg" alt="" class="mx-auto h-36 w-36 opacity-90" />
+          <h3 class="mt-4 font-display text-lg font-bold">Nothing here yet</h3>
+          <p class="mx-auto mt-1 max-w-[16rem] text-sm text-muted">Add a few dishes from the menu and they will show up here.</p>
+          <a [routerLink]="base() + '/menu'" (click)="cart.close()" class="mt-5 inline-flex h-11 items-center rounded-full bg-forest-900 px-6 text-sm font-bold text-white hover:bg-forest-800">Browse the menu</a>
+        </div>
+      </div>
+    } @else {
+      <div class="flex-1 overflow-y-auto px-5 py-2">
+        <ul class="divide-y divide-line">
+          @for (l of cart.detailed(); track l.id + l.p) {
+            <li class="flex items-center gap-3 py-3.5" [class.opacity-60]="!l.dish.available">
+              <img [src]="image(l.dish)" alt="" class="h-16 w-16 shrink-0 rounded-2xl bg-paper object-contain p-1" [class.grayscale]="!l.dish.available" width="64" height="64" />
+              <div class="min-w-0 flex-1">
+                <p class="flex items-center gap-2 font-semibold leading-snug">
+                  <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="l.dish.veg ? 'bg-leaf' : 'bg-red-700'"></span>
+                  <span class="truncate">{{ l.dish.name }}</span>
+                  @if (l.dish.portions.length > 1 || l.portion.label !== 'Regular') { <span class="shrink-0 rounded-full bg-paper px-2 py-0.5 text-xs font-bold text-forest-800">{{ l.portion.label }}</span> }
+                </p>
+                @if (l.dish.available) {
+                  <p class="text-sm text-muted">{{ l.portion.price | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} each</p>
+                } @else {
+                  <p class="text-sm font-bold text-chili-600"><i class="fa-solid fa-ban mr-1 text-xs"></i>Currently unavailable</p>
+                }
+              </div>
+              @if (!l.dish.available) {
+                <button type="button" (click)="cart.remove(l.id, l.p)" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-chili-500 px-3 text-sm font-bold text-chili-600 hover:bg-chili-500/10"><i class="fa-solid fa-trash text-xs"></i> Remove</button>
+              } @else {
+              <div class="text-right">
+                <div class="inline-flex h-9 items-center rounded-full bg-marigold-400 font-bold text-forest-950">
+                  <button type="button" (click)="cart.dec(l.id, l.p)" class="grid h-9 w-9 place-items-center rounded-full hover:bg-marigold-500/40" [attr.aria-label]="'Remove one ' + l.dish.name"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                  <span class="min-w-5 text-center text-sm tabular-nums">{{ l.qty }}</span>
+                  <button type="button" (click)="cart.inc(l.id, l.p)" class="grid h-9 w-9 place-items-center rounded-full hover:bg-marigold-500/40" [attr.aria-label]="'Add one more ' + l.dish.name"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                </div>
+                <p class="mt-1 text-sm font-bold tabular-nums">{{ l.portion.price * l.qty | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</p>
+              </div>
+              }
+            </li>
+          }
+        </ul>
+
+        <label class="mt-3 block">
+          <span class="text-sm font-semibold">Cooking instructions</span>
+          <textarea
+            rows="2"
+            maxlength="140"
+            [value]="cart.note()"
+            (input)="cart.note.set($any($event.target).value)"
+            placeholder="Less spicy, no onion, extra chutney"
+            class="mt-1.5 w-full resize-none rounded-2xl border border-line bg-paper px-4 py-3 text-sm outline-none transition focus:border-forest-700 focus:bg-white"
+          ></textarea>
+        </label>
+
+        @if (suggestions().length) {
+          <div class="mt-4 rounded-2xl bg-marigold-300/25 p-3">
+            <p class="text-sm font-bold text-forest-900">Goes well with your order</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              @for (d of suggestions(); track d.id) {
+                <button type="button" (click)="cart.add(d.id, firstPortion(d))" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold shadow-sm ring-1 ring-line transition hover:ring-forest-700 active:scale-95">
+                  <i class="fa-solid fa-plus text-[10px]"></i>{{ d.name }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="mt-4 rounded-2xl border border-line p-4">
+          <p class="text-sm font-bold">Who is ordering?</p>
+          <p class="text-xs text-muted">Each person at the table gets their own orders and bill share, all on one table.</p>
+          @if (!cart.table()) {
+            <p class="mt-3 text-sm font-semibold text-chili-600">Choose your table number</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              @for (t of tableList(); track t.number) {
+                <button type="button" (click)="cart.setTable(t.number)" class="h-9 min-w-9 rounded-full border border-line px-3 text-sm font-bold hover:border-forest-700">{{ t.number }}</button>
+              }
+            </div>
+          }
+          <label class="mt-3 block">
+            <span class="text-sm font-semibold">Your name</span>
+            <input type="text" autocomplete="given-name" maxlength="24" placeholder="e.g. Rohan" [value]="me.guest().name" (input)="me.update({ name: $any($event.target).value })" class="mt-1.5 h-11 w-full rounded-2xl border border-line bg-paper px-4 text-sm outline-none transition focus:border-forest-700 focus:bg-white" />
+          </label>
+          @if (seats().length) {
+            <p class="mt-3 text-sm font-semibold">Your seat <span class="font-normal text-muted">(optional)</span></p>
+            <div class="mt-1.5 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Your seat">
+              @for (n of seats(); track n) {
+                <button type="button" role="radio" [attr.aria-checked]="me.guest().seat === n" (click)="me.update({ seat: me.guest().seat === n ? null : n })" class="grid h-9 w-9 place-items-center rounded-full border text-sm font-bold transition" [class]="me.guest().seat === n ? 'border-forest-900 bg-forest-900 text-white' : 'border-line hover:border-forest-700'">{{ n }}</button>
+              }
+            </div>
+          }
+        </div>
+
+        @if (existing() > 0) {
+          <p class="mt-3 rounded-2xl bg-forest-900/5 px-4 py-3 text-sm text-forest-800">
+            <i class="fa-solid fa-receipt mr-1.5"></i>
+            You already have {{ existing() }} {{ existing() === 1 ? 'item' : 'items' }} on the bill. This goes to the kitchen as a new order for you.
+          </p>
+        }
+        @if (others().length) {
+          <p class="mt-2 text-xs text-muted"><i class="fa-solid fa-users mr-1"></i>Also at this table: {{ others().length }} other {{ others().length === 1 ? 'guest' : 'guests' }}</p>
+        }
+      </div>
+
+      <div class="border-t border-line bg-white px-5 pb-5 pt-4">
+        <dl class="space-y-1.5 text-sm">
+          <div class="flex justify-between"><dt class="text-muted">Item total</dt><dd class="tabular-nums">{{ cart.totals().subtotal | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">GST ({{ menu.hotel().taxRate * 100 }}%)</dt><dd class="tabular-nums">{{ cart.totals().tax | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          <div class="flex justify-between border-t border-dashed border-line pt-2 font-display text-lg font-extrabold"><dt>To pay</dt><dd class="tabular-nums">{{ cart.totals().total | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+        </dl>
+        @if (cart.unavailable().length) {
+          <p class="mt-3 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm text-chili-600" role="alert">
+            <i class="fa-solid fa-circle-exclamation mr-1.5"></i>{{ cart.unavailable().length === 1 ? 'One dish is' : 'Some dishes are' }} currently unavailable.
+            <button type="button" (click)="cart.removeUnavailable()" class="ml-1 font-bold underline">Remove {{ cart.unavailable().length === 1 ? 'it' : 'them' }}</button> to place your order.
+          </p>
+        }
+        @if (menu.hotel().geoMode !== 'off') {
+          <p class="mt-3 rounded-2xl bg-forest-900/5 px-4 py-3 text-xs text-forest-900"><i class="fa-solid fa-location-dot mr-1.5"></i>This hotel checks that you are inside. Allow location when your phone asks.</p>
+        }
+        @if (error()) {
+          <p class="mt-3 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm text-chili-600" role="alert"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>{{ error() }}</p>
+        }
+        <button type="button" (click)="placeOrder()" [disabled]="!cart.table() || placing() || cart.unavailable().length > 0 || cart.orderable().length === 0" class="mt-4 disabled:opacity-50 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-marigold-400 font-display text-lg font-extrabold text-forest-950 shadow-[0_8px_0_-2px_#c98600] transition hover:bg-marigold-300 active:translate-y-1 active:shadow-none">
+          {{ placing() ? 'Sending...' : 'Place order' }} <i class="fa-solid fa-arrow-right text-sm"></i>
+        </button>
+        <p class="mt-2.5 text-center text-xs text-muted">You pay after your meal. Nothing is charged now.</p>
+      </div>
+    }
+  </aside>
+</div>

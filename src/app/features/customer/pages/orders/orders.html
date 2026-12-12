@@ -1,0 +1,155 @@
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-8 lg:py-12">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-extrabold sm:text-4xl">My orders</h1>
+      <p class="mt-1 text-muted">{{ cart.table() ? 'Table ' + cart.table() + '. ' : '' }}This page updates by itself as the kitchen works.</p>
+    </div>
+    <button type="button" (click)="callWaiter()" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-forest-900 px-5 text-sm font-bold text-forest-900 transition hover:bg-forest-900 hover:text-white">
+      <i class="fa-solid fa-bell"></i> Call a waiter
+    </button>
+  </div>
+
+  @if (orders.syncError()) {
+    <p class="mt-5 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm text-chili-600" role="alert"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>{{ orders.syncError() }}</p>
+  }
+
+  @for (p of orders.outbox(); track p.rid) {
+    <section class="mt-5 rounded-[24px] border-2 border-dashed border-chili-500/60 bg-chili-500/5 p-4" role="alert">
+      <p class="flex items-center gap-2 font-display font-extrabold text-chili-600"><i class="fa-solid fa-cloud-arrow-up"></i> Not sent yet</p>
+      <p class="mt-1 text-sm text-ink/80">Saved on your phone. We keep trying and it goes to the hotel as soon as the connection is back.</p>
+      <ul class="mt-2 text-sm">
+        @for (l of p.lines; track $index) { <li><b class="tabular-nums">{{ l.qty }} &times;</b> {{ l.name }} <span class="text-muted">· {{ l.portion }}</span></li> }
+      </ul>
+      <div class="mt-3 flex gap-2">
+        <button type="button" (click)="orders.flush()" [disabled]="orders.flushing()" class="h-10 flex-1 rounded-xl bg-forest-900 text-sm font-bold text-white disabled:opacity-60">{{ orders.flushing() ? 'Sending...' : 'Send now' }}</button>
+        <button type="button" (click)="orders.discardPending(p.rid)" class="h-10 rounded-xl px-4 text-sm font-bold text-chili-600 ring-1 ring-chili-500/40">Discard</button>
+      </div>
+    </section>
+  }
+  @for (f of orders.failed(); track f.rid) {
+    <section class="mt-5 rounded-[24px] bg-chili-500/10 p-4 text-sm" role="alert">
+      <p class="font-bold text-chili-600"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>This order was not placed</p>
+      <p class="mt-1">{{ f.message }}</p>
+      <ul class="mt-2">@for (l of f.lines; track $index) { <li>{{ l.qty }} &times; {{ l.name }} · {{ l.portion }}</li> }</ul>
+      <button type="button" (click)="orders.dismissFailed(f.rid)" class="mt-3 h-9 rounded-xl px-4 text-sm font-bold ring-1 ring-chili-500/40">OK</button>
+    </section>
+  }
+  @for (o of orders.myVoided(); track o.pk) {
+    <section class="mt-5 rounded-[24px] border border-line bg-white p-4 text-sm opacity-80">
+      <p class="font-bold text-chili-600"><i class="fa-solid fa-ban mr-1.5"></i>{{ o.id }} was cancelled by the hotel</p>
+      <p class="mt-1 text-muted">{{ o.voidReason || 'Please ask the staff if you have questions.' }}</p>
+    </section>
+  }
+
+  @if (orders.tableOrders().length === 0 && orders.outbox().length === 0) {
+    <div class="mt-10 grid place-items-center rounded-[32px] border border-dashed border-line bg-white px-6 py-20 text-center">
+      <div>
+        <img src="images/dishes/paneer-butter-masala.svg" alt="" class="mx-auto h-40 w-40" />
+        <h2 class="mt-4 text-2xl font-extrabold">No orders at this table yet</h2>
+        <p class="mx-auto mt-1 max-w-sm text-muted">Orders you send to the counter appear here with live progress.</p>
+        <a [routerLink]="base() + '/menu'" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-marigold-400 px-7 font-display font-extrabold text-forest-950 hover:bg-marigold-300">Browse the menu <i class="fa-solid fa-arrow-right text-xs"></i></a>
+      </div>
+    </div>
+  } @else {
+    <div class="mt-6 inline-flex rounded-full bg-paper p-1 ring-1 ring-line" role="tablist" aria-label="Which orders">
+      <button type="button" role="tab" [attr.aria-selected]="scope() === 'mine'" (click)="scope.set('mine')" class="rounded-full px-5 py-2 text-sm font-bold transition" [class]="scope() === 'mine' ? 'bg-forest-900 text-white' : 'text-muted'">My orders ({{ orders.myOrders().length }})</button>
+      <button type="button" role="tab" [attr.aria-selected]="scope() === 'table'" (click)="scope.set('table')" class="rounded-full px-5 py-2 text-sm font-bold transition" [class]="scope() === 'table' ? 'bg-forest-900 text-white' : 'text-muted'">Everyone at the table ({{ orders.tableOrders().length }})</button>
+    </div>
+
+    <div class="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_370px]">
+      <div class="space-y-5">
+        @if (list().length === 0) {
+          <p class="rounded-2xl border border-dashed border-line bg-white px-5 py-8 text-center text-muted">You have not ordered anything yet. Tap <b>Order more</b> to start.</p>
+        }
+        @for (o of list(); track o.id) {
+          <article class="overflow-hidden rounded-[28px] border border-line bg-white">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+              <div>
+                <h2 class="font-display text-lg font-extrabold">{{ o.id }}
+                  <span class="ml-1 rounded-full bg-paper px-2.5 py-0.5 align-middle text-xs font-bold text-forest-800">{{ isMine(o) ? 'You' : label(o.guest) }}{{ o.guest.seat && o.guest.name ? ' · Seat ' + o.guest.seat : '' }} · Order {{ o.round }}</span>
+                </h2>
+                <p class="text-sm text-muted">Sent at {{ o.createdAt | date: 'h:mm a' }} &middot; {{ qtyOf(o) }} {{ qtyOf(o) === 1 ? 'item' : 'items' }}</p>
+              </div>
+              <span class="rounded-full px-4 py-1.5 text-sm font-bold" [class]="pillClass[orders.statusOf(o)]">{{ stages[idx(o)].label }}</span>
+            </header>
+
+            <div class="px-5 pb-2 pt-6 sm:px-8">
+              <div class="relative">
+                <div class="absolute left-[16.7%] right-[16.7%] top-[18px] h-1 rounded-full bg-line"></div>
+                <div class="absolute left-[16.7%] top-[18px] h-1 rounded-full bg-forest-800 transition-[width] duration-700" [style.width]="progress(o) * 0.666 + '%'"></div>
+                <ol class="relative grid grid-cols-3">
+                  @for (s of stages; track s.key; let i = $index) {
+                    <li class="flex flex-col items-center text-center">
+                      <span
+                        class="grid h-9 w-9 place-items-center rounded-full border-2 text-sm transition duration-500"
+                        [class]="i < idx(o) ? 'border-forest-800 bg-forest-800 text-white' : i === idx(o) ? 'ring border-marigold-500 bg-marigold-400 text-forest-950' : 'border-line bg-white text-muted/60'"
+                      >
+                        @if (i < idx(o)) { <i class="fa-solid fa-check text-xs"></i> } @else { <i class="fa-solid {{ s.icon }} text-xs"></i> }
+                      </span>
+                      <span class="mt-2 text-[11px] font-semibold leading-tight sm:text-sm" [class]="i <= idx(o) ? 'text-ink' : 'text-muted/70'">{{ s.label }}</span>
+                    </li>
+                  }
+                </ol>
+              </div>
+              <p class="mt-5 rounded-2xl bg-paper px-4 py-3 text-sm text-forest-800" aria-live="polite">
+                <i class="fa-solid fa-circle-info mr-1.5"></i>{{ stages[idx(o)].hint }}.
+                @if (idx(o) < 2 && orders.minutesLeft(o) > 0) { Ready in about {{ orders.minutesLeft(o) }} min. }
+              </p>
+              @if (o.status === 'placed') {
+                <p class="mt-2 flex flex-wrap items-center gap-2 text-sm" [class]="o.seen ? 'text-leaf' : slow(o) ? 'text-chili-600' : 'text-muted'">
+                  @if (o.seen) { <span><i class="fa-solid fa-check-double mr-1.5"></i>The hotel has received your order.</span> }
+                  @else {
+                    <span><i class="fa-solid fa-paper-plane mr-1.5"></i>Sent. Waiting for the counter to see it.</span>
+                    @if (slow(o)) { <button type="button" (click)="callWaiter()" class="h-8 rounded-full bg-chili-500 px-3 text-xs font-bold text-white">Taking long? Call a waiter</button> }
+                  }
+                </p>
+              }
+            </div>
+
+            <ul class="divide-y divide-line px-5 py-3 sm:px-8">
+              @for (l of o.lines; track l.id + l.p) {
+                <li class="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span class="flex min-w-0 items-center gap-2.5">
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="l.veg ? 'bg-leaf' : 'bg-red-700'"></span>
+                    <span class="truncate"><span class="font-bold tabular-nums">{{ l.qty }} &times;</span> {{ l.name }} <span class="text-muted">· {{ l.portion }}</span></span>
+                  </span>
+                  <span class="flex items-center gap-2">
+                    <span class="tabular-nums text-muted">{{ l.price * l.qty | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+                    @if (isMine(o)) {
+                      <button type="button" (click)="more(o, l.id, l.p)" class="inline-flex h-8 items-center gap-1 rounded-full border border-line px-3 text-xs font-bold text-forest-800 transition hover:border-forest-700 hover:bg-paper" [attr.aria-label]="'Order more ' + l.name"><i class="fa-solid fa-plus text-[10px]"></i> More</button>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+            @if (o.note) {
+              <p class="mx-5 mb-4 rounded-2xl bg-marigold-300/30 px-4 py-3 text-sm sm:mx-8"><span class="font-semibold">Note:</span> {{ o.note }}</p>
+            }
+            @if (isMine(o)) {
+              <div class="border-t border-line px-5 py-3 sm:px-8">
+                <button type="button" (click)="again(o)" class="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold text-forest-800 ring-1 ring-line transition hover:bg-paper"><i class="fa-solid fa-rotate-right text-xs"></i> Order this again</button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+
+      <aside class="rounded-[28px] bg-forest-900 p-6 text-white lg:sticky lg:top-24">
+        <h2 class="font-display text-xl font-extrabold">My bill</h2>
+        <p class="text-sm text-white/65">Your share. Others at the table have their own, or the table can pay together.</p>
+        <dl class="mt-5 space-y-2 text-sm">
+          <div class="flex justify-between"><dt class="text-white/70">{{ orders.myItemCount() }} items</dt><dd class="tabular-nums">{{ orders.myBill().totals.subtotal | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          <div class="flex justify-between"><dt class="text-white/70">GST ({{ hotel().taxRate * 100 }}%)</dt><dd class="tabular-nums">{{ orders.myBill().totals.tax | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          <div class="flex justify-between border-t border-dashed border-white/25 pt-3 font-display text-xl font-extrabold"><dt>Total</dt><dd class="tabular-nums text-marigold-400">{{ orders.myBill().totals.total | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}</dd></div>
+        </dl>
+        @if (orders.tableGuests().length > 1) {
+          <p class="mt-4 rounded-xl bg-white/10 px-3 py-2 text-xs text-white/80"><i class="fa-solid fa-users mr-1.5"></i>{{ orders.tableGuests().length }} guests at this table. Table total {{ orders.tableBill().totals.total | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}.</p>
+        }
+        <div class="mt-6 grid gap-2.5">
+          <a [routerLink]="base() + '/menu'" class="inline-flex h-12 items-center justify-center gap-2 rounded-2xl font-semibold ring-1 ring-white/30 transition hover:bg-white/10"><i class="fa-solid fa-plus text-xs"></i> Order more</a>
+          <button type="button" (click)="requestBill()" class="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-marigold-400 font-display font-extrabold text-forest-950 transition hover:bg-marigold-300"><i class="fa-solid fa-receipt"></i> Get the bill</button>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

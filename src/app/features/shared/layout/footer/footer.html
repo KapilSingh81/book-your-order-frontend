@@ -1,0 +1,32 @@
+<footer class="bg-forest-950 text-white/80 print:hidden">
+  <div class="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <div class="flex items-center gap-2.5 text-white">
+        <img src="images/logo.svg" alt="" class="h-9 w-9" width="36" height="36" />
+        <span class="font-display text-lg font-extrabold">Book Your Order</span>
+      </div>
+      <p class="mt-4 max-w-sm text-sm leading-relaxed">
+        Scan the QR on your table, pick your dishes and order. The counter gets it instantly and the kitchen starts cooking.
+      </p>
+    </div>
+    <div>
+      <h3 class="font-display text-base font-bold text-white">{{ hotel().name }}</h3>
+      <address class="mt-3 text-sm not-italic leading-relaxed">
+        {{ hotel().address }}<br />
+        <a [href]="'tel:' + hotel().phone" class="underline decoration-white/30 underline-offset-4 hover:text-white">{{ hotel().phone }}</a>
+      </address>
+    </div>
+    <div>
+      <h3 class="font-display text-base font-bold text-white">Quick links</h3>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a [routerLink]="base() + '/menu'" class="hover:text-white">Menu</a></li>
+        <li><a [routerLink]="base() + '/orders'" class="hover:text-white">My orders</a></li>
+        <li><a [routerLink]="base() + '/bill'" class="hover:text-white">Bill and payment</a></li>
+        <li><a routerLink="/staff/login" class="hover:text-white">Staff sign in</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/10 px-5 py-4 text-center text-xs text-white/55 sm:px-8">
+    &copy; {{ year() }} Book Your Order. Prices include a 5% GST charged on the bill.
+  </div>
+</footer>

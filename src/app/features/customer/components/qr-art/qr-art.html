@@ -1,0 +1,21 @@
+<div class="relative mx-auto w-[min(78vw,330px)] -rotate-3 rounded-[28px] bg-white p-6 text-center text-forest-950 shadow-[0_30px_60px_-20px_rgba(7,38,34,.55)]">
+  <p class="font-display text-2xl font-extrabold leading-tight">Scan to order</p>
+  <p class="text-sm text-muted">No app. No waiting.</p>
+  <svg viewBox="-1 -1 27 27" class="mx-auto mt-4 block w-full" role="img" aria-label="Sample QR code for the table">
+    <rect x="-1" y="-1" width="27" height="27" fill="#fff" />
+    @for (f of finders; track $index) {
+      <g [attr.transform]="'translate(' + f[0] + ' ' + f[1] + ')'" fill="#0c3530">
+        <path fill-rule="evenodd" d="M0 0h7v7H0zM1 1v5h5V1z" />
+        <rect x="2" y="2" width="3" height="3" />
+      </g>
+    }
+    <g fill="#0c3530">
+      @for (c of cells; track $index) { <rect [attr.x]="c.x" [attr.y]="c.y" width="1" height="1" /> }
+    </g>
+    <circle cx="12.5" cy="12.5" r="3.6" fill="#fff" />
+    <circle cx="12.5" cy="12.5" r="2.8" fill="#f5a300" />
+  </svg>
+  <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-forest-900 px-5 py-2 font-display text-lg font-bold text-white">
+    <i class="fa-solid fa-chair text-marigold-400 text-sm"></i> Table {{ table() }}
+  </p>
+</div>

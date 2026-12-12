@@ -1,0 +1,57 @@
+<header
+  class="fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-colors duration-300 md:pt-0 print:hidden"
+  [class]="solid() ? 'border-b border-line bg-white/95 text-ink shadow-sm backdrop-blur' : 'border-b border-transparent text-white'"
+>
+  <div class="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-8 md:h-16">
+    <a [routerLink]="base()" class="flex items-center gap-2.5" aria-label="Book Your Order home">
+      <img src="images/logo.svg" alt="" class="h-9 w-9" width="36" height="36" />
+      <span class="min-w-0 font-display text-[1.05rem] font-extrabold leading-none tracking-tight">
+        <span class="block max-w-[11rem] truncate md:hidden">{{ hotel().name || 'Book Your Order' }}</span>
+        <span class="hidden md:inline">Book Your Order</span>
+        <span class="mt-1 block text-[11px] font-medium tracking-normal opacity-70">
+          <span class="md:hidden"><i class="fa-solid fa-chair mr-1 text-marigold-500"></i>Table {{ cart.table() }}</span>
+          <span class="hidden md:inline">{{ hotel().name }}</span>
+        </span>
+      </span>
+    </a>
+
+    <nav class="ml-8 hidden items-center gap-1 md:flex" aria-label="Main">
+      @for (l of links(); track l.path) {
+        <a
+          [routerLink]="l.path"
+          routerLinkActive="!bg-marigold-400 !text-forest-950"
+          class="rounded-full px-4 py-2 text-sm font-semibold transition-colors"
+          [class]="solid() ? 'text-ink hover:bg-forest-900/5' : 'text-white hover:bg-white/15'"
+        >{{ l.label }}</a>
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2">
+      <span
+        class="hidden items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold sm:inline-flex"
+        [class]="solid() ? 'bg-forest-900/5 text-forest-900' : 'bg-white/15 text-white'"
+        title="You are seated at this table"
+      >
+        <i class="fa-solid fa-chair text-marigold-500"></i>
+        Table {{ cart.table() }}
+      </span>
+
+      <button
+        type="button"
+        (click)="cart.open()"
+        class="relative flex h-10 items-center gap-2 rounded-full bg-marigold-400 px-3.5 text-sm font-bold md:h-11 md:px-4 text-forest-950 shadow-sm transition hover:bg-marigold-300"
+        [attr.aria-label]="'Open your order, ' + cart.count() + ' items'"
+      >
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span class="hidden sm:inline">Your order</span>
+        @for (n of [cart.lastAdded()]; track n) {
+          @if (cart.count() > 0) {
+            <span class="bump absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ cart.count() }}</span>
+          }
+        }
+      </button>
+
+    </div>
+  </div>
+
+</header>

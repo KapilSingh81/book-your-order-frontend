@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/features/staff/admin/admin.routes.ts"],
+  "sourcesContent": ["import { Routes } from '@angular/router';\n\nexport const ADMIN_ROUTES: Routes = [\n  { path: '', redirectTo: 'menu', pathMatch: 'full' },\n  { path: 'menu', loadComponent: () => import('./menu-admin/menu-admin').then((m) => m.MenuAdmin), title: 'Menu manager | Book Your Order' },\n  { path: 'tables', loadComponent: () => import('./tables-admin/tables-admin').then((m) => m.TablesAdmin), title: 'Tables and QR | Book Your Order' },\n  { path: 'staff', loadComponent: () => import('./staff-admin/staff-admin').then((m) => m.StaffAdmin), title: 'Staff | Book Your Order' },\n  { path: 'hotel', loadComponent: () => import('./hotel-admin/hotel-admin').then((m) => m.HotelAdmin), title: 'Hotel settings | Book Your Order' },\n];\n"],
+  "mappings": ";;;AAEO,IAAM,eAAuB;EAClC,EAAE,MAAM,IAAI,YAAY,QAAQ,WAAW,OAAM;EACjD,EAAE,MAAM,QAAQ,eAAe,MAAM,OAAO,qBAAyB,EAAE,KAAK,CAAC,MAAM,EAAE,SAAS,GAAG,OAAO,iCAAgC;EACxI,EAAE,MAAM,UAAU,eAAe,MAAM,OAAO,qBAA6B,EAAE,KAAK,CAAC,MAAM,EAAE,WAAW,GAAG,OAAO,kCAAiC;EACjJ,EAAE,MAAM,SAAS,eAAe,MAAM,OAAO,qBAA2B,EAAE,KAAK,CAAC,MAAM,EAAE,UAAU,GAAG,OAAO,0BAAyB;EACrI,EAAE,MAAM,SAAS,eAAe,MAAM,OAAO,qBAA2B,EAAE,KAAK,CAAC,MAAM,EAAE,UAAU,GAAG,OAAO,mCAAkC;;",
+  "names": []
+}

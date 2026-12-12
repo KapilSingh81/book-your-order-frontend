@@ -1,0 +1,21 @@
+<div
+  class="relative overflow-hidden"
+  style="container-type: inline-size; aspect-ratio: 3 / 4.2; border-radius: 6cqw; print-color-adjust: exact; -webkit-print-color-adjust: exact;"
+  [style.background]="t().bg"
+  [style.color]="t().ink"
+>
+  <div class="absolute inset-0 flex flex-col items-center" style="padding: 7cqw 7cqw 6cqw;">
+    <img src="images/logo.svg" alt="" style="width: 11cqw; height: 11cqw;" />
+    <p class="font-display text-center font-extrabold leading-tight" style="font-size: 7.4cqw; margin-top: 2.4cqw;">{{ hotel().name }}</p>
+    @if (hotel().tagline) { <p class="text-center" style="font-size: 3.3cqw; margin-top: 0.8cqw;" [style.color]="t().sub">{{ hotel().tagline }}</p> }
+
+    <div class="bg-white" style="width: 62cqw; padding: 3cqw; margin-top: 4.5cqw; border-radius: 4cqw; box-shadow: 0 0 0 1.2cqw rgba(255,255,255,.18);">
+      <app-qr-code [data]="url()" [color]="t().fg" [label]="'QR code for table ' + table().number" style="aspect-ratio: 1;" />
+    </div>
+
+    <p class="font-semibold uppercase" style="font-size: 3.4cqw; letter-spacing: .22em; margin-top: 4.5cqw;" [style.color]="t().sub">Scan to order</p>
+    <p class="font-display font-extrabold leading-none" style="font-size: 12cqw; margin-top: 1.2cqw;">Table {{ table().number }}</p>
+    @if (table().name) { <p style="font-size: 3.6cqw; margin-top: 1cqw;" [style.color]="t().sub">{{ table().name }}</p> }
+    <p class="mt-auto text-center font-semibold" style="font-size: 3cqw;" [style.color]="t().accent">Menu &middot; Order &middot; Pay from your phone</p>
+  </div>
+</div>

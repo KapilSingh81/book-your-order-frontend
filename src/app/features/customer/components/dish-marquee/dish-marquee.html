@@ -1,0 +1,21 @@
+<div class="marquee relative overflow-hidden border-t border-white/10 bg-forest-950/40 py-4 backdrop-blur-sm" aria-label="Popular dishes">
+  <div class="marquee-track flex w-max gap-3 pl-3">
+    @for (copy of loop; track copy) {
+      @for (d of dishes(); track d.id) {
+        <a
+          [routerLink]="base() + '/menu'"
+          [queryParams]="{ q: d.name }"
+          class="flex items-center gap-3 rounded-full border border-white/15 bg-white/10 py-1.5 pl-1.5 pr-5 text-white transition hover:bg-white/20"
+          [attr.aria-hidden]="copy === 1 ? 'true' : null"
+          [attr.tabindex]="copy === 1 ? -1 : null"
+        >
+          <img [src]="image(d)" alt="" width="52" height="52" class="h-[52px] w-[52px] rounded-full bg-white/90 object-contain p-0.5" loading="lazy" />
+          <span class="whitespace-nowrap text-sm font-semibold leading-tight">
+            {{ d.name }}
+            <span class="block text-xs font-normal text-marigold-300">{{ from(d) | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+          </span>
+        </a>
+      }
+    }
+  </div>
+</div>

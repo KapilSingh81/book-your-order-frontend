@@ -1,0 +1,42 @@
+<main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+  <h1 class="text-3xl font-extrabold">Staff</h1>
+  <p class="mt-1 text-muted">Create logins for your counter and kitchen. Each person sees only their own screen.</p>
+
+  <section class="mt-6 grid gap-4 rounded-3xl border border-line bg-white p-5 sm:grid-cols-2" aria-label="Add staff">
+    <label class="block"><span class="text-sm font-semibold">Name</span>
+      <input type="text" maxlength="60" [value]="name()" (input)="name.set($any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
+    <label class="block"><span class="text-sm font-semibold">Role</span>
+      <select [value]="roleId()" (change)="roleId.set(+$any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 capitalize outline-none focus:border-forest-700 focus:bg-white">
+        @for (r of roles(); track r.id) { <option [value]="r.id" [selected]="r.id === roleId()">{{ r.name }}</option> }
+      </select></label>
+    <label class="block"><span class="text-sm font-semibold">Email (login)</span>
+      <input type="email" autocomplete="off" [value]="email()" (input)="email.set($any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
+    <label class="block"><span class="text-sm font-semibold">Password (8+ characters)</span>
+      <input type="password" autocomplete="new-password" [value]="password()" (input)="password.set($any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
+    @if (error()) { <p class="rounded-2xl bg-chili-500/10 px-4 py-3 text-sm font-semibold text-chili-600 sm:col-span-2" role="alert">{{ error() }}</p> }
+    <button type="button" (click)="add()" [disabled]="saving()" class="h-12 rounded-2xl bg-forest-900 px-6 font-bold text-white hover:bg-forest-800 disabled:opacity-60 sm:col-span-2">{{ saving() ? 'Adding...' : 'Add staff' }}</button>
+  </section>
+
+  <section class="mt-6" aria-label="Staff list">
+    @if (loading()) {
+      <p class="text-muted"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Loading</p>
+    } @else {
+      <ul class="space-y-2.5">
+        @for (s of staff(); track s.pk_staff_id) {
+          <li class="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-3" [class.opacity-60]="!s.status">
+            <span class="grid h-11 w-11 place-items-center rounded-full bg-paper text-forest-700"><i class="fa-solid fa-user"></i></span>
+            <div class="min-w-0 flex-1 basis-40">
+              <p class="truncate font-bold">{{ s.staff_name }} @if (isSelf(s)) { <span class="text-xs font-semibold text-muted">(you)</span> }</p>
+              <p class="truncate text-sm text-muted">{{ s.email }}</p>
+            </div>
+            <span class="rounded-full bg-paper px-3 py-1 text-xs font-bold capitalize text-forest-800">{{ roleName(s.fk_role_id) }}</span>
+            @if (!isSelf(s)) {
+              <button type="button" (click)="toggle(s)" class="h-10 rounded-full px-4 text-xs font-bold ring-1 ring-line hover:bg-paper">{{ s.status ? 'Deactivate' : 'Activate' }}</button>
+              <button type="button" (click)="remove(s)" class="grid h-10 w-10 place-items-center rounded-full text-muted ring-1 ring-line hover:bg-chili-500/10 hover:text-chili-600" [attr.aria-label]="'Remove ' + s.staff_name"><i class="fa-solid fa-trash-can text-xs"></i></button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

@@ -1,0 +1,82 @@
+<article
+  class="flex flex-col overflow-hidden rounded-3xl border-2 transition"
+  [class]="dark()
+    ? (late() === 2 ? 'border-chili-500 bg-forest-900 text-white' : 'border-white/10 bg-forest-900 text-white')
+    : (status() === 'placed' ? 'border-marigold-500 bg-white shadow-[0_14px_34px_-18px_rgba(245,163,0,.8)]' : 'border-line bg-white')"
+>
+  <header class="flex items-start justify-between gap-3 px-4 pb-2 pt-4">
+    <div>
+      <p class="flex items-baseline gap-2">
+        <span class="font-display text-3xl font-extrabold leading-none" [class]="dark() ? 'sm:text-4xl' : ''">Table {{ order().table }}</span>
+      </p>
+      <p class="mt-1 text-xs" [class]="dark() ? 'text-white/60' : 'text-muted'">
+        {{ order().id }} &middot; {{ order().createdAt | date: 'h:mm a' }}
+      </p>
+      <p class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+        <span class="rounded-full px-2.5 py-1" [class]="dark() ? 'bg-white/10' : 'bg-forest-900/8 text-forest-900'"><i class="fa-solid fa-user mr-1"></i>{{ who() }}@if (order().guest.name && order().guest.seat) { &middot; Seat {{ order().guest.seat }} }</span>
+        @if (order().geo === 'outside') { <span class="rounded-full bg-chili-500 px-2.5 py-1 text-white" title="Phone location was away from the hotel"><i class="fa-solid fa-location-crosshairs mr-1"></i>Outside hotel{{ order().geoDistance ? ' · ' + order().geoDistance + ' m' : '' }}</span> }
+        @if (order().geo === 'unknown') { <span class="rounded-full bg-marigold-400 px-2.5 py-1 text-forest-950" title="Customer did not share location"><i class="fa-solid fa-location-pin-lock mr-1"></i>Location unknown</span> }
+        @if (order().round > 1) { <span class="rounded-full bg-marigold-400 px-2.5 py-1 text-forest-950">Order {{ order().round }}</span> }
+      </p>
+    </div>
+    <span
+      class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tabular-nums"
+      [class]="late() === 2 ? 'bg-chili-500 text-white' : late() === 1 ? 'bg-marigold-400 text-forest-950' : (dark() ? 'bg-white/10 text-white' : 'bg-paper text-ink')"
+      [attr.title]="status() === 'placed' ? 'Waiting for the counter' : 'In this step'"
+    >
+      <i class="fa-regular fa-clock"></i> {{ waited() }} min
+    </span>
+  </header>
+
+  <ul class="px-4 py-2" [class]="dark() ? 'text-lg' : 'text-[15px]'">
+    @for (l of order().lines; track l.id + l.p) {
+      <li class="flex items-center justify-between gap-3 py-1.5" [class]="dark() ? '' : 'border-b border-dashed border-line last:border-0'">
+        <span class="flex min-w-0 items-center gap-2.5">
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="l.veg ? 'bg-leaf' : 'bg-red-600'"></span>
+          <span class="min-w-0"><span class="font-extrabold tabular-nums">{{ l.qty }} &times;</span> {{ l.name }} <span [class]="dark() ? 'text-marigold-300' : 'font-semibold text-forest-700'">{{ l.portion }}</span></span>
+        </span>
+        @if (!dark()) { <span class="shrink-0 text-sm tabular-nums text-muted">{{ l.price * l.qty | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span> }
+      </li>
+    }
+  </ul>
+
+  @if (order().note) {
+    <p class="mx-4 mb-2 rounded-xl bg-marigold-400 px-3 py-2 text-sm font-semibold text-forest-950"><i class="fa-solid fa-comment-dots mr-1.5"></i>{{ order().note }}</p>
+  }
+
+  <footer class="mt-auto px-4 pb-4 pt-2">
+    @if (error()) {
+      <p class="mb-2 rounded-xl bg-chili-500/10 px-3 py-2 text-sm font-semibold text-chili-600" role="alert">{{ error() }}</p>
+    }
+    @if (mode() === 'counter') {
+      @switch (status()) {
+        @case ('placed') {
+          <button type="button" (click)="set('preparing')" [disabled]="busy()" class="h-12 w-full rounded-2xl bg-forest-900 font-display font-extrabold text-white transition hover:bg-forest-800 active:scale-[.98] disabled:opacity-60"><i class="fa-solid fa-fire-burner mr-1.5"></i>Start preparing</button>
+          <p class="mt-2 text-center text-xs text-muted">New order. {{ total() | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} before GST.</p>
+          <button type="button" (click)="remove()" [disabled]="busy()" class="mt-1 h-9 w-full rounded-xl text-xs font-bold text-chili-600 hover:bg-chili-500/10 disabled:opacity-60"><i class="fa-solid fa-trash-can mr-1"></i>Remove this order</button>
+        }
+        @case ('preparing') {
+          <div class="flex items-center gap-2">
+            <p class="flex-1 rounded-xl bg-marigold-300/40 px-3 py-2.5 text-center text-sm font-semibold text-marigold-600"><i class="fa-solid fa-fire-burner mr-1.5"></i>Being cooked</p>
+            <button type="button" (click)="set('served')" [disabled]="busy()" class="h-11 rounded-2xl bg-marigold-400 px-4 text-sm font-bold text-forest-950 transition hover:bg-marigold-300 disabled:opacity-60"><i class="fa-solid fa-utensils mr-1.5"></i>Mark served</button>
+          </div>
+        }
+        @default {
+          <p class="rounded-xl bg-leaf/10 px-3 py-2.5 text-center text-sm font-semibold text-leaf"><i class="fa-solid fa-check mr-1.5"></i>Served</p>
+        }
+      }
+    } @else {
+      @switch (status()) {
+        @case ('placed') {
+          <button type="button" (click)="set('preparing')" [disabled]="busy()" class="h-14 w-full rounded-2xl bg-marigold-400 font-display text-lg font-extrabold text-forest-950 transition hover:bg-marigold-300 active:scale-[.98] disabled:opacity-60"><i class="fa-solid fa-fire-burner mr-1.5"></i>Start cooking</button>
+        }
+        @case ('preparing') {
+          <button type="button" (click)="set('served')" [disabled]="busy()" class="h-14 w-full rounded-2xl bg-leaf font-display text-lg font-extrabold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-60"><i class="fa-solid fa-utensils mr-1.5"></i>Served to the table</button>
+        }
+        @default {
+          <p class="rounded-xl bg-white/10 px-3 py-3 text-center text-sm font-semibold"><i class="fa-solid fa-check mr-1.5"></i>Served</p>
+        }
+      }
+    }
+  </footer>
+</article>
