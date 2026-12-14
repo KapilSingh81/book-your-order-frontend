@@ -5,15 +5,14 @@ import { HttpService } from '../../shared/services/http.services.ts/http.service
 import { API_CONSTANT } from '../../shared/CONSTANT/API_CONSTANT';
 import { TOKEN_KEY, USER_KEY } from '../../shared/services/interceptors/http.interceptor';
 
-/** Server me role "owner" hai, screens me "admin" kehte hain */
-export type StaffRole = 'counter' | 'kitchen' | 'admin';
+export type StaffRole = 'super_admin' | 'counter' | 'kitchen' | 'admin';
 
 export interface StaffUser {
   id: number;
   role: StaffRole;
   name: string;
   email: string;
-  hotelId: number;
+  hotelId: number | null;
   hotelSlug: string;
   hotelName: string;
 }
@@ -25,12 +24,13 @@ interface LoginData {
     staff_name: string;
     email: string;
     role: string;
-    fk_hotel_id: number;
+    fk_hotel_id: number | null;
     hotel: { hotel_name: string; hotel_slug: string } | null;
   };
 }
 
-const toRole = (r: string): StaffRole => (r === 'owner' ? 'admin' : r === 'kitchen' ? 'kitchen' : 'counter');
+const toRole = (r: string): StaffRole =>
+  r === 'super_admin' ? 'super_admin' : r === 'owner' ? 'admin' : r === 'kitchen' ? 'kitchen' : 'counter';
 
 const toUser = (u: LoginData['user']): StaffUser => ({
   id: u.pk_staff_id,
@@ -42,13 +42,13 @@ const toUser = (u: LoginData['user']): StaffUser => ({
   hotelName: u.hotel?.hotel_name ?? '',
 });
 
-/** Staff login (JWT). Token aur user browser me rehte hain, page refresh par bhi login bana rehta hai */
 @Injectable({ providedIn: 'root' })
 export class StaffSession {
   private readonly api = inject(HttpService);
 
   readonly user = signal<StaffUser | null>(this.hasToken() ? loadJson<StaffUser | null>(USER_KEY, null) : null);
   readonly isAdmin = computed(() => this.user()?.role === 'admin');
+  readonly isSuperAdmin = computed(() => this.user()?.role === 'super_admin');
 
   private hasToken(): boolean {
     try { return !!localStorage.getItem(TOKEN_KEY); } catch { return false; }
@@ -70,7 +70,18 @@ export class StaffSession {
     return this.store(await this.api.post<LoginData>(API_CONSTANT.registerHotel, payload));
   }
 
-  /** Token abhi bhi chalta hai ya nahi (refresh par check) */
+  async updateProfile(staff_name: string): Promise<StaffUser> {
+    const u = await this.api.put<LoginData['user']>(API_CONSTANT.updateProfile, { staff_name });
+    const user = toUser(u);
+    saveJson(USER_KEY, user);
+    this.user.set(user);
+    return user;
+  }
+
+  async changePassword(current_password: string, new_password: string): Promise<void> {
+    await this.api.post(API_CONSTANT.changePassword, { current_password, new_password });
+  }
+
   async verify(): Promise<boolean> {
     if (!this.hasToken()) { this.clear(); return false; }
     try {
@@ -104,4 +115,11 @@ export const staffGuard: CanActivateFn = async () => {
 export const adminGuard: CanActivateFn = () => {
   const router = inject(Router);
   return inject(StaffSession).user()?.role === 'admin' ? true : router.createUrlTree(['/staff']);
+};
+
+export const superAdminGuard: CanActivateFn = async () => {
+  const router = inject(Router);
+  const session = inject(StaffSession);
+  if (!(await session.verify())) return router.createUrlTree(['/staff/login']);
+  return session.user()?.role === 'super_admin' ? true : router.createUrlTree(['/staff']);
 };

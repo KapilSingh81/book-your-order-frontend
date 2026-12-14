@@ -3,7 +3,9 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 import { MenuService } from '../../../customer/services/menu.service';
 import { CartService } from '../../../customer/services/cart.service';
+import { GuestService } from '../../../customer/services/guest.service';
 import { ViewportService } from '../../services/viewport.service';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-header',
@@ -12,16 +14,19 @@ import { ViewportService } from '../../services/viewport.service';
 })
 export class Header {
   readonly cart = inject(CartService);
+  readonly me = inject(GuestService);
+  readonly lang = inject(LanguageService);
+  readonly menu = inject(MenuService);
   private readonly vp = inject(ViewportService);
   private readonly router = inject(Router);
 
-  private readonly menu = inject(MenuService);
   readonly base = this.menu.base;
   readonly hotel = this.menu.hotel;
   readonly links = computed(() => [
-    { label: 'Menu', path: `${this.base()}/menu`, icon: 'fa-utensils' },
-    { label: 'My orders', path: `${this.base()}/orders`, icon: 'fa-bell-concierge' },
-    { label: 'Bill', path: `${this.base()}/bill`, icon: 'fa-receipt' },
+    { label: this.lang.t('Menu'), path: `${this.base()}/menu`, icon: 'fa-utensils' },
+    { label: this.lang.t('My orders'), path: `${this.base()}/orders`, icon: 'fa-bell-concierge' },
+    { label: this.lang.t('Bill'), path: `${this.base()}/bill`, icon: 'fa-receipt' },
+    { label: this.lang.t('Support & Feedback'), path: `${this.base()}/support`, icon: 'fa-headset' },
   ]);
 
   readonly scrolled = signal(false);
@@ -29,7 +34,6 @@ export class Header {
   private readonly url = signal(this.router.url);
 
   readonly isHome = computed(() => /^\/h\/[^/?#]+\/?(\?.*)?(#.*)?$/.test(this.url()));
-  /** Transparent over the hero, white everywhere else. */
   readonly solid = computed(() => this.vp.phone() || this.scrolled() || !this.isHome() || this.mobileOpen());
 
   constructor() {

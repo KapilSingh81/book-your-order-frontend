@@ -20,7 +20,7 @@
           @for (g of guests(); track g.id) {
             <li class="flex items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3 text-sm">
               <span class="min-w-0"><span class="font-bold">{{ name(g) }}</span>@if (g.name && g.seat) { <span class="text-muted"> · Seat {{ g.seat }}</span> }<span class="block text-xs text-muted">{{ g.orders }} {{ g.orders === 1 ? 'order' : 'orders' }}</span></span>
-              @if (g.total > 0) { <span class="font-bold tabular-nums">{{ g.total | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span> } @else { <span class="rounded-full bg-leaf/15 px-3 py-1 text-xs font-bold text-leaf">Paid</span> }
+              @if (g.total > 0) { <span class="font-bold tabular-nums">{{ g.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span> } @else { <span class="rounded-full bg-leaf/15 px-3 py-1 text-xs font-bold text-leaf">Paid</span> }
             </li>
           }
         </ul>
@@ -39,7 +39,7 @@
           <h3 class="mt-6 text-sm font-bold text-muted">Already paid</h3>
           <ul class="mt-2 space-y-2">
             @for (r of receipts(); track r.billNo) {
-              <li class="flex items-center justify-between gap-3 rounded-2xl bg-leaf/10 px-4 py-3 text-sm"><span><b>{{ r.guestId ? r.guestName : 'Whole table' }}</b> <span class="text-muted">· Bill {{ r.billNo }} · {{ r.methodName || r.method }} · {{ r.paidAt | date: 'h:mm a' }}</span></span><span class="font-bold tabular-nums">{{ r.totals.total | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span></li>
+              <li class="flex items-center justify-between gap-3 rounded-2xl bg-leaf/10 px-4 py-3 text-sm"><span><b>{{ r.guestId ? r.guestName : 'Whole table' }}</b> <span class="text-muted">· Bill {{ r.billNo }} · {{ r.methodName || r.method }} · {{ r.paidAt | date: 'h:mm a' }}</span></span><span class="font-bold tabular-nums">{{ r.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span></li>
             }
           </ul>
         }
@@ -50,15 +50,15 @@
             <section class="rounded-2xl border border-line p-4" [attr.aria-label]="'Bill for ' + name(x.guest)">
               <div class="flex items-center justify-between gap-2">
                 <p class="font-display text-lg font-extrabold"><i class="fa-solid fa-user mr-1.5 text-sm text-forest-700"></i>{{ name(x.guest) }}@if (x.guest.name && x.guest.seat) { <span class="text-sm font-semibold text-muted"> · Seat {{ x.guest.seat }}</span> }</p>
-                <span class="font-display text-lg font-extrabold tabular-nums">{{ x.bill.totals.total | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+                <span class="font-display text-lg font-extrabold tabular-nums">{{ x.bill.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span>
               </div>
               <ul class="mt-2 divide-y divide-line text-sm">
                 @for (l of x.bill.lines; track l.id + l.p) {
-                  <li class="flex justify-between gap-3 py-2"><span><b class="tabular-nums">{{ l.qty }} &times;</b> {{ l.name }} <span class="text-muted">· {{ l.portion }}</span></span><span class="tabular-nums">{{ l.price * l.qty | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span></li>
+                  <li class="flex justify-between gap-3 py-2"><span><b class="tabular-nums">{{ l.qty }} &times;</b> {{ l.name }} <span class="text-muted">· {{ l.portion }}</span></span><span class="tabular-nums">{{ l.price * l.qty | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span></li>
                 }
               </ul>
-              <p class="mt-1.5 flex justify-between text-xs text-muted"><span>Sub total {{ x.bill.totals.subtotal | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span><span>GST ({{ menu.hotel().taxRate * 100 }}%) {{ x.bill.totals.tax | currency: 'INR' : 'symbol-narrow' : '1.2-2' }}</span></p>
-              <button type="button" (click)="pay(x.guest.id)" class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-marigold-400 font-display font-extrabold text-forest-950 transition hover:bg-marigold-300 active:scale-[.99]">Mark {{ name(x.guest) }} as paid &middot; {{ x.bill.totals.total | currency: 'INR' : 'symbol-narrow' : '0.0-0' }}</button>
+              <p class="mt-1.5 flex justify-between text-xs text-muted"><span>Sub total {{ x.bill.totals.subtotal | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span><span>{{ menu.hotel().taxLabel }} ({{ menu.hotel().taxRate * 100 }}%) {{ x.bill.totals.tax | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</span></p>
+              <button type="button" (click)="pay(x.guest.id)" class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-marigold-400 font-display font-extrabold text-forest-950 transition hover:bg-marigold-300 active:scale-[.99]">Mark {{ name(x.guest) }} as paid &middot; {{ x.bill.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '0.0-0' }}</button>
             </section>
           }
         </div>
@@ -79,7 +79,7 @@
             }
           </div>
           @if (guestBills().length > 1) {
-            <button type="button" (click)="pay(null)" class="mt-3 h-11 w-full rounded-xl text-sm font-bold ring-1 ring-line transition hover:bg-paper">One person pays for everyone &middot; {{ bill().totals.total | currency: 'INR' : 'symbol-narrow' : '0.0-0' }}</button>
+            <button type="button" (click)="pay(null)" class="mt-3 h-11 w-full rounded-xl text-sm font-bold ring-1 ring-line transition hover:bg-paper">One person pays for everyone &middot; {{ bill().totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '0.0-0' }}</button>
           }
         }
       </div>

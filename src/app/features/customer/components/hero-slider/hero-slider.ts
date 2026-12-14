@@ -30,17 +30,21 @@ const PALETTES = [
 })
 export class HeroSlider {
   readonly cart = inject(CartService);
-  private readonly menu = inject(MenuService);
+  readonly menu = inject(MenuService);
   readonly base = this.menu.base;
   readonly hotel = this.menu.hotel;
+  readonly content = this.menu.content;
   readonly image = (d: Dish) => this.menu.imageOf(d);
   readonly from = (d: Dish) => this.menu.priceFrom(d);
 
-  /** Up to five available dishes, best sellers first, so the hero always shows what the kitchen is serving. */
+  /** Up to five available dishes, best sellers first, with first slide using hotel's dynamic theme colors. */
   readonly slides = computed<Slide[]>(() => {
     const ok = this.menu.dishes().filter((d) => d.available);
     const ranked = [...ok.filter((d) => d.bestseller), ...ok.filter((d) => !d.bestseller)].slice(0, 5);
-    return ranked.map((dish, i) => ({ dish, id: dish.id, line: dish.desc, ...PALETTES[i % PALETTES.length] }));
+    const th = this.hotel().theme;
+    const dynamicFirst = { from: th.primaryDark, to: th.primary, glow: th.accentDark };
+    const list = [dynamicFirst, ...PALETTES.slice(1)];
+    return ranked.map((dish, i) => ({ dish, id: dish.id, line: dish.desc, ...list[i % list.length] }));
   });
 
   readonly active = signal(0);

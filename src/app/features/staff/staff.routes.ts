@@ -21,7 +21,11 @@ export const STAFF_ROUTES: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: () => (inject(StaffSession).user()?.role === 'admin' ? 'admin' : 'counter'),
+        redirectTo: () => {
+          const role = inject(StaffSession).user()?.role;
+          if (role === 'super_admin') return '/super-admin/dashboard';
+          return role === 'admin' ? 'admin/dashboard' : 'counter';
+        },
       },
       {
         path: 'admin',
@@ -37,6 +41,21 @@ export const STAFF_ROUTES: Routes = [
         path: 'kitchen',
         loadComponent: () => import('./pages/kitchen/kitchen').then((m) => m.Kitchen),
         title: 'Kitchen | Book Your Order',
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./pages/profile/staff-profile').then((m) => m.StaffProfile),
+        title: 'My Profile | Book Your Order',
+      },
+      {
+        path: 'support',
+        loadComponent: () => import('./pages/support/staff-support').then((m) => m.StaffSupport),
+        title: 'Support | Book Your Order',
+      },
+      {
+        path: 'guide',
+        loadComponent: () => import('../shared/pages/guide/guide').then((m) => m.GuidePage),
+        title: 'Guide | Book Your Order',
       },
     ],
   },

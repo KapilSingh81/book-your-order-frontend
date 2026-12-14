@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { MenuService } from '../../../customer/services/menu.service';
-import { OrderService, STAGES, guestLabel } from '../../../customer/services/order.service';
+import { OrderService, guestLabel } from '../../../customer/services/order.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
 
 @Component({
@@ -39,10 +39,10 @@ export class TableDrawer {
   readonly receipts = computed(() => (this.table() ? this.orders.receiptsOf(this.table()!) : []));
   readonly payable = computed(() => Math.round(this.bill().totals.total));
   readonly unpaidGuests = computed(() => this.guests().filter((g) => g.total > 0));
-  readonly pending = computed(() => this.list().filter((o) => !o.paidBill && this.orders.statusOf(o) !== 'served').length);
+  readonly pending = computed(() => this.list().filter((o) => !o.paidBill && !this.orders.isTerminal(o)).length);
   readonly info = computed(() => this.orders.tables().find((t) => t.number === this.table()));
   readonly name = guestLabel;
-  readonly label = (s: string) => STAGES.find((x) => x.key === s)?.label ?? '';
+  readonly label = (s: string) => this.orders.stageByKey(s).label;
 
   constructor() {
     effect(() => { document.body.style.overflow = this.open() ? 'hidden' : ''; });

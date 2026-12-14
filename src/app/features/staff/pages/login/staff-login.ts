@@ -24,6 +24,10 @@ export class StaffLogin {
 
   private goHome(): void {
     const role = this.session.user()?.role;
+    if (role === 'super_admin') {
+      this.router.navigate(['/super-admin/dashboard']);
+      return;
+    }
     this.router.navigate(['/staff', role === 'admin' ? 'admin' : role ?? 'counter']);
   }
 

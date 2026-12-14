@@ -6,6 +6,8 @@ import { MenuService } from '../../services/menu.service';
 import { CartService } from '../../services/cart.service';
 import { OrderService, guestLabel } from '../../services/order.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
+import { LanguageService } from '../../../shared/services/language.service';
+import { downloadInvoicePdf } from '../../../shared/utils/invoice-pdf';
 
 @Component({
   selector: 'app-bill',
@@ -15,24 +17,23 @@ import { NotificationService } from '../../../shared/services/notification-servi
 export class Bill {
   readonly orders = inject(OrderService);
   readonly cart = inject(CartService);
+  readonly me = inject(GuestService);
+  readonly menu = inject(MenuService);
+  readonly lang = inject(LanguageService);
   private readonly notify = inject(NotificationService);
 
-  readonly me = inject(GuestService);
-  private readonly menu = inject(MenuService);
   readonly base = this.menu.base;
   readonly hotel = this.menu.hotel;
+  readonly content = this.menu.content;
   readonly label = guestLabel;
-  /** My share, or the whole table (one person pays for everyone). */
   readonly scope = signal<'mine' | 'table'>('mine');
   readonly methods = this.menu.methods;
   readonly method = signal('');
   readonly paying = signal(false);
   readonly error = signal('');
-  /** Hotel ne customer payment ON kiya ho to phone se pay hota hai, warna counter ko bulana padta hai */
   readonly selfPay = this.menu.customerPay;
 
   private readonly open = computed(() => (this.scope() === 'mine' ? this.orders.myBill() : this.orders.tableBill()));
-  /** When nothing is left to pay, show the latest receipt instead. */
   readonly receipt = computed(() => {
     if (this.open().lines.length) return null;
     const list = this.scope() === 'mine' ? this.orders.myReceipts() : this.orders.receiptsOf(this.cart.table());
@@ -54,7 +55,6 @@ export class Bill {
   readonly otherUnpaid = computed(() => this.orders.tableGuests().filter((g) => g.id !== this.me.guest().id && g.total > 0));
 
   constructor() {
-    // Pehla payment method apne aap chun lo
     effect(() => {
       if (!this.method() && this.methods().length) this.method.set(this.methods()[0].id);
     });
@@ -77,6 +77,34 @@ export class Bill {
     } finally {
       this.paying.set(false);
     }
+  }
+
+  downloadPdf(): void {
+    const h = this.hotel();
+    const t = this.totals();
+    downloadInvoicePdf({
+      hotelName: h.name,
+      hotelAddress: `${h.address}${h.city ? ', ' + h.city : ''}`,
+      hotelPhone: h.phone,
+      gstin: h.gstin,
+      billNo: this.billNo(),
+      table: this.cart.table(),
+      dateStr: new Date(this.date()).toLocaleString(),
+      guestName: this.guestName(),
+      currency: h.currencySymbol || 'Rs.',
+      lines: this.lines(),
+      subtotal: t.subtotal,
+      serviceCharge: t.serviceCharge,
+      serviceChargeRate: h.serviceChargeRate,
+      taxLabel: this.receipt()?.taxLabel || h.taxLabel,
+      taxRate: h.taxRate,
+      splitTax: h.splitTax,
+      tax: t.tax,
+      roundOff: this.roundOff(),
+      total: this.payable(),
+      paidBy: this.receipt() ? this.methodLabel() : undefined,
+      footerNote: this.content().billFooterNote,
+    });
   }
 
   print(): void {

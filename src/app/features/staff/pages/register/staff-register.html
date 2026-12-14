@@ -1,21 +1,39 @@
 <div class="flex min-h-screen items-center justify-center bg-paper px-5 py-10">
-  <form (submit)="submit($event)" class="w-full max-w-xl rounded-[28px] border border-line bg-white p-6 sm:p-8">
+  <form (submit)="submit($event)" class="w-full max-w-2xl rounded-[28px] border border-line bg-white p-6 sm:p-8">
     <div class="mb-6 flex items-center gap-3"><img src="images/logo.svg" alt="" class="h-10 w-10" /><span class="font-display text-xl font-extrabold">Book Your Order</span></div>
     <h1 class="text-3xl font-extrabold">Create your hotel account</h1>
-    <p class="mt-2 text-muted">You become the owner. Add your menu, tables and staff after this.</p>
+    <p class="mt-2 text-muted">Start on the Free plan (1 staff, 1 table, 3 recipes) and upgrade anytime.</p>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2">
-      <label class="block sm:col-span-2"><span class="text-sm font-semibold">Hotel or restaurant name</span>
+      <label class="block sm:col-span-2"><span class="text-sm font-semibold">Hotel or restaurant name *</span>
         <input type="text" maxlength="60" [value]="form().hotel_name" (input)="set('hotel_name', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
-      <label class="block"><span class="text-sm font-semibold">Phone</span>
-        <input type="tel" maxlength="20" [value]="form().phone_number" (input)="set('phone_number', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
-      <label class="block"><span class="text-sm font-semibold">Your name</span>
+      <label class="block"><span class="text-sm font-semibold">Your name (Owner) *</span>
         <input type="text" maxlength="60" autocomplete="name" [value]="form().owner_name" (input)="set('owner_name', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
-      <label class="block sm:col-span-2"><span class="text-sm font-semibold">Address</span>
+      <label class="block"><span class="text-sm font-semibold">Phone *</span>
+        <input type="tel" maxlength="20" [value]="form().phone_number" (input)="set('phone_number', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
+      <label class="block"><span class="text-sm font-semibold">City</span>
+        <input type="text" maxlength="60" [value]="form().city" (input)="set('city', $any($event.target).value)" placeholder="e.g. Jaipur" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
+      <label class="block"><span class="text-sm font-semibold">WhatsApp Number (optional)</span>
+        <input type="tel" maxlength="20" [value]="form().whatsapp_number" (input)="set('whatsapp_number', $any($event.target).value)" placeholder="+91..." class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
+      <label class="block sm:col-span-2"><span class="text-sm font-semibold">Full Address *</span>
         <input type="text" maxlength="120" [value]="form().hotel_address" (input)="set('hotel_address', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
-      <label class="block"><span class="text-sm font-semibold">Email (your login)</span>
+
+      <div class="sm:col-span-2 rounded-2xl bg-paper p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-muted">Location coordinates (optional — map GPS or manual)</span>
+          <button type="button" (click)="useLocation()" [disabled]="locating()" class="rounded-xl bg-white px-3 py-1.5 text-xs font-bold ring-1 ring-line hover:bg-forest-900 hover:text-white">
+            <i class="fa-solid fa-location-crosshairs mr-1"></i>{{ locating() ? 'Locating...' : 'Use Current Location' }}
+          </button>
+        </div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <input type="text" placeholder="Latitude" [value]="form().latitude" (input)="set('latitude', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-white px-3 text-xs" />
+          <input type="text" placeholder="Longitude" [value]="form().longitude" (input)="set('longitude', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-white px-3 text-xs" />
+        </div>
+      </div>
+
+      <label class="block"><span class="text-sm font-semibold">Email (your login) *</span>
         <input type="email" autocomplete="username" [value]="form().email" (input)="set('email', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
-      <label class="block"><span class="text-sm font-semibold">Password (8+ characters)</span>
+      <label class="block"><span class="text-sm font-semibold">Password (8+ characters) *</span>
         <input type="password" autocomplete="new-password" [value]="form().password" (input)="set('password', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
     </div>
 

@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { OrderService, TableInfo } from '../../../customer/services/order.service';
+import { MenuService } from '../../../customer/services/menu.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
 import { SoundService } from '../../services/sound.service';
 import { StaffNotifyService } from '../../services/staff-notify.service';
@@ -15,6 +16,7 @@ import { TableDrawer } from '../../components/table-drawer/table-drawer';
 })
 export class Counter {
   readonly orders = inject(OrderService);
+  readonly menu = inject(MenuService);
   private readonly sound = inject(SoundService);
   private readonly notify = inject(NotificationService);
   private readonly attn = inject(StaffNotifyService);

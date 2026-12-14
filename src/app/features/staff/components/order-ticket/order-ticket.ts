@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Order, OrderService, Status, guestLabel } from '../../../customer/services/order.service';
+import { MenuService } from '../../../customer/services/menu.service';
 
 @Component({
   selector: 'app-order-ticket',
@@ -12,23 +13,29 @@ export class OrderTicket {
   readonly mode = input<'counter' | 'kitchen'>('counter');
 
   readonly orders = inject(OrderService);
+  readonly menu = inject(MenuService);
   readonly busy = signal(false);
   readonly error = signal('');
 
   readonly status = computed(() => this.orders.statusOf(this.order()));
+  readonly currentStage = computed(() => this.orders.stageByKey(this.status()));
+  readonly nextStage = computed(() => this.orders.nextStageOf(this.order()));
+  readonly isInitial = computed(() => this.orders.isInitial(this.order()));
+  readonly isTerminal = computed(() => this.orders.isTerminal(this.order()));
+  readonly canVoid = computed(() => this.isInitial() || this.orders.isCustomerEditable(this.order()));
+
   readonly dark = computed(() => this.mode() === 'kitchen');
   readonly who = computed(() => guestLabel(this.order().guest));
   readonly total = computed(() => this.order().lines.reduce((s, l) => s + l.price * l.qty, 0));
 
-  /** Minutes the order has waited in its current step. */
   readonly waited = computed(() => {
     const o = this.order();
-    const since = this.status() === 'placed' ? o.createdAt : o.statusAt;
+    const since = this.isInitial() ? o.createdAt : o.statusAt;
     return Math.max(0, Math.floor((this.orders.clock() - since) / 60000));
   });
   readonly late = computed(() => {
     const m = this.waited();
-    return this.status() === 'placed' ? (m >= 3 ? 2 : m >= 1 ? 1 : 0) : m >= 15 ? 2 : m >= 8 ? 1 : 0;
+    return this.isInitial() ? (m >= 3 ? 2 : m >= 1 ? 1 : 0) : m >= 15 ? 2 : m >= 8 ? 1 : 0;
   });
 
   async remove(): Promise<void> {

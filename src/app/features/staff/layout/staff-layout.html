@@ -2,44 +2,50 @@
   <header class="sticky top-0 z-40 bg-forest-950 text-white shadow-lg print:hidden">
     <div class="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:gap-3 sm:px-6 sm:py-0">
       <a routerLink="/staff" class="flex items-center gap-2.5 max-[400px]:hidden" aria-label="Staff home">
-        <img src="images/logo.svg" alt="" class="h-9 w-9" width="36" height="36" />
+        <img [src]="menu.logoOf()" alt="" class="h-9 w-9 rounded-lg object-contain" width="36" height="36" />
         <span class="hidden font-display text-base font-extrabold leading-none sm:block">
           {{ session.user()?.hotelName || hotel().name }}
-          <span class="mt-1 block text-[11px] font-medium text-white/60">Staff screens</span>
+          <span class="mt-1 block text-[11px] font-medium text-white/60">Staff Portal</span>
         </span>
       </a>
 
-      <nav class="no-scrollbar order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1 sm:order-none sm:mx-0 sm:ml-6 sm:w-auto sm:min-w-0 sm:p-0" aria-label="Staff">
-        <a routerLink="/staff/counter" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-white/85 sm:gap-2 sm:px-4 transition hover:bg-white/10">
+      <nav class="no-scrollbar order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1 sm:order-none sm:mx-0 sm:ml-4 sm:w-auto sm:min-w-0 sm:p-0" aria-label="Staff">
+        @if (isAdmin()) {
+          <a routerLink="/staff/admin/dashboard" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-chart-line max-[400px]:hidden"></i> Dashboard</a>
+        }
+        <a routerLink="/staff/counter" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
           <i class="fa-solid fa-cash-register max-[400px]:hidden"></i> Counter
           @if (orders.newOrders().length) {
             <span class="grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ orders.newOrders().length }}</span>
           }
         </a>
-        <a routerLink="/staff/kitchen" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-white/85 sm:gap-2 sm:px-4 transition hover:bg-white/10">
+        <a routerLink="/staff/kitchen" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
           <i class="fa-solid fa-fire-burner max-[400px]:hidden"></i> Kitchen
           @if (orders.newOrders().length) {
             <span class="grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ orders.newOrders().length }}</span>
           }
         </a>
         @if (isAdmin()) {
-          <a routerLink="/staff/admin/menu" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-white/85 sm:gap-2 sm:px-4 transition hover:bg-white/10"><i class="fa-solid fa-book-open max-[400px]:hidden"></i> Menu</a>
-          <a routerLink="/staff/admin/tables" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-white/85 sm:gap-2 sm:px-4 transition hover:bg-white/10"><i class="fa-solid fa-qrcode max-[400px]:hidden"></i> QR<span class="hidden sm:inline">&nbsp;codes</span></a>
-          <a routerLink="/staff/admin/staff" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-white/85 sm:gap-2 sm:px-4 transition hover:bg-white/10"><i class="fa-solid fa-user-group max-[400px]:hidden"></i> Staff</a>
-          <a routerLink="/staff/admin/hotel" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-white/85 sm:gap-2 sm:px-4 transition hover:bg-white/10"><i class="fa-solid fa-store max-[400px]:hidden"></i> Hotel</a>
+          <a routerLink="/staff/admin/menu" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-book-open max-[400px]:hidden"></i> Menu</a>
+          <a routerLink="/staff/admin/tables" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-qrcode max-[400px]:hidden"></i> QR</a>
+          <a routerLink="/staff/admin/staff" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-user-group max-[400px]:hidden"></i> Staff</a>
+          <a routerLink="/staff/admin/hotel" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-sliders max-[400px]:hidden"></i> Studio</a>
+          <a routerLink="/staff/admin/complaints" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-comment-dots max-[400px]:hidden"></i> Feedback</a>
         }
       </nav>
 
       <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <button type="button" (click)="lang.toggle()" class="hidden h-9 rounded-full bg-white/10 px-3 text-xs font-bold hover:bg-white/20 sm:inline-flex items-center">
+          {{ lang.lang() === 'en' ? 'हिंदी' : 'EN' }}
+        </button>
         <span class="hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold md:inline-flex" [title]="orders.syncError() || 'Orders arrive instantly'">
           <span class="relative flex h-2 w-2"><span class="ring absolute inset-0 rounded-full" [class]="orders.syncError() ? 'bg-chili-500' : 'bg-leaf'"></span><span class="relative h-2 w-2 rounded-full" [class]="orders.syncError() ? 'bg-chili-500' : 'bg-leaf'"></span></span>
           {{ orders.syncError() ? 'Offline' : 'Live' }}
         </span>
-        <button type="button" (click)="togglePush()" [disabled]="push.busy()" class="relative grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" [attr.aria-pressed]="push.enabled()" [attr.aria-label]="push.enabled() ? 'Turn phone notifications off' : 'Turn phone notifications on'" [title]="push.enabled() ? 'Phone notifications on' : push.supported ? 'Turn on phone notifications' : 'Notifications work in the installed app on https'">
+        <button type="button" (click)="togglePush()" [disabled]="push.busy()" class="relative grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" [attr.aria-pressed]="push.enabled()">
           <i class="fa-solid" [class]="push.enabled() ? 'fa-bell text-marigold-400' : 'fa-bell-slash text-white/60'"></i>
-          @if (!push.enabled() && push.supported) { <span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-chili-500 ring-2 ring-forest-950"></span> }
         </button>
-        <button type="button" (click)="sound.toggle()" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 max-[340px]:hidden" [attr.aria-pressed]="sound.enabled()" [attr.aria-label]="sound.enabled() ? 'Turn order sound off' : 'Turn order sound on'" [title]="sound.enabled() ? 'Sound on' : 'Sound off'">
+        <button type="button" (click)="sound.toggle()" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 max-[340px]:hidden" [attr.aria-pressed]="sound.enabled()">
           <i class="fa-solid" [class]="sound.enabled() ? 'fa-volume-high' : 'fa-volume-xmark text-white/50'"></i>
         </button>
 
@@ -50,9 +56,15 @@
             <i class="fa-solid fa-chevron-down hidden text-[10px] text-white/60 sm:inline"></i>
           </button>
           @if (menuOpen()) {
-            <div class="absolute right-0 top-12 z-50 w-72 rounded-2xl bg-white p-2 text-ink shadow-2xl ring-1 ring-line" role="menu">
-              <a [routerLink]="customerLink()" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-qrcode w-4 text-forest-700"></i> Open the guest view</a>
-              <button type="button" (click)="logout()" class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-chili-600 hover:bg-paper" role="menuitem"><i class="fa-solid fa-right-from-bracket w-4"></i> Sign out</button>
+            <div class="absolute right-0 top-12 z-50 w-72 rounded-2xl bg-white p-2 text-ink shadow-2xl ring-1 ring-line" role="menu" (click)="menuOpen.set(false)">
+              <a routerLink="/staff/profile" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-user-gear w-4 text-forest-700"></i> Profile & Password</a>
+              @if (isAdmin()) {
+                <a routerLink="/staff/admin/plan" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-crown w-4 text-marigold-600"></i> Plan & Upgrade</a>
+              }
+              <a routerLink="/staff/support" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-headset w-4 text-forest-700"></i> Platform Support</a>
+              <a routerLink="/staff/guide" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-book w-4 text-forest-700"></i> Guide (EN / हिंदी)</a>
+              <a [routerLink]="customerLink()" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-qrcode w-4 text-forest-700"></i> Open guest view</a>
+              <button type="button" (click)="logout()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-chili-600 hover:bg-paper" role="menuitem"><i class="fa-solid fa-right-from-bracket w-4"></i> Sign out</button>
             </div>
           }
         </div>

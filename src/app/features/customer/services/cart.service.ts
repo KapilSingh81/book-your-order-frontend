@@ -11,13 +11,16 @@ export interface CartLine {
 
 export interface Totals {
   subtotal: number;
+  serviceCharge: number;
   tax: number;
   total: number;
 }
 
-export const calcTotals = (subtotal: number, rate: number): Totals => {
-  const tax = Math.round(subtotal * rate * 100) / 100;
-  return { subtotal, tax, total: Math.round((subtotal + tax) * 100) / 100 };
+export const calcTotals = (subtotal: number, rate: number, serviceRate = 0): Totals => {
+  const sub = Math.round(subtotal * 100) / 100;
+  const serviceCharge = Math.round(sub * serviceRate * 100) / 100;
+  const tax = Math.round((sub + serviceCharge) * rate * 100) / 100;
+  return { subtotal: sub, serviceCharge, tax, total: Math.round((sub + serviceCharge + tax) * 100) / 100 };
 };
 
 @Injectable({ providedIn: 'root' })
@@ -47,7 +50,7 @@ export class CartService {
   readonly orderable = computed(() => this.detailed().filter((l) => l.dish.available));
   readonly count = computed(() => this.detailed().reduce((n, l) => n + l.qty, 0));
   readonly subtotal = computed(() => this.orderable().reduce((s, l) => s + l.portion.price * l.qty, 0));
-  readonly totals = computed(() => calcTotals(this.subtotal(), this.menu.hotel().taxRate));
+  readonly totals = computed(() => calcTotals(this.subtotal(), this.menu.hotel().taxRate, this.menu.hotel().serviceChargeRate));
 
   constructor() {
     effect(() => saveJson('byo3-cart', this._lines()));

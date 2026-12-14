@@ -64,13 +64,13 @@
             type="button" role="radio" (click)="choose(p.id)" [attr.aria-checked]="p.id === portion().id"
             class="rounded-full border px-3 py-1 text-xs font-bold transition"
             [class]="p.id === portion().id ? 'border-forest-900 bg-forest-900 text-white' : 'border-line bg-white text-ink hover:border-forest-700'"
-          >{{ p.label }} <span class="font-semibold opacity-80">{{ p.price | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span></button>
+          >{{ p.label }} <span class="font-semibold opacity-80">{{ p.price | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span></button>
         }
       </div>
     }
 
     <div class="mt-auto flex justify-between gap-2" [class]="compact() ? 'flex-col items-stretch pt-3 min-[420px]:flex-row min-[420px]:items-center' : 'items-center pt-4'">
-      <span class="font-display font-extrabold text-ink" [class]="compact() ? 'text-lg' : 'text-xl'">{{ portion().price | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>
+      <span class="font-display font-extrabold text-ink" [class]="compact() ? 'text-lg' : 'text-xl'">{{ portion().price | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span>
 
       @if (!dish().available) {
         <span class="rounded-full bg-paper px-4 py-2 text-sm font-semibold text-muted">Currently unavailable</span>

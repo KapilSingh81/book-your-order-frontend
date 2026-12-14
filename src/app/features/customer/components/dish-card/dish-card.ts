@@ -16,7 +16,7 @@ export class DishCard {
   readonly layout = input<'auto' | 'tile' | 'row' | 'compact'>('auto');
 
   readonly cart = inject(CartService);
-  private readonly menu = inject(MenuService);
+  readonly menu = inject(MenuService);
   private readonly picked = signal<string | null>(null);
 
   readonly compact = computed(() => this.layout() === 'compact');

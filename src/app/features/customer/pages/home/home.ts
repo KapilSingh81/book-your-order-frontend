@@ -2,11 +2,13 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuService } from '../../services/menu.service';
 import { CartService } from '../../services/cart.service';
+import { GuestService } from '../../services/guest.service';
 import { HeroSlider } from '../../components/hero-slider/hero-slider';
 import { DishCard } from '../../components/dish-card/dish-card';
-import { OrderService } from '../../services/order.service';
+import { Order, OrderService } from '../../services/order.service';
 import { ViewportService } from '../../../shared/services/viewport.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
+import { LanguageService } from '../../../shared/services/language.service';
 import { QrArt } from '../../components/qr-art/qr-art';
 
 @Component({
@@ -16,11 +18,34 @@ import { QrArt } from '../../components/qr-art/qr-art';
 })
 export class Home {
   readonly cart = inject(CartService);
+  readonly me = inject(GuestService);
   readonly vp = inject(ViewportService);
   readonly orders = inject(OrderService);
+  readonly lang = inject(LanguageService);
+  readonly menu = inject(MenuService);
   private readonly notify = inject(NotificationService);
-  readonly hotel = inject(MenuService).hotel;
-  readonly running = computed(() => this.orders.myOrders().filter((o) => o.status !== 'served'));
+
+  readonly hotel = this.menu.hotel;
+  readonly content = this.menu.content;
+  readonly base = this.menu.base;
+  readonly running = computed(() => this.orders.myOrders().filter((o) => !this.orders.isTerminal(o)));
+
+  stageLabel(o: Order): string {
+    return this.orders.stageByKey(o.status).label;
+  }
+
+  stageClass(o: Order): string {
+    const c = this.orders.stageByKey(o.status).color;
+    const map: Record<string, string> = {
+      neutral: 'bg-paper text-muted',
+      amber: 'bg-marigold-300/50 text-marigold-600',
+      sky: 'bg-sky-100 text-sky-700',
+      forest: 'bg-forest-900 text-white',
+      emerald: 'bg-leaf/15 text-leaf',
+      rose: 'bg-chili-500/15 text-chili-600',
+    };
+    return map[c] || 'bg-paper text-muted';
+  }
 
   async callWaiter(): Promise<void> {
     try {
@@ -30,8 +55,7 @@ export class Home {
       this.notify.error((e as Error).message);
     }
   }
-  private readonly menu = inject(MenuService);
-  readonly base = this.menu.base;
+
   readonly cover = (c: Parameters<MenuService['coverOf']>[0]) => this.menu.coverOf(c);
 
   readonly categories = computed(() =>
@@ -44,11 +68,4 @@ export class Home {
     const best = ok.filter((d) => d.bestseller);
     return (best.length ? best : ok).slice(0, 6);
   });
-
-  readonly steps = [
-    { icon: 'fa-qrcode', title: 'Scan the QR on your table', text: 'Open your phone camera and point it at the code. The menu for this hotel opens in the browser.' },
-    { icon: 'fa-utensils', title: 'Pick your dishes', text: 'Browse by category, filter vegetarian dishes and add what you like with the prices in front of you.' },
-    { icon: 'fa-bell-concierge', title: 'Send the order', text: 'The counter is notified straight away with your table number and the kitchen starts cooking.' },
-    { icon: 'fa-receipt', title: 'Eat, then pay', text: 'Order more any time on the same bill. When you are done, pay by UPI, card or cash and get the bill.' },
-  ];
 }

@@ -32,11 +32,11 @@
       <span class="grid h-9 w-9 place-items-center rounded-full bg-marigold-400 text-forest-950"><i class="fa-solid fa-bag-shopping"></i></span>
       <span>
         <span class="block text-sm font-bold leading-tight">{{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }} added</span>
-        <span class="block text-xs text-white/65">Table {{ cart.table() }}</span>
+        <span class="block text-xs text-white/65">{{ lang.t('Table') }} {{ cart.table() }}</span>
       </span>
     </span>
     <span class="flex items-center gap-2 font-display text-base font-bold">
-      {{ cart.subtotal() | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}
+      {{ cart.subtotal() | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}
       <span class="text-sm font-semibold text-marigold-400">View <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></span>
     </span>
   </button>
@@ -52,24 +52,25 @@
     </li>
     <li>
       <a [routerLink]="menu.base() + '/menu'" routerLinkActive="active-tab" class="tab">
-        <span class="pill"><i class="fa-solid fa-utensils"></i></span><span class="lbl">Menu</span>
+        <span class="pill"><i class="fa-solid fa-utensils"></i></span><span class="lbl">{{ lang.t('Menu') }}</span>
       </a>
     </li>
     <li>
       <a [routerLink]="menu.base() + '/orders'" routerLinkActive="active-tab" class="tab">
         <span class="pill relative"><i class="fa-solid fa-bell-concierge"></i>
           @if (activeCount() > 0) { <span class="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-chili-500 px-1 text-[10px] font-bold text-white">{{ activeCount() }}</span> }
-        </span><span class="lbl">Orders</span>
+        </span><span class="lbl">{{ lang.t('My orders') }}</span>
       </a>
     </li>
     <li>
       <a [routerLink]="menu.base() + '/bill'" routerLinkActive="active-tab" class="tab">
         <span class="pill relative"><i class="fa-solid fa-receipt"></i>
           @if (billDue()) { <span class="absolute -right-1 top-0 h-2.5 w-2.5 rounded-full bg-marigold-500 ring-2 ring-white"></span> }
-        </span><span class="lbl">Bill</span>
+        </span><span class="lbl">{{ lang.t('Bill') }}</span>
       </a>
     </li>
   </ul>
 </nav>
 
 <app-cart-drawer />
+<app-guest-modal />

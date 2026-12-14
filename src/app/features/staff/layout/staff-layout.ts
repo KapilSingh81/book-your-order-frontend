@@ -7,6 +7,7 @@ import { StaffSession } from '../services/staff-session';
 import { StaffNotifyService } from '../services/staff-notify.service';
 import { PwaService } from '../../shared/services/pwa.service';
 import { NotificationService } from '../../shared/services/notification-service/notificaiton';
+import { LanguageService } from '../../shared/services/language.service';
 
 @Component({
   selector: 'app-staff-layout',
@@ -18,19 +19,19 @@ export class StaffLayout {
   readonly sound = inject(SoundService);
   readonly session = inject(StaffSession);
   readonly push = inject(StaffNotifyService);
+  readonly lang = inject(LanguageService);
+  readonly menu = inject(MenuService);
   private readonly pwa = inject(PwaService);
   private readonly notify = inject(NotificationService);
   private readonly router = inject(Router);
-
-  private readonly menu = inject(MenuService);
   private readonly destroyRef = inject(DestroyRef);
+
   readonly hotel = this.menu.hotel;
   readonly customerLink = this.menu.base;
   readonly isAdmin = computed(() => this.session.user()?.role === 'admin');
   readonly menuOpen = signal(false);
 
   constructor() {
-    // Staff ke hotel ka menu + tables laao aur orders ko live rakho
     const slug = this.session.user()?.hotelSlug;
     if (slug) void this.menu.load(slug);
     this.orders.startStaff();
@@ -56,5 +57,4 @@ export class StaffLayout {
     this.session.logout();
     this.router.navigate(['/staff/login']);
   }
-
 }

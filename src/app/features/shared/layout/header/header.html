@@ -3,19 +3,19 @@
   [class]="solid() ? 'border-b border-line bg-white/95 text-ink shadow-sm backdrop-blur' : 'border-b border-transparent text-white'"
 >
   <div class="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-8 md:h-16">
-    <a [routerLink]="base()" class="flex items-center gap-2.5" aria-label="Book Your Order home">
-      <img src="images/logo.svg" alt="" class="h-9 w-9" width="36" height="36" />
+    <a [routerLink]="base()" class="flex items-center gap-2.5" aria-label="Home">
+      <img [src]="menu.logoOf()" alt="" class="h-9 w-9 rounded-lg object-contain" width="36" height="36" />
       <span class="min-w-0 font-display text-[1.05rem] font-extrabold leading-none tracking-tight">
-        <span class="block max-w-[11rem] truncate md:hidden">{{ hotel().name || 'Book Your Order' }}</span>
-        <span class="hidden md:inline">Book Your Order</span>
+        <span class="block max-w-[10rem] truncate md:hidden">{{ hotel().name || 'Book Your Order' }}</span>
+        <span class="hidden md:inline">{{ hotel().name || 'Book Your Order' }}</span>
         <span class="mt-1 block text-[11px] font-medium tracking-normal opacity-70">
-          <span class="md:hidden"><i class="fa-solid fa-chair mr-1 text-marigold-500"></i>Table {{ cart.table() }}</span>
-          <span class="hidden md:inline">{{ hotel().name }}</span>
+          <span class="md:hidden"><i class="fa-solid fa-chair mr-1 text-marigold-500"></i>{{ lang.t('Table') }} {{ cart.table() }}</span>
+          <span class="hidden md:inline">{{ hotel().tagline || hotel().city || 'Book Your Order' }}</span>
         </span>
       </span>
     </a>
 
-    <nav class="ml-8 hidden items-center gap-1 md:flex" aria-label="Main">
+    <nav class="ml-6 hidden items-center gap-1 md:flex" aria-label="Main">
       @for (l of links(); track l.path) {
         <a
           [routerLink]="l.path"
@@ -27,31 +27,43 @@
     </nav>
 
     <div class="ml-auto flex items-center gap-2">
-      <span
-        class="hidden items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold sm:inline-flex"
-        [class]="solid() ? 'bg-forest-900/5 text-forest-900' : 'bg-white/15 text-white'"
-        title="You are seated at this table"
+      <button
+        type="button"
+        (click)="lang.toggle()"
+        class="inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-bold transition"
+        [class]="solid() ? 'bg-paper text-forest-900 hover:bg-line' : 'bg-white/15 text-white hover:bg-white/25'"
+        title="Switch language"
+      >
+        {{ lang.lang() === 'en' ? 'हिंदी' : 'EN' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="me.openModal()"
+        class="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition sm:h-10 sm:px-3.5 sm:text-sm"
+        [class]="solid() ? 'bg-forest-900/5 text-forest-900 hover:bg-forest-900/10' : 'bg-white/15 text-white hover:bg-white/25'"
+        [title]="lang.t('Change table / seat')"
       >
         <i class="fa-solid fa-chair text-marigold-500"></i>
-        Table {{ cart.table() }}
-      </span>
+        <span class="hidden sm:inline">{{ lang.t('Table') }}</span> {{ cart.table() }}
+        @if (me.guest().name) { <span class="hidden lg:inline">· {{ me.guest().name }}</span> }
+        <i class="fa-solid fa-pen text-[10px] opacity-60"></i>
+      </button>
 
       <button
         type="button"
         (click)="cart.open()"
-        class="relative flex h-10 items-center gap-2 rounded-full bg-marigold-400 px-3.5 text-sm font-bold md:h-11 md:px-4 text-forest-950 shadow-sm transition hover:bg-marigold-300"
+        class="relative flex h-10 items-center gap-2 rounded-full bg-marigold-400 px-3.5 text-sm font-bold text-forest-950 shadow-sm transition hover:bg-marigold-300 md:h-11 md:px-4"
         [attr.aria-label]="'Open your order, ' + cart.count() + ' items'"
       >
         <i class="fa-solid fa-bag-shopping"></i>
-        <span class="hidden sm:inline">Your order</span>
+        <span class="hidden sm:inline">{{ lang.t('Your order') }}</span>
         @for (n of [cart.lastAdded()]; track n) {
           @if (cart.count() > 0) {
             <span class="bump absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ cart.count() }}</span>
           }
         }
       </button>
-
     </div>
   </div>
-
 </header>

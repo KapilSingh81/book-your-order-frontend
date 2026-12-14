@@ -3,12 +3,12 @@
     <h1 class="text-3xl font-extrabold">Tables and QR codes</h1>
     <p class="mt-1 text-muted">Add your tables, then print a QR card for each one. A guest who scans it lands on this hotel's menu with their table number already set.</p>
 
-    @if (menu.usingLocalAddress()) {
+    <!-- @if (menu.usingLocalAddress()) {
       <div class="mt-5 rounded-2xl bg-chili-500/10 px-5 py-4 text-sm text-chili-600" role="alert">
         <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>These QR codes point to <span class="break-all">{{ address() }}</span>, which only works on this computer or network.</p>
         <p class="mt-1">Before you print, publish the website and enter its real address (for example https://hotelsunrise.in) under <b>Hotel</b>. Otherwise guests' phones cannot open the menu.</p>
       </div>
-    }
+    } -->
 
     <div class="mt-6 grid gap-5 lg:grid-cols-[1fr_1fr]">
       <section class="rounded-3xl border border-line bg-white p-5" aria-label="Add tables">
