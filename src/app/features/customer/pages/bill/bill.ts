@@ -33,6 +33,11 @@ export class Bill {
   readonly error = signal('');
   readonly selfPay = this.menu.customerPay;
 
+  // Dish rating state after payment
+  readonly dishRatings = signal<Record<string, number>>({});
+  readonly savingRatings = signal(false);
+  readonly ratingsDone = signal(false);
+
   private readonly open = computed(() => (this.scope() === 'mine' ? this.orders.myBill() : this.orders.tableBill()));
   readonly receipt = computed(() => {
     if (this.open().lines.length) return null;
@@ -109,5 +114,30 @@ export class Bill {
 
   print(): void {
     window.print();
+  }
+
+  setDishRating(dishId: string, stars: number): void {
+    this.dishRatings.update((m) => ({ ...m, [dishId]: stars }));
+  }
+
+  async submitDishRatings(): Promise<void> {
+    if (this.savingRatings()) return;
+    const entries = Object.entries(this.dishRatings())
+      .map(([id, rating]) => ({ dish_id: Number(id), rating }))
+      .filter((x) => Number.isFinite(x.dish_id) && x.rating >= 1 && x.rating <= 5);
+    if (!entries.length) {
+      this.notify.info('Tap stars next to a dish to rate it.', 'Rate dishes');
+      return;
+    }
+    this.savingRatings.set(true);
+    try {
+      await this.orders.rateDishes(entries);
+      this.ratingsDone.set(true);
+      this.notify.success('Thank you for rating your dishes!', 'Ratings saved');
+    } catch (e) {
+      this.notify.error((e as Error).message);
+    } finally {
+      this.savingRatings.set(false);
+    }
   }
 }

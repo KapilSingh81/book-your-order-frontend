@@ -3,6 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Dish } from '../../data/menu.data';
 import { MenuService } from '../../services/menu.service';
 import { CartService } from '../../services/cart.service';
+import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
   selector: 'app-dish-card',
@@ -17,6 +18,7 @@ export class DishCard {
 
   readonly cart = inject(CartService);
   readonly menu = inject(MenuService);
+  readonly lang = inject(LanguageService);
   private readonly picked = signal<string | null>(null);
 
   readonly compact = computed(() => this.layout() === 'compact');

@@ -5,6 +5,7 @@ import { MenuService } from '../../services/menu.service';
 import { CartService } from '../../services/cart.service';
 import { loadJson, saveJson } from '../../services/local-store';
 import { DishCard } from '../../components/dish-card/dish-card';
+import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
   selector: 'app-menu',
@@ -13,6 +14,7 @@ import { DishCard } from '../../components/dish-card/dish-card';
 })
 export class Menu {
   readonly cart = inject(CartService);
+  readonly lang = inject(LanguageService);
   private readonly menu = inject(MenuService);
   private readonly route = inject(ActivatedRoute);
   private readonly host = inject(ElementRef<HTMLElement>);

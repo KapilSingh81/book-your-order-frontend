@@ -5,6 +5,7 @@ import { Dish } from '../../data/menu.data';
 import { MenuService } from '../../services/menu.service';
 import { CartService } from '../../services/cart.service';
 import { DishMarquee } from '../dish-marquee/dish-marquee';
+import { LanguageService } from '../../../shared/services/language.service';
 
 interface Slide {
   dish: Dish;
@@ -15,13 +16,15 @@ interface Slide {
   glow: string;
 }
 
-const PALETTES = [
-  { from: '#072622', to: '#145246', glow: '#f5a300' },
-  { from: '#1f0a2e', to: '#5b1c55', glow: '#ffbf3c' },
-  { from: '#2d0f0b', to: '#85301a', glow: '#ff8a3c' },
-  { from: '#08243a', to: '#176a85', glow: '#7be0c3' },
-  { from: '#2b1c05', to: '#7a4f0c', glow: '#ffd24a' },
-];
+const mixHex = (hex: string, pct: number): string => {
+  const n = parseInt((hex || '').replace('#', ''), 16);
+  if (Number.isNaN(n)) return hex;
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  const r = clamp(((n >> 16) & 255) + 255 * pct);
+  const g = clamp(((n >> 8) & 255) + 255 * pct);
+  const b = clamp((n & 255) + 255 * pct);
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+};
 
 @Component({
   selector: 'app-hero-slider',
@@ -31,19 +34,25 @@ const PALETTES = [
 export class HeroSlider {
   readonly cart = inject(CartService);
   readonly menu = inject(MenuService);
+  readonly lang = inject(LanguageService);
   readonly base = this.menu.base;
   readonly hotel = this.menu.hotel;
   readonly content = this.menu.content;
   readonly image = (d: Dish) => this.menu.imageOf(d);
   readonly from = (d: Dish) => this.menu.priceFrom(d);
 
-  /** Up to five available dishes, best sellers first, with first slide using hotel's dynamic theme colors. */
+  /** Up to five available dishes, best sellers first, with every slide palette derived dynamically from hotel theme. */
   readonly slides = computed<Slide[]>(() => {
     const ok = this.menu.dishes().filter((d) => d.available);
     const ranked = [...ok.filter((d) => d.bestseller), ...ok.filter((d) => !d.bestseller)].slice(0, 5);
     const th = this.hotel().theme;
-    const dynamicFirst = { from: th.primaryDark, to: th.primary, glow: th.accentDark };
-    const list = [dynamicFirst, ...PALETTES.slice(1)];
+    const list = [
+      { from: th.primaryDark, to: th.primary, glow: th.accentDark },
+      { from: mixHex(th.primaryDark, -0.05), to: mixHex(th.primary, 0.12), glow: th.accent },
+      { from: mixHex(th.danger, -0.35), to: mixHex(th.danger, -0.15), glow: th.accentDark },
+      { from: mixHex(th.success, -0.35), to: mixHex(th.success, -0.1), glow: th.accent },
+      { from: th.primaryDark, to: mixHex(th.accentDark, -0.25), glow: th.accent },
+    ];
     return ranked.map((dish, i) => ({ dish, id: dish.id, line: dish.desc, ...list[i % list.length] }));
   });
 

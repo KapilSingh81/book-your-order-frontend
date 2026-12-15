@@ -2,6 +2,7 @@ export const API_CONSTANT = {
   // auth
   login: 'auth/login',
   registerHotel: 'auth/register-hotel',
+  refresh: 'auth/refresh',
   me: 'auth/me',
   updateProfile: 'auth/profile',
   changePassword: 'auth/change-password',
@@ -43,6 +44,7 @@ export const API_CONSTANT = {
 
   // counter / kitchen
   orderLive: 'order/live',
+  orderEvents: 'order/events',
   orderStatus: 'order/status/{id}',
   billPay: 'bill/pay',
   billHistory: 'bill/history',
@@ -61,9 +63,11 @@ export const API_CONSTANT = {
   pushUnsubscribe: 'push/unsubscribe',
 
   // customer & public (no login)
+  publicConfig: 'public/config',
   publicHotels: 'public/hotels',
   publicSupport: 'public/support',
   publicMenu: 'public/{slug}/menu',
+  publicEvents: 'public/{slug}/events',
   publicTable: 'public/{slug}/table/{number}',
   publicOrder: 'public/{slug}/order',
   publicOrderEdit: 'public/{slug}/order/{id}',
@@ -71,6 +75,7 @@ export const API_CONSTANT = {
   publicGuest: 'public/{slug}/guest',
   publicAlert: 'public/{slug}/alert',
   publicPay: 'public/{slug}/pay',
+  publicRateDishes: 'public/{slug}/rate-dishes',
   publicComplaint: 'public/{slug}/complaint',
   publicMyComplaints: 'public/{slug}/complaints',
 
@@ -78,7 +83,9 @@ export const API_CONSTANT = {
   saDashboard: 'super-admin/dashboard',
   saHotels: 'super-admin/hotels',
   saHotelStatus: 'super-admin/hotels/{id}/status',
+  saHotelRating: 'super-admin/hotels/{id}/rating',
   saHotelPlan: 'super-admin/hotels/{id}/assign-plan',
+  saPlatformConfig: 'super-admin/platform-config',
   saSubscriptions: 'super-admin/subscriptions',
   saSubscriptionApprove: 'super-admin/subscriptions/{id}/approve',
   saPlans: 'super-admin/plans',

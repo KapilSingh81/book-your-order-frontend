@@ -1,16 +1,10 @@
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { Dish, ILLUSTRATIONS, Portion } from '../../../customer/data/menu.data';
+import { Dish, Portion } from '../../../customer/data/menu.data';
 import { MenuService } from '../../../customer/services/menu.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
+import { PlatformService } from '../../../shared/services/platform.service';
 
 interface Row { id: string; label: string; price: string }
-
-const PRESETS: { name: string; rows: [string, string][] }[] = [
-  { name: 'Half + Full', rows: [['Half', ''], ['Full', '']] },
-  { name: 'Regular', rows: [['Regular', '']] },
-  { name: 'Small, Medium, Large', rows: [['Small', ''], ['Medium', ''], ['Large', '']] },
-  { name: '1 pc + 6 pcs', rows: [['1 pc', ''], ['6 pcs', '']] },
-];
 
 let rowSeq = 0;
 const rid = () => `p${Date.now().toString(36)}${rowSeq++}`;
@@ -25,12 +19,13 @@ export class DishEditor {
   readonly dish = input<Dish | 'new' | null>(null);
   readonly closed = output<void>();
 
-  private readonly menu = inject(MenuService);
+  readonly menu = inject(MenuService);
   private readonly notify = inject(NotificationService);
+  private readonly platform = inject(PlatformService);
 
   readonly categories = this.menu.categories;
-  readonly presets = PRESETS;
-  readonly pictures = ILLUSTRATIONS;
+  readonly presets = this.platform.portionPresets;
+  readonly pictures = this.platform.illustrations;
   readonly open = computed(() => this.dish() !== null);
 
   readonly name = signal('');
@@ -110,7 +105,9 @@ export class DishEditor {
 
   applyPreset(i: number): void {
     const old = this.rows();
-    this.rows.set(PRESETS[i].rows.map(([label], k) => ({ id: rid(), label, price: old[k]?.price ?? '' })));
+    const list = this.presets();
+    if (!list[i]) return;
+    this.rows.set(list[i].rows.map(([label], k) => ({ id: rid(), label, price: old[k]?.price ?? '' })));
   }
   addRow(): void { this.rows.update((r) => [...r, { id: rid(), label: '', price: '' }]); }
   removeRow(id: string): void { this.rows.update((r) => (r.length > 1 ? r.filter((x) => x.id !== id) : r)); }

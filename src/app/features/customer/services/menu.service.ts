@@ -9,6 +9,7 @@ import { API_CONSTANT, apiUrl } from '../../shared/CONSTANT/API_CONSTANT';
 import { StaffSession } from '../../staff/services/staff-session';
 import { ThemeService } from '../../shared/services/theme.service';
 import { LanguageService } from '../../shared/services/language.service';
+import { PlatformService } from '../../shared/services/platform.service';
 
 const SLUG_KEY = 'byo-slug';
 
@@ -78,6 +79,7 @@ export class MenuService {
   private readonly session = inject(StaffSession);
   private readonly themeSvc = inject(ThemeService);
   private readonly langSvc = inject(LanguageService);
+  private readonly platform = inject(PlatformService);
 
   private readonly _data = signal<HotelData>({ hotel: emptyHotel(), categories: [], dishes: [], tables: [] });
 
@@ -109,7 +111,8 @@ export class MenuService {
     if (!silent) { this.loading.set(true); this.error.set(''); }
     try {
       const m = await this.api.get<ServerMenu>(apiUrl(API_CONSTANT.publicMenu, { slug }));
-      const categories: Category[] = m.categories.map((c, i) => ({ id: c.id, name: c.name, blurb: c.blurb, cover: '', tint: TINTS[i % TINTS.length] }));
+      const tints = this.platform.tints().length ? this.platform.tints() : TINTS;
+      const categories: Category[] = m.categories.map((c, i) => ({ id: c.id, name: c.name, blurb: c.blurb, cover: '', tint: tints[i % tints.length] }));
       let tables: TableConfig[] = m.tables.map((t) => ({ id: 0, number: t.number, name: t.name, seats: t.seats, token: '' }));
 
       const staff = this.session.user();
@@ -218,6 +221,7 @@ export class MenuService {
       if (k === 'geoRadius') fd.append('geo_radius_m', String(v));
       if (k === 'lat') fd.append('latitude', v === null ? '' : String(v));
       if (k === 'lng') fd.append('longitude', v === null ? '' : String(v));
+      if (k === 'googleRating') fd.append('google_rating', String(v));
       if (k === 'theme') fd.append('theme_config', JSON.stringify(v));
       if (k === 'content') fd.append('portal_content', JSON.stringify(v));
     }

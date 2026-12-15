@@ -18,7 +18,7 @@
         <legend class="text-sm font-semibold">Sizes and prices</legend>
         <p class="text-xs text-muted">For example Half 150 and Full 300. Guests pick one size, and each size is billed at its own price.</p>
         <div class="mt-2 flex flex-wrap gap-1.5">
-          @for (p of presets; track p.name; let i = $index) {
+          @for (p of presets(); track p.name; let i = $index) {
             <button type="button" (click)="applyPreset(i)" class="rounded-full border border-line px-3 py-1.5 text-xs font-bold transition hover:border-forest-700 hover:bg-paper">{{ p.name }}</button>
           }
         </div>
@@ -27,7 +27,7 @@
             <li class="flex items-center gap-2">
               <input type="text" [value]="r.label" (input)="setRow(r.id, 'label', $any($event.target).value)" [attr.aria-label]="'Size name ' + (i + 1)" placeholder="Size, e.g. Half" class="h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-sm outline-none focus:border-forest-700 focus:bg-white" />
               <span class="relative w-28 shrink-0">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">₹</span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">{{ menu.currencySymbol() }}</span>
                 <input type="text" inputmode="decimal" [value]="r.price" (input)="setRow(r.id, 'price', $any($event.target).value)" [attr.aria-label]="'Price ' + (i + 1)" placeholder="150" class="h-11 w-full rounded-xl border border-line bg-paper pl-7 pr-3 text-sm tabular-nums outline-none focus:border-forest-700 focus:bg-white" />
               </span>
               <button type="button" (click)="removeRow(r.id)" [disabled]="rows().length === 1" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-chili-500/10 hover:text-chili-600 disabled:opacity-30" aria-label="Remove this size"><i class="fa-solid fa-trash-can text-sm"></i></button>
@@ -125,7 +125,7 @@
         </div>
         @if (showPictures()) {
           <ul class="mt-3 grid max-h-52 grid-cols-4 gap-2 overflow-y-auto rounded-2xl bg-paper p-2 sm:grid-cols-6">
-            @for (n of pictures; track n) {
+            @for (n of pictures(); track n) {
               <li><button type="button" (click)="choosePicture(n); showPictures.set(false)" class="block w-full rounded-xl p-1 transition hover:bg-white" [class]="image() === n ? 'bg-white ring-2 ring-forest-800' : ''" [attr.aria-label]="n"><img [src]="pictureOf(n)" alt="" loading="lazy" class="aspect-square w-full object-contain" /></button></li>
             }
           </ul>

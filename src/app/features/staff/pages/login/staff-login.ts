@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { StaffSession } from '../../services/staff-session';
+import { PlatformService } from '../../../shared/services/platform.service';
+import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
   selector: 'app-staff-login',
@@ -8,6 +10,8 @@ import { StaffSession } from '../../services/staff-session';
   templateUrl: './staff-login.html',
 })
 export class StaffLogin {
+  readonly platform = inject(PlatformService);
+  readonly lang = inject(LanguageService);
   private readonly session = inject(StaffSession);
   private readonly router = inject(Router);
 

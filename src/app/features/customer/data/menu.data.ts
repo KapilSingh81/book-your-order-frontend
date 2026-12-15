@@ -23,7 +23,11 @@ export interface PortalStep {
 
 export interface PortalContent {
   welcomeTitle: string;
+  heroTitle: string;
+  heroHighlight: string;
+  heroSubtitle: string;
   heroCtaText: string;
+  heroSecondaryCtaText: string;
   categoriesTitle: string;
   categoriesSubtitle: string;
   popularTitle: string;
@@ -82,7 +86,11 @@ export const DEFAULT_STEPS: PortalStep[] = [
 
 export const DEFAULT_CONTENT: PortalContent = {
   welcomeTitle: 'Welcome to',
-  heroCtaText: 'Order now',
+  heroTitle: 'Order from your table.',
+  heroHighlight: 'We bring it over.',
+  heroSubtitle: 'Pick your dishes from the menu, send the order to the counter and track it until it reaches you. Pay when you are done.',
+  heroCtaText: 'View the menu',
+  heroSecondaryCtaText: 'How it works',
   categoriesTitle: 'What are you in the mood for?',
   categoriesSubtitle: 'Pick a category and jump straight to those dishes.',
   popularTitle: 'Most ordered at this hotel',

@@ -5,6 +5,7 @@ import { API_CONSTANT } from '../../../shared/CONSTANT/API_CONSTANT';
 import { ThemeService } from '../../../shared/services/theme.service';
 import { LanguageService } from '../../../shared/services/language.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
+import { PlatformService } from '../../../shared/services/platform.service';
 
 interface PublicHotel {
   hotel_slug: string;
@@ -28,15 +29,15 @@ interface PublicHotel {
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
           <a routerLink="/" class="flex items-center gap-2.5">
             <img src="images/logo.svg" alt="" class="h-9 w-9" width="36" height="36" />
-            <span class="font-display text-lg font-extrabold">Book Your Order</span>
+            <span class="font-display text-lg font-extrabold">{{ platform.brandName() }}</span>
           </a>
           <div class="flex items-center gap-2">
             <button type="button" (click)="lang.toggle()" class="h-9 rounded-full bg-paper px-3 text-xs font-bold hover:bg-line">
               {{ lang.lang() === 'en' ? 'हिंदी' : 'EN' }}
             </button>
             <a routerLink="/guide" class="hidden h-9 items-center rounded-full px-3 text-sm font-semibold hover:bg-paper sm:inline-flex">{{ lang.t('Guide') }}</a>
-            <button type="button" (click)="showSupport.set(!showSupport())" class="hidden h-9 items-center rounded-full px-3 text-sm font-semibold hover:bg-paper sm:inline-flex">Support</button>
-            <a routerLink="/staff/login" class="inline-flex h-10 items-center rounded-full bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800">Hotel Login</a>
+            <button type="button" (click)="showSupport.set(!showSupport())" class="hidden h-9 items-center rounded-full px-3 text-sm font-semibold hover:bg-paper sm:inline-flex">{{ lang.t('Support & Feedback') }}</button>
+            <a routerLink="/staff/login" class="inline-flex h-10 items-center rounded-full bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800">{{ lang.t('Hotel Login') }}</a>
           </div>
         </div>
       </header>
@@ -62,10 +63,10 @@ interface PublicHotel {
               class="h-12 flex-1 rounded-2xl bg-white px-4 text-sm text-ink outline-none"
             />
             <select [value]="sort()" (change)="sort.set($any($event.target).value); load()" class="h-12 rounded-2xl bg-white px-4 text-sm font-semibold text-ink outline-none">
-              <option value="rating">Top Rated</option>
-              <option value="name">Name (A-Z)</option>
+              <option value="rating">{{ lang.t('Top Rated') }}</option>
+              <option value="name">{{ lang.t('Name (A-Z)') }}</option>
             </select>
-            <button type="submit" class="h-12 rounded-2xl bg-marigold-400 px-6 font-display font-extrabold text-forest-950 hover:bg-marigold-300">Search</button>
+            <button type="submit" class="h-12 rounded-2xl bg-marigold-400 px-6 font-display font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Search') }}</button>
           </form>
         </div>
       </section>
@@ -90,7 +91,7 @@ interface PublicHotel {
 
       <main class="mx-auto max-w-7xl px-4 py-10 sm:px-8">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="font-display text-2xl font-extrabold">Featured Hotels</h2>
+          <h2 class="font-display text-2xl font-extrabold">{{ lang.t('Featured Hotels') }}</h2>
           <a routerLink="/staff/register" class="text-sm font-bold text-forest-800 hover:underline">Own a restaurant? Register free &rarr;</a>
         </div>
 
@@ -119,8 +120,8 @@ interface PublicHotel {
                   <div class="mt-auto flex items-center justify-between gap-2 pt-4">
                     <span class="text-xs text-muted">{{ h.dish_count }} dishes</span>
                     <div class="flex gap-2">
-                      <a [routerLink]="['/hotel', h.hotel_slug]" class="inline-flex h-9 items-center rounded-xl border border-line px-3 text-xs font-bold hover:bg-paper">Details</a>
-                      <a [routerLink]="['/h', h.hotel_slug]" class="inline-flex h-9 items-center rounded-xl bg-marigold-400 px-3.5 text-xs font-extrabold text-forest-950 hover:bg-marigold-300">Open Menu</a>
+                      <a [routerLink]="['/hotel', h.hotel_slug]" class="inline-flex h-9 items-center rounded-xl border border-line px-3 text-xs font-bold hover:bg-paper">{{ lang.t('Details') }}</a>
+                      <a [routerLink]="['/h', h.hotel_slug]" class="inline-flex h-9 items-center rounded-xl bg-marigold-400 px-3.5 text-xs font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Open Menu') }}</a>
                     </div>
                   </div>
                 </div>
@@ -137,6 +138,7 @@ interface PublicHotel {
 export class PublicHome implements OnInit {
   readonly api = inject(HttpService);
   readonly lang = inject(LanguageService);
+  readonly platform = inject(PlatformService);
   private readonly theme = inject(ThemeService);
   private readonly notify = inject(NotificationService);
 

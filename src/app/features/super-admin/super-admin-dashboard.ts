@@ -6,6 +6,7 @@ import { API_CONSTANT, apiUrl } from '../shared/CONSTANT/API_CONSTANT';
 import { StaffSession } from '../staff/services/staff-session';
 import { NotificationService } from '../shared/services/notification-service/notificaiton';
 import { ThemeService } from '../shared/services/theme.service';
+import { GuideSection, PlatformConfig, PlatformService } from '../shared/services/platform.service';
 
 interface SaHotel {
   pk_hotel_id: number;
@@ -27,6 +28,8 @@ interface SaHotel {
   dish_count: number;
   total_bills: number;
   total_revenue: number;
+  google_rating?: number;
+  google_reviews_count?: number;
 }
 
 interface ExpiringHotel {
@@ -53,6 +56,8 @@ interface SaPlan {
   description: string;
   duration_days: number;
   price: number;
+  currency_code?: string;
+  currency_symbol?: string;
   max_staff: number;
   max_tables: number;
   max_dishes: number;
@@ -165,13 +170,13 @@ interface SaComplaint {
 
             <button type="button" (click)="tab.set('subscriptions')" class="rounded-2xl border border-line bg-white p-4 text-left transition hover:border-forest-700">
               <p class="text-xs font-semibold text-muted">Plan Revenue</p>
-              <p class="mt-1 font-display text-2xl font-extrabold text-forest-900">{{ k.planRevenue | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</p>
+              <p class="mt-1 font-display text-2xl font-extrabold text-forest-900">{{ k.planRevenue | currency: platform.currencyCode() : 'symbol-narrow' : '1.0-0' }}</p>
               <p class="mt-0.5 text-[11px] font-semibold" [class]="k.pendingUpgrades ? 'text-chili-600' : 'text-muted'">{{ k.pendingUpgrades }} pending approval</p>
             </button>
 
             <div class="rounded-2xl border border-line bg-white p-4">
               <p class="text-xs font-semibold text-muted">Dining GMV</p>
-              <p class="mt-1 font-display text-2xl font-extrabold">{{ k.gmv | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</p>
+              <p class="mt-1 font-display text-2xl font-extrabold">{{ k.gmv | currency: platform.currencyCode() : 'symbol-narrow' : '1.0-0' }}</p>
               <p class="mt-0.5 text-[11px] text-muted">{{ k.totalOrders }} total orders</p>
             </div>
 
@@ -191,6 +196,7 @@ interface SaComplaint {
           <button type="button" (click)="tab.set('subscriptions')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'subscriptions' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Subscriptions ({{ subscriptions().length }})</button>
           <button type="button" (click)="tab.set('complaints')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'complaints' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Complaints ({{ complaints().length }})</button>
           <button type="button" (click)="tab.set('support')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'support' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Support ({{ tickets().length }})</button>
+          <button type="button" (click)="tab.set('platform')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'platform' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Platform &amp; Guide CMS</button>
           <button type="button" (click)="tab.set('profile')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'profile' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Profile</button>
         </div>
 
@@ -291,11 +297,15 @@ interface SaComplaint {
                     <p class="text-xs text-muted">/h/{{ h.hotel_slug }} &middot; {{ h.owner_name || 'Owner' }} &middot; {{ h.city || 'No city' }} &middot; {{ h.phone_number }}</p>
                     <p class="mt-1 text-xs font-semibold">
                       Staff: {{ h.staff_count }} &middot; Tables: {{ h.table_count }} &middot; Dishes: {{ h.dish_count }} &middot;
-                      Bills: {{ h.total_bills }} ({{ h.total_revenue | currency: 'INR' : 'symbol-narrow' : '1.0-0' }})
+                      Bills: {{ h.total_bills }} ({{ h.total_revenue | currency: platform.currencyCode() : 'symbol-narrow' : '1.0-0' }})
                       @if (h.plan_expires_at) { &middot; Expires: {{ h.plan_expires_at | date: 'd MMM y' }} }
                     </p>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
+                    <label class="inline-flex h-10 items-center gap-1 rounded-xl border border-line bg-paper px-2.5 text-xs font-bold" title="Hotel rating (1-5)">
+                      <i class="fa-solid fa-star text-marigold-500"></i>
+                      <input type="number" step="0.1" min="1" max="5" [value]="h.google_rating ?? 4.5" (change)="setHotelRating(h, +$any($event.target).value)" class="w-11 bg-transparent text-xs font-extrabold outline-none" />
+                    </label>
                     <select [value]="h.fk_plan_id || ''" (change)="assignPlan(h, $any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-xs font-bold">
                       @for (p of plans(); track p.pk_plan_id) {
                         <option [value]="p.pk_plan_id">{{ p.plan_name }}</option>
@@ -322,13 +332,18 @@ interface SaComplaint {
             <form (submit)="createPlan($event)" class="grid gap-3 rounded-3xl border border-dashed border-forest-700/40 bg-white p-5 sm:grid-cols-4">
               <h2 class="font-display text-lg font-extrabold sm:col-span-4">+ Create New Subscription Plan</h2>
               <input type="text" required placeholder="Plan Name (e.g. Half-Yearly)" [value]="newPlan().plan_name" (input)="setNewPlan('plan_name', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
-              <input type="number" required min="0" placeholder="Price (₹)" [value]="newPlan().price" (input)="setNewPlan('price', +$any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
+              <input type="number" required min="0" placeholder="Price" [value]="newPlan().price" (input)="setNewPlan('price', +$any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
+              <select [value]="newPlan().currency_code || platform.currencyCode()" (change)="setNewPlan('currency_code', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm font-semibold">
+                @for (c of platform.currencies(); track c.code) {
+                  <option [value]="c.code">{{ c.label || c.code }}</option>
+                }
+              </select>
               <input type="number" required min="0" placeholder="Duration Days (0=unlimited)" [value]="newPlan().duration_days" (input)="setNewPlan('duration_days', +$any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
-              <input type="text" placeholder="Description" [value]="newPlan().description" (input)="setNewPlan('description', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
+              <input type="text" placeholder="Description" [value]="newPlan().description" (input)="setNewPlan('description', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm sm:col-span-2" />
               <input type="number" required min="1" placeholder="Max Staff" [value]="newPlan().max_staff" (input)="setNewPlan('max_staff', +$any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
               <input type="number" required min="1" placeholder="Max Tables" [value]="newPlan().max_tables" (input)="setNewPlan('max_tables', +$any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
               <input type="number" required min="1" placeholder="Max Dishes" [value]="newPlan().max_dishes" (input)="setNewPlan('max_dishes', +$any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
-              <button type="submit" class="h-10 rounded-xl bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800">Create Plan</button>
+              <button type="submit" class="h-10 rounded-xl bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800 sm:col-span-3">Create Plan</button>
             </form>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -343,7 +358,12 @@ interface SaComplaint {
                   </div>
                   <input type="text" [value]="p.description || ''" placeholder="Plan description" (change)="savePlan({ ...p, description: $any($event.target).value })" class="h-9 w-full rounded-xl border border-line bg-paper px-3 text-xs" />
                   <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                    <label>Price (₹)<input type="number" [value]="p.price" (change)="savePlan({ ...p, price: +$any($event.target).value })" class="mt-1 h-9 w-full rounded-xl border border-line bg-paper px-2.5" /></label>
+                    <label>Price ({{ p.currency_symbol || platform.currencySymbol() }})<input type="number" [value]="p.price" (change)="savePlan({ ...p, price: +$any($event.target).value })" class="mt-1 h-9 w-full rounded-xl border border-line bg-paper px-2.5" /></label>
+                    <label>Currency<select [value]="p.currency_code || platform.currencyCode()" (change)="savePlan({ ...p, currency_code: $any($event.target).value, currency_symbol: '' })" class="mt-1 h-9 w-full rounded-xl border border-line bg-paper px-2">
+                      @for (c of platform.currencies(); track c.code) {
+                        <option [value]="c.code">{{ c.label || c.code }}</option>
+                      }
+                    </select></label>
                     <label>Days (0=free)<input type="number" [value]="p.duration_days" (change)="savePlan({ ...p, duration_days: +$any($event.target).value })" class="mt-1 h-9 w-full rounded-xl border border-line bg-paper px-2.5" /></label>
                     <label>Max Staff<input type="number" [value]="p.max_staff" (change)="savePlan({ ...p, max_staff: +$any($event.target).value })" class="mt-1 h-9 w-full rounded-xl border border-line bg-paper px-2.5" /></label>
                     <label>Max Tables<input type="number" [value]="p.max_tables" (change)="savePlan({ ...p, max_tables: +$any($event.target).value })" class="mt-1 h-9 w-full rounded-xl border border-line bg-paper px-2.5" /></label>
@@ -363,7 +383,7 @@ interface SaComplaint {
               <article class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-5 text-sm">
                 <div>
                   <p class="font-display font-extrabold">{{ s.hotel?.hotel_name || ('Hotel #' + s.fk_hotel_id) }} &middot; {{ s.plan?.plan_name || s.billing_cycle }}</p>
-                  <p class="text-xs text-muted">Amount: {{ s.amount_paid | currency: 'INR' : 'symbol-narrow' : '1.0-0' }} &middot; Mode: {{ s.payment_mode }} &middot; Ref: {{ s.payment_ref || '-' }}</p>
+                  <p class="text-xs text-muted">Amount: {{ s.amount_paid | currency: platform.currencyCode() : 'symbol-narrow' : '1.0-0' }} &middot; Mode: {{ s.payment_mode }} &middot; Ref: {{ s.payment_ref || '-' }}</p>
                   <p class="text-xs text-muted">Start: {{ s.starts_at | date: 'd MMM y' }} @if (s.ends_at) { &middot; End: {{ s.ends_at | date: 'd MMM y' }} }</p>
                 </div>
                 <div class="flex items-center gap-2">
@@ -433,6 +453,139 @@ interface SaComplaint {
           </section>
         }
 
+        <!-- TAB: PLATFORM & GUIDE CMS -->
+        @if (tab() === 'platform' && cfg(); as c) {
+          <section class="mt-5 space-y-6">
+            <div class="rounded-3xl border border-line bg-white p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="font-display text-xl font-extrabold">Global Platform Settings</h2>
+                  <p class="text-xs text-muted">Manage brand name, default currency, initial rating, tints, portion presets, guide &amp; Hindi translations.</p>
+                </div>
+                <button type="button" (click)="savePlatformConfig()" [disabled]="savingCfg()" class="h-10 rounded-xl bg-forest-900 px-5 text-xs font-bold text-white hover:bg-forest-800 disabled:opacity-60">
+                  {{ savingCfg() ? 'Saving...' : 'Save Platform Config' }}
+                </button>
+              </div>
+
+              <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <label class="text-xs font-semibold sm:col-span-2">Platform Brand Name
+                  <input type="text" [value]="c.platform_name" (input)="patchCfg('platform_name', $any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm font-bold" />
+                </label>
+                <label class="text-xs font-semibold">Platform Currency Code
+                  <input type="text" [value]="c.platform_currency_code" (input)="patchCfg('platform_currency_code', $any($event.target).value.toUpperCase())" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm" />
+                </label>
+                <label class="text-xs font-semibold">Currency Symbol
+                  <input type="text" [value]="c.platform_currency_symbol" (input)="patchCfg('platform_currency_symbol', $any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm" />
+                </label>
+                <label class="text-xs font-semibold">Default New Hotel Rating
+                  <input type="number" step="0.1" min="1" max="5" [value]="c.default_hotel_rating" (input)="patchCfg('default_hotel_rating', +$any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm" />
+                </label>
+                <label class="text-xs font-semibold sm:col-span-5">Platform Tagline
+                  <input type="text" [value]="c.platform_tagline" (input)="patchCfg('platform_tagline', $any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Currencies -->
+            <div class="rounded-3xl border border-line bg-white p-6">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-extrabold">Supported Currencies</h3>
+                <button type="button" (click)="addCurrency()" class="rounded-xl bg-paper px-3 py-1.5 text-xs font-bold hover:bg-line">+ Add Currency</button>
+              </div>
+              <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                @for (cur of c.currencies; track $index; let ci = $index) {
+                  <div class="flex items-center gap-2 rounded-xl bg-paper p-2">
+                    <input type="text" [value]="cur.code" (input)="updateCurrency(ci, 'code', $any($event.target).value.toUpperCase())" placeholder="Code" class="h-9 w-16 rounded-lg border border-line bg-white px-2 text-xs font-bold" />
+                    <input type="text" [value]="cur.symbol" (input)="updateCurrency(ci, 'symbol', $any($event.target).value)" placeholder="Sym" class="h-9 w-14 rounded-lg border border-line bg-white px-2 text-xs" />
+                    <input type="text" [value]="cur.label" (input)="updateCurrency(ci, 'label', $any($event.target).value)" placeholder="Label" class="h-9 flex-1 rounded-lg border border-line bg-white px-2 text-xs" />
+                    <button type="button" (click)="removeCurrency(ci)" class="px-2 text-xs text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Category Tints & Portion Presets -->
+            <div class="grid gap-6 lg:grid-cols-2">
+              <div class="rounded-3xl border border-line bg-white p-6">
+                <h3 class="font-display text-lg font-extrabold">Category Background Tints (comma-separated hex)</h3>
+                <textarea rows="3" [value]="c.tints.join(', ')" (change)="updateTints($any($event.target).value)" class="mt-2 w-full rounded-xl border border-line bg-paper p-3 text-xs font-mono"></textarea>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  @for (hex of c.tints; track $index) {
+                    <span class="inline-block h-6 w-6 rounded-full border border-line" [style.background]="hex" [title]="hex"></span>
+                  }
+                </div>
+              </div>
+
+              <div class="rounded-3xl border border-line bg-white p-6">
+                <h3 class="font-display text-lg font-extrabold">Dish Portion Presets</h3>
+                <div class="mt-3 space-y-2">
+                  @for (pr of c.portion_presets; track $index; let pi = $index) {
+                    <div class="flex items-center gap-2 rounded-xl bg-paper p-2 text-xs">
+                      <input type="text" [value]="pr.name" (change)="updatePresetName(pi, $any($event.target).value)" class="h-8 w-36 rounded-lg border border-line bg-white px-2 font-bold" />
+                      <input type="text" [value]="presetLabels(pr.rows)" (change)="updatePresetLabels(pi, $any($event.target).value)" placeholder="Half, Full" class="h-8 flex-1 rounded-lg border border-line bg-white px-2" />
+                      <button type="button" (click)="removePreset(pi)" class="px-2 text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                  }
+                  <button type="button" (click)="addPreset()" class="rounded-xl bg-paper px-3 py-1.5 text-xs font-bold hover:bg-line">+ Add Preset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Guide CMS (EN / HI) -->
+            <div class="rounded-3xl border border-line bg-white p-6">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-extrabold">Dynamic Bilingual Guide CMS (EN / हिंदी)</h3>
+                <button type="button" (click)="addGuideSection()" class="rounded-xl bg-paper px-3 py-1.5 text-xs font-bold hover:bg-line">+ Add Section</button>
+              </div>
+              <div class="mt-4 space-y-5">
+                @for (sec of c.guide_sections; track $index; let si = $index) {
+                  <div class="rounded-2xl border border-line bg-paper/50 p-4 space-y-3">
+                    <div class="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                      <input type="text" [value]="sec.title_en" (input)="updateGuideSec(si, 'title_en', $any($event.target).value)" placeholder="Section Title (EN)" class="h-9 rounded-xl border border-line bg-white px-3 text-xs font-bold" />
+                      <input type="text" [value]="sec.title_hi" (input)="updateGuideSec(si, 'title_hi', $any($event.target).value)" placeholder="Section Title (हिंदी)" class="h-9 rounded-xl border border-line bg-white px-3 text-xs font-bold" />
+                      <button type="button" (click)="removeGuideSection(si)" class="h-9 rounded-xl px-3 text-xs font-bold text-chili-600 hover:bg-chili-500/10">Delete Section</button>
+                    </div>
+                    <div class="space-y-2">
+                      @for (it of sec.items; track $index; let ii = $index) {
+                        <div class="grid gap-2 rounded-xl bg-white p-3 sm:grid-cols-2">
+                          <input type="text" [value]="it.title_en" (input)="updateGuideItem(si, ii, 'title_en', $any($event.target).value)" placeholder="Step Title (EN)" class="h-8 rounded-lg border border-line bg-paper px-2.5 text-xs font-bold" />
+                          <input type="text" [value]="it.title_hi" (input)="updateGuideItem(si, ii, 'title_hi', $any($event.target).value)" placeholder="Step Title (हिंदी)" class="h-8 rounded-lg border border-line bg-paper px-2.5 text-xs font-bold" />
+                          <input type="text" [value]="it.text_en" (input)="updateGuideItem(si, ii, 'text_en', $any($event.target).value)" placeholder="Description (EN)" class="h-8 rounded-lg border border-line bg-paper px-2.5 text-xs" />
+                          <div class="flex gap-2">
+                            <input type="text" [value]="it.text_hi" (input)="updateGuideItem(si, ii, 'text_hi', $any($event.target).value)" placeholder="Description (हिंदी)" class="h-8 flex-1 rounded-lg border border-line bg-paper px-2.5 text-xs" />
+                            <button type="button" (click)="removeGuideItem(si, ii)" class="px-2 text-xs text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                          </div>
+                        </div>
+                      }
+                      <button type="button" (click)="addGuideItem(si)" class="rounded-lg bg-white px-3 py-1.5 text-xs font-bold ring-1 ring-line hover:bg-paper">+ Add Step</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Dynamic Translation Overrides -->
+            <div class="rounded-3xl border border-line bg-white p-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-display text-lg font-extrabold">Dynamic Hindi Translation Overrides</h3>
+                  <p class="text-xs text-muted">Add or override any English phrase &rarr; Hindi label live across the app.</p>
+                </div>
+                <button type="button" (click)="addI18nPair()" class="rounded-xl bg-paper px-3 py-1.5 text-xs font-bold hover:bg-line">+ Add Phrase</button>
+              </div>
+              <div class="mt-3 space-y-2">
+                @for (pair of i18nEntries(); track $index) {
+                  <div class="flex gap-2">
+                    <input type="text" [value]="pair[0]" (change)="renameI18nKey(pair[0], $any($event.target).value)" placeholder="English key" class="h-9 flex-1 rounded-xl border border-line bg-paper px-3 text-xs font-bold" />
+                    <input type="text" [value]="pair[1]" (change)="setI18nVal(pair[0], $any($event.target).value)" placeholder="Hindi translation" class="h-9 flex-1 rounded-xl border border-line bg-paper px-3 text-xs" />
+                    <button type="button" (click)="removeI18nKey(pair[0])" class="px-2 text-xs text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                }
+              </div>
+            </div>
+          </section>
+        }
+
         <!-- TAB: PROFILE & PASSWORD -->
         @if (tab() === 'profile') {
           <section class="mt-5 grid max-w-2xl gap-5">
@@ -460,8 +613,12 @@ export class SuperAdminDashboard implements OnInit {
   private readonly router = inject(Router);
   private readonly notify = inject(NotificationService);
   private readonly theme = inject(ThemeService);
+  readonly platform = inject(PlatformService);
 
-  readonly tab = signal<'overview' | 'hotels' | 'plans' | 'subscriptions' | 'complaints' | 'support' | 'profile'>('overview');
+  readonly tab = signal<'overview' | 'hotels' | 'plans' | 'subscriptions' | 'complaints' | 'support' | 'platform' | 'profile'>('overview');
+  readonly cfg = signal<PlatformConfig | null>(null);
+  readonly savingCfg = signal(false);
+  readonly i18nEntries = computed(() => Object.entries(this.cfg()?.i18n_overrides ?? {}));
   readonly kpis = signal<SaKpis | null>(null);
   readonly expiringHotels = signal<ExpiringHotel[]>([]);
   readonly planCounts = signal<{ pk_plan_id: number; plan_name: string; plan_code: string; hotels: number }[]>([]);
@@ -513,13 +670,14 @@ export class SuperAdminDashboard implements OnInit {
 
   async loadAll(): Promise<void> {
     try {
-      const [d, h, p, subs, s, c] = await Promise.all([
+      const [d, h, p, subs, s, c, pc] = await Promise.all([
         this.api.get<{ kpis: SaKpis; expiringHotels: ExpiringHotel[]; planCounts: { pk_plan_id: number; plan_name: string; plan_code: string; hotels: number }[] }>(API_CONSTANT.saDashboard),
         this.api.get<SaHotel[]>(API_CONSTANT.saHotels),
         this.api.get<SaPlan[]>(API_CONSTANT.saPlans),
         this.api.get<SaSubscription[]>(API_CONSTANT.saSubscriptions),
         this.api.get<SaTicket[]>(API_CONSTANT.saSupport),
         this.api.get<SaComplaint[]>(API_CONSTANT.saComplaints),
+        this.api.get<PlatformConfig>(API_CONSTANT.saPlatformConfig),
       ]);
       this.kpis.set(d.kpis);
       this.expiringHotels.set(d.expiringHotels ?? []);
@@ -529,6 +687,8 @@ export class SuperAdminDashboard implements OnInit {
       this.subscriptions.set(subs);
       this.tickets.set(s);
       this.complaints.set(c);
+      this.cfg.set(pc);
+      this.platform.apply(pc);
     } catch (err) {
       this.notify.error((err as Error).message);
     }
@@ -644,6 +804,129 @@ export class SuperAdminDashboard implements OnInit {
       this.notify.success('Password changed.');
     } catch (err) {
       this.notify.error((err as Error).message);
+    }
+  }
+
+  async setHotelRating(h: SaHotel, google_rating: number): Promise<void> {
+    if (!Number.isFinite(google_rating) || google_rating < 1 || google_rating > 5) return;
+    try {
+      await this.api.patch(apiUrl(API_CONSTANT.saHotelRating, { id: h.pk_hotel_id }), { google_rating });
+      this.notify.success(`Updated rating for ${h.hotel_name}`);
+      await this.loadAll();
+    } catch (err) {
+      this.notify.error((err as Error).message);
+    }
+  }
+
+  patchCfg<K extends keyof PlatformConfig>(k: K, v: PlatformConfig[K]): void {
+    this.cfg.update((c) => (c ? { ...c, [k]: v } : c));
+  }
+
+  addCurrency(): void {
+    this.cfg.update((c) => c ? { ...c, currencies: [...c.currencies, { code: 'CAD', symbol: 'CA$', label: 'CAD (CA$)' }] } : c);
+  }
+  updateCurrency(i: number, field: 'code' | 'symbol' | 'label', v: string): void {
+    this.cfg.update((c) => c ? { ...c, currencies: c.currencies.map((x, idx) => (idx === i ? { ...x, [field]: v } : x)) } : c);
+  }
+  removeCurrency(i: number): void {
+    this.cfg.update((c) => c && c.currencies.length > 1 ? { ...c, currencies: c.currencies.filter((_, idx) => idx !== i) } : c);
+  }
+
+  updateTints(raw: string): void {
+    const list = raw.split(',').map((s) => s.trim()).filter((s) => /^#[0-9a-fA-F]{3,8}$/.test(s));
+    if (list.length) this.patchCfg('tints', list);
+  }
+
+  presetLabels(rows: [string, string][]): string {
+    return rows.map((r) => r[0]).join(', ');
+  }
+  addPreset(): void {
+    this.cfg.update((c) => c ? { ...c, portion_presets: [...c.portion_presets, { name: 'Custom', rows: [['Small', ''], ['Large', '']] }] } : c);
+  }
+  updatePresetName(i: number, name: string): void {
+    this.cfg.update((c) => c ? { ...c, portion_presets: c.portion_presets.map((p, idx) => (idx === i ? { ...p, name } : p)) } : c);
+  }
+  updatePresetLabels(i: number, raw: string): void {
+    const rows: [string, string][] = raw.split(',').map((s) => s.trim()).filter(Boolean).map((l) => [l, '']);
+    if (!rows.length) return;
+    this.cfg.update((c) => c ? { ...c, portion_presets: c.portion_presets.map((p, idx) => (idx === i ? { ...p, rows } : p)) } : c);
+  }
+  removePreset(i: number): void {
+    this.cfg.update((c) => c && c.portion_presets.length > 1 ? { ...c, portion_presets: c.portion_presets.filter((_, idx) => idx !== i) } : c);
+  }
+
+  addGuideSection(): void {
+    const sec: GuideSection = {
+      audience: 'customer', icon: 'fa-circle-info', title_en: 'New Section', title_hi: 'नया सेक्शन',
+      items: [{ title_en: 'Step 1:', title_hi: 'चरण 1:', text_en: 'Describe here.', text_hi: 'यहाँ लिखें।' }],
+    };
+    this.cfg.update((c) => c ? { ...c, guide_sections: [...c.guide_sections, sec] } : c);
+  }
+  updateGuideSec(si: number, field: 'title_en' | 'title_hi', val: string): void {
+    this.cfg.update((c) => c ? { ...c, guide_sections: c.guide_sections.map((s, idx) => (idx === si ? { ...s, [field]: val } : s)) } : c);
+  }
+  removeGuideSection(si: number): void {
+    this.cfg.update((c) => c ? { ...c, guide_sections: c.guide_sections.filter((_, idx) => idx !== si) } : c);
+  }
+  addGuideItem(si: number): void {
+    this.cfg.update((c) => c ? {
+      ...c,
+      guide_sections: c.guide_sections.map((s, idx) => (idx === si ? { ...s, items: [...s.items, { title_en: 'New Step:', title_hi: 'नया चरण:', text_en: '', text_hi: '' }] } : s)),
+    } : c);
+  }
+  updateGuideItem(si: number, ii: number, field: 'title_en' | 'title_hi' | 'text_en' | 'text_hi', val: string): void {
+    this.cfg.update((c) => c ? {
+      ...c,
+      guide_sections: c.guide_sections.map((s, idx) => (idx === si ? { ...s, items: s.items.map((it, j) => (j === ii ? { ...it, [field]: val } : it)) } : s)),
+    } : c);
+  }
+  removeGuideItem(si: number, ii: number): void {
+    this.cfg.update((c) => c ? {
+      ...c,
+      guide_sections: c.guide_sections.map((s, idx) => (idx === si ? { ...s, items: s.items.filter((_, j) => j !== ii) } : s)),
+    } : c);
+  }
+
+  addI18nPair(): void {
+    this.cfg.update((c) => c ? { ...c, i18n_overrides: { ...c.i18n_overrides, 'New phrase': 'नया वाक्य' } } : c);
+  }
+  renameI18nKey(oldKey: string, newKey: string): void {
+    const nk = newKey.trim();
+    if (!nk || nk === oldKey) return;
+    this.cfg.update((c) => {
+      if (!c) return c;
+      const next = { ...c.i18n_overrides };
+      const val = next[oldKey] ?? '';
+      delete next[oldKey];
+      next[nk] = val;
+      return { ...c, i18n_overrides: next };
+    });
+  }
+  setI18nVal(key: string, val: string): void {
+    this.cfg.update((c) => c ? { ...c, i18n_overrides: { ...c.i18n_overrides, [key]: val } } : c);
+  }
+  removeI18nKey(key: string): void {
+    this.cfg.update((c) => {
+      if (!c) return c;
+      const next = { ...c.i18n_overrides };
+      delete next[key];
+      return { ...c, i18n_overrides: next };
+    });
+  }
+
+  async savePlatformConfig(): Promise<void> {
+    const c = this.cfg();
+    if (!c || this.savingCfg()) return;
+    this.savingCfg.set(true);
+    try {
+      const saved = await this.api.put<PlatformConfig>(API_CONSTANT.saPlatformConfig, c);
+      this.cfg.set(saved);
+      this.platform.apply(saved);
+      this.notify.success('Platform settings & Guide saved live!');
+    } catch (err) {
+      this.notify.error((err as Error).message);
+    } finally {
+      this.savingCfg.set(false);
     }
   }
 

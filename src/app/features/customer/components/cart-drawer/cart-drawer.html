@@ -18,8 +18,8 @@
   >
     <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
       <div>
-        <h2 id="cart-title" class="font-display text-xl font-extrabold">Your order</h2>
-        <p class="text-sm text-muted">{{ cart.table() ? 'Table ' + cart.table() : 'Choose your table' }} · {{ round() > 1 ? 'Order ' + round() + ' · ' : '' }} {{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}</p>
+        <h2 id="cart-title" class="font-display text-xl font-extrabold">{{ lang.t('Your order') }}</h2>
+        <p class="text-sm text-muted">{{ cart.table() ? lang.t('Table') + ' ' + cart.table() : 'Choose your table' }} · {{ round() > 1 ? lang.t('Order') + ' ' + round() + ' · ' : '' }} {{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}</p>
       </div>
       <button #closeBtn type="button" (click)="cart.close()" class="grid h-10 w-10 place-items-center rounded-full bg-paper hover:bg-line" aria-label="Close your order">
         <i class="fa-solid fa-xmark"></i>
@@ -30,9 +30,9 @@
       <div class="grid flex-1 place-items-center px-6 py-14 text-center">
         <div>
           <img src="images/dishes/masala-chai.svg" alt="" class="mx-auto h-36 w-36 opacity-90" />
-          <h3 class="mt-4 font-display text-lg font-bold">Nothing here yet</h3>
+          <h3 class="mt-4 font-display text-lg font-bold">{{ lang.t('Nothing here yet') }}</h3>
           <p class="mx-auto mt-1 max-w-[16rem] text-sm text-muted">Add a few dishes from the menu and they will show up here.</p>
-          <a [routerLink]="base() + '/menu'" (click)="cart.close()" class="mt-5 inline-flex h-11 items-center rounded-full bg-forest-900 px-6 text-sm font-bold text-white hover:bg-forest-800">Browse the menu</a>
+          <a [routerLink]="base() + '/menu'" (click)="cart.close()" class="mt-5 inline-flex h-11 items-center rounded-full bg-forest-900 px-6 text-sm font-bold text-white hover:bg-forest-800">{{ lang.t('Browse the menu') }}</a>
         </div>
       </div>
     } @else {
@@ -70,7 +70,7 @@
         </ul>
 
         <label class="mt-3 block">
-          <span class="text-sm font-semibold">Cooking instructions</span>
+          <span class="text-sm font-semibold">{{ lang.t('Cooking instructions') }}</span>
           <textarea
             rows="2"
             maxlength="140"
@@ -95,7 +95,7 @@
         }
 
         <div class="mt-4 rounded-2xl border border-line p-4">
-          <p class="text-sm font-bold">Who is ordering?</p>
+          <p class="text-sm font-bold">{{ lang.t('Who is ordering?') }}</p>
           <p class="text-xs text-muted">Each person at the table gets their own orders and bill share, all on one table.</p>
           @if (!cart.table()) {
             <p class="mt-3 text-sm font-semibold text-chili-600">Choose your table number</p>
@@ -106,11 +106,11 @@
             </div>
           }
           <label class="mt-3 block">
-            <span class="text-sm font-semibold">Your name</span>
+            <span class="text-sm font-semibold">{{ lang.t('Your name') }}</span>
             <input type="text" autocomplete="given-name" maxlength="24" placeholder="e.g. Rohan" [value]="me.guest().name" (input)="me.update({ name: $any($event.target).value })" class="mt-1.5 h-11 w-full rounded-2xl border border-line bg-paper px-4 text-sm outline-none transition focus:border-forest-700 focus:bg-white" />
           </label>
           @if (seats().length) {
-            <p class="mt-3 text-sm font-semibold">Your seat <span class="font-normal text-muted">(optional)</span></p>
+            <p class="mt-3 text-sm font-semibold">{{ lang.t('Your seat') }} <span class="font-normal text-muted">(optional)</span></p>
             <div class="mt-1.5 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Your seat">
               @for (n of seats(); track n) {
                 <button type="button" role="radio" [attr.aria-checked]="me.guest().seat === n" (click)="me.update({ seat: me.guest().seat === n ? null : n })" class="grid h-9 w-9 place-items-center rounded-full border text-sm font-bold transition" [class]="me.guest().seat === n ? 'border-forest-900 bg-forest-900 text-white' : 'border-line hover:border-forest-700'">{{ n }}</button>
@@ -132,12 +132,12 @@
 
       <div class="border-t border-line bg-white px-5 pb-5 pt-4">
         <dl class="space-y-1.5 text-sm">
-          <div class="flex justify-between"><dt class="text-muted">Item total</dt><dd class="tabular-nums">{{ cart.totals().subtotal | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          <div class="flex justify-between"><dt class="text-muted">{{ lang.t('Item total') }}</dt><dd class="tabular-nums">{{ cart.totals().subtotal | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
           @if (cart.totals().serviceCharge > 0) {
-            <div class="flex justify-between"><dt class="text-muted">Service charge ({{ menu.hotel().serviceChargeRate * 100 }}%)</dt><dd class="tabular-nums">{{ cart.totals().serviceCharge | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">{{ lang.t('Service charge') }} ({{ menu.hotel().serviceChargeRate * 100 }}%)</dt><dd class="tabular-nums">{{ cart.totals().serviceCharge | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
           }
           <div class="flex justify-between"><dt class="text-muted">{{ menu.hotel().taxLabel }} ({{ menu.hotel().taxRate * 100 }}%)</dt><dd class="tabular-nums">{{ cart.totals().tax | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
-          <div class="flex justify-between border-t border-dashed border-line pt-2 font-display text-lg font-extrabold"><dt>To pay</dt><dd class="tabular-nums">{{ cart.totals().total | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          <div class="flex justify-between border-t border-dashed border-line pt-2 font-display text-lg font-extrabold"><dt>{{ lang.t('To pay') }}</dt><dd class="tabular-nums">{{ cart.totals().total | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
         </dl>
         @if (cart.unavailable().length) {
           <p class="mt-3 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm text-chili-600" role="alert">
@@ -152,7 +152,7 @@
           <p class="mt-3 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm text-chili-600" role="alert"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>{{ error() }}</p>
         }
         <button type="button" (click)="placeOrder()" [disabled]="!cart.table() || placing() || cart.unavailable().length > 0 || cart.orderable().length === 0" class="mt-4 disabled:opacity-50 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-marigold-400 font-display text-lg font-extrabold text-forest-950 shadow-[0_8px_0_-2px_#c98600] transition hover:bg-marigold-300 active:translate-y-1 active:shadow-none">
-          {{ placing() ? 'Sending...' : 'Place order' }} <i class="fa-solid fa-arrow-right text-sm"></i>
+          {{ placing() ? 'Sending...' : lang.t('Place order') }} <i class="fa-solid fa-arrow-right text-sm"></i>
         </button>
         <p class="mt-2.5 text-center text-xs text-muted">You pay after your meal. Nothing is charged now.</p>
       </div>

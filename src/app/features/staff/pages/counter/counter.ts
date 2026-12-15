@@ -7,6 +7,7 @@ import { SoundService } from '../../services/sound.service';
 import { StaffNotifyService } from '../../services/staff-notify.service';
 import { OrderTicket } from '../../components/order-ticket/order-ticket';
 import { TableDrawer } from '../../components/table-drawer/table-drawer';
+import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
   selector: 'app-counter',
@@ -17,6 +18,7 @@ import { TableDrawer } from '../../components/table-drawer/table-drawer';
 export class Counter {
   readonly orders = inject(OrderService);
   readonly menu = inject(MenuService);
+  readonly lang = inject(LanguageService);
   private readonly sound = inject(SoundService);
   private readonly notify = inject(NotificationService);
   private readonly attn = inject(StaffNotifyService);

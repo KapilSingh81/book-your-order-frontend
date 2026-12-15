@@ -7,6 +7,7 @@ import { DEFAULT_STAGES, OrderStage } from '../data/menu.data';
 import { ApiError, HttpService } from '../../shared/services/http.services.ts/http.services';
 import { Geo, LocationService } from './location.service';
 import { API_CONSTANT, apiUrl } from '../../shared/CONSTANT/API_CONSTANT';
+import { TOKEN_KEY } from '../../shared/services/interceptors/http.interceptor';
 
 export type Status = string;
 
@@ -161,6 +162,8 @@ export class OrderService {
   readonly receipts = this._receipts.asReadonly();
 
   private timer: ReturnType<typeof setInterval> | null = null;
+  private sse: EventSource | null = null;
+  private sseKey = '';
   private mode: 'customer' | 'staff' | null = null;
   private ticks = 0;
   private busy = false;
@@ -172,7 +175,52 @@ export class OrderService {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    this.closeSse();
     this.mode = null;
+  }
+
+  private closeSse(): void {
+    if (this.sse) {
+      this.sse.close();
+      this.sse = null;
+    }
+    this.sseKey = '';
+  }
+
+  private connectSse(): void {
+    if (typeof EventSource === 'undefined' || !this.mode) return;
+    let url = '';
+    let key = '';
+    if (this.mode === 'staff') {
+      let token = '';
+      try { token = localStorage.getItem(TOKEN_KEY) ?? ''; } catch { /* ignore */ }
+      if (!token) return;
+      key = `staff:${token}`;
+      url = `${this.api.baseUrl}${API_CONSTANT.orderEvents}?token=${encodeURIComponent(token)}`;
+    } else if (this.cart.table() && this.menu.slug()) {
+      const slug = this.menu.slug();
+      const table = this.cart.table();
+      const k = this.cart.token();
+      key = `cust:${slug}:${table}:${k}`;
+      const qs = new URLSearchParams({ table: String(table) });
+      if (k) qs.set('k', k);
+      url = `${this.api.baseUrl}${apiUrl(API_CONSTANT.publicEvents, { slug })}?${qs.toString()}`;
+    }
+    if (!url || this.sseKey === key) return;
+    this.closeSse();
+    this.sseKey = key;
+    try {
+      const es = new EventSource(url);
+      es.addEventListener('refresh', () => { void this.refresh(); });
+      es.onerror = () => {
+        if (es.readyState === EventSource.CLOSED) {
+          this.closeSse();
+        }
+      };
+      this.sse = es;
+    } catch {
+      this.closeSse();
+    }
   }
 
   private start(mode: 'customer' | 'staff'): void {
@@ -180,8 +228,21 @@ export class OrderService {
     this.stop();
     this.mode = mode;
     this.ticks = 0;
+    this.connectSse();
     void this.refresh();
-    this.timer = setInterval(() => { if (!document.hidden) void this.refresh(); }, POLL_MS);
+    this.timer = setInterval(() => {
+      if (document.hidden) return;
+      if (this.mode === 'staff') {
+        this.connectSse();
+      } else if (this.mode === 'customer' && !this.sse && this.cart.table() && this.menu.slug()) {
+        this.connectSse();
+      }
+      if (this.sse && this.sse.readyState === EventSource.OPEN) {
+        if (++this.ticks % 4 === 0) void this.refresh();
+      } else {
+        void this.refresh();
+      }
+    }, POLL_MS);
   }
 
   async refresh(): Promise<void> {
@@ -569,5 +630,14 @@ export class OrderService {
     if (!t?.id) return;
     await this.api.post(apiUrl(API_CONSTANT.tableClose, { id: t.id }), { force });
     await this.refresh();
+  }
+
+  async rateDishes(ratings: { dish_id: number; rating: number }[]): Promise<void> {
+    if (!this.menu.slug() || !ratings.length) return;
+    await this.api.post(apiUrl(API_CONSTANT.publicRateDishes, { slug: this.menu.slug() }), {
+      client_id: this.guestId,
+      ratings,
+    });
+    await this.menu.refresh(true);
   }
 }

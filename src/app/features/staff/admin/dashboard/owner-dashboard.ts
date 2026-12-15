@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { HttpService } from '../../../shared/services/http.services.ts/http.services';
 import { API_CONSTANT } from '../../../shared/CONSTANT/API_CONSTANT';
 import { MenuService } from '../../../customer/services/menu.service';
+import { LanguageService } from '../../../shared/services/language.service';
 
 interface DashboardResponse {
   from: string;
@@ -23,7 +24,7 @@ interface DashboardResponse {
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 class="text-3xl font-extrabold">Business Dashboard</h1>
+          <h1 class="text-3xl font-extrabold">{{ lang.t('Business Dashboard') }}</h1>
           <p class="mt-1 text-muted">{{ menu.hotel().name }} &middot; Live revenue, plan usage and recent orders.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -38,7 +39,7 @@ interface DashboardResponse {
           <section class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-forest-900 p-5 text-white">
             <div class="flex flex-wrap items-center gap-6">
               <div>
-                <p class="text-xs text-white/65">Current Plan</p>
+                <p class="text-xs text-white/65">{{ lang.t('Current Plan') }}</p>
                 <p class="font-display text-lg font-extrabold text-marigold-400">{{ d.plan.name }} @if (d.plan.expired) { <span class="text-xs text-chili-500">(Expired)</span> }</p>
               </div>
               <div class="flex gap-5 text-xs">
@@ -47,7 +48,7 @@ interface DashboardResponse {
                 <span>Recipes: <b>{{ d.usage.dishes }} / {{ d.plan.max_dishes }}</b></span>
               </div>
             </div>
-            <a routerLink="/staff/admin/plan" class="inline-flex h-10 items-center rounded-xl bg-marigold-400 px-4 text-xs font-extrabold text-forest-950 hover:bg-marigold-300">Manage / Upgrade Plan</a>
+            <a routerLink="/staff/admin/plan" class="inline-flex h-10 items-center rounded-xl bg-marigold-400 px-4 text-xs font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Manage / Upgrade Plan') }}</a>
           </section>
         }
 
@@ -75,7 +76,7 @@ interface DashboardResponse {
         </section>
 
         <section class="mt-6 rounded-3xl border border-line bg-white p-5">
-          <h2 class="font-display text-lg font-extrabold">Daily Revenue Trend</h2>
+          <h2 class="font-display text-lg font-extrabold">{{ lang.t('Daily Revenue Trend') }}</h2>
           <div class="mt-4 flex h-44 items-end gap-2 overflow-x-auto pb-2">
             @for (pt of d.series; track pt.date) {
               <div class="flex min-w-8 flex-1 flex-col items-center gap-1">
@@ -87,7 +88,7 @@ interface DashboardResponse {
         </section>
 
         <section class="mt-6 rounded-3xl border border-line bg-white p-5">
-          <h2 class="font-display text-lg font-extrabold">Last 5 Orders</h2>
+          <h2 class="font-display text-lg font-extrabold">{{ lang.t('Last 5 Orders') }}</h2>
           <div class="mt-3 overflow-x-auto">
             <table class="w-full text-left text-sm">
               <thead><tr class="border-b border-line text-xs text-muted"><th class="py-2">Order</th><th>Table</th><th>Guest</th><th>Items</th><th>Status</th><th class="text-right">Amount</th><th class="text-right">Time</th></tr></thead>
@@ -118,6 +119,7 @@ interface DashboardResponse {
 export class OwnerDashboard implements OnInit {
   private readonly api = inject(HttpService);
   readonly menu = inject(MenuService);
+  readonly lang = inject(LanguageService);
   readonly data = signal<DashboardResponse | null>(null);
   readonly from = signal(new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10));
   readonly to = signal(new Date().toISOString().slice(0, 10));

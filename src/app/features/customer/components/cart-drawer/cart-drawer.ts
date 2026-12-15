@@ -6,6 +6,7 @@ import { GuestService } from '../../services/guest.service';
 import { MenuService } from '../../services/menu.service';
 import { OrderService } from '../../services/order.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
+import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
   selector: 'app-cart-drawer',
@@ -17,6 +18,7 @@ export class CartDrawer {
   readonly orders = inject(OrderService);
   readonly me = inject(GuestService);
   readonly menu = inject(MenuService);
+  readonly lang = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly notify = inject(NotificationService);
 

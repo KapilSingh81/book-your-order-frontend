@@ -18,10 +18,10 @@
       [class.opacity-60]="!dish().available"
     />
     @if (dish().bestseller && dish().available) {
-      <span class="absolute left-2 top-2 rounded-full bg-chili-500 px-2.5 py-1 text-[11px] font-bold text-white shadow">Bestseller</span>
+      <span class="absolute left-2 top-2 rounded-full bg-chili-500 px-2.5 py-1 text-[11px] font-bold text-white shadow">{{ lang.t('Bestseller') }}</span>
     }
     @if (!dish().available) {
-      <span class="absolute inset-0 grid place-items-center bg-white/55 px-2 text-center text-sm font-bold text-ink">Currently unavailable</span>
+      <span class="absolute inset-0 grid place-items-center bg-white/55 px-2 text-center text-sm font-bold text-ink">{{ lang.t('Currently unavailable') }}</span>
     }
   </div>
 
@@ -51,7 +51,7 @@
           <i class="fa-solid fa-star text-marigold-500"></i>{{ dish().rating }}
           <span class="font-normal text-muted" [class.hidden]="compact()">({{ dish().votes }})</span>
         } @else {
-          <span class="rounded-full bg-marigold-300/40 px-2 py-0.5 text-[11px] font-bold text-forest-900">New</span>
+          <span class="rounded-full bg-marigold-300/40 px-2 py-0.5 text-[11px] font-bold text-forest-900">{{ lang.t('New') }}</span>
         }
       </span>
       <span class="inline-flex items-center gap-1" [class.hidden]="compact()"><i class="fa-regular fa-clock"></i>{{ dish().minutes }} min</span>
@@ -73,7 +73,7 @@
       <span class="font-display font-extrabold text-ink" [class]="compact() ? 'text-lg' : 'text-xl'">{{ portion().price | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span>
 
       @if (!dish().available) {
-        <span class="rounded-full bg-paper px-4 py-2 text-sm font-semibold text-muted">Currently unavailable</span>
+        <span class="rounded-full bg-paper px-4 py-2 text-sm font-semibold text-muted">{{ lang.t('Currently unavailable') }}</span>
       } @else if (qty() === 0) {
         <button
           type="button"
@@ -81,7 +81,7 @@
           class="inline-flex h-10 items-center justify-center gap-2 rounded-full border-2 border-forest-900 px-5 text-sm font-bold text-forest-900 transition hover:bg-forest-900 hover:text-white active:scale-95"
           [attr.aria-label]="'Add ' + dish().name + ' to your order'"
         >
-          <i class="fa-solid fa-plus text-xs"></i> Add
+          <i class="fa-solid fa-plus text-xs"></i> {{ lang.t('Add') }}
         </button>
       } @else {
         <div class="inline-flex h-10 items-center justify-between rounded-full bg-marigold-400 font-bold text-forest-950" role="group" [attr.aria-label]="dish().name + ' quantity'">

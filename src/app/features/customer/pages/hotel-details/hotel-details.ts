@@ -3,6 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MenuService } from '../../services/menu.service';
 import { HttpService } from '../../../shared/services/http.services.ts/http.services';
+import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
   selector: 'app-hotel-details',
@@ -11,8 +12,13 @@ import { HttpService } from '../../../shared/services/http.services.ts/http.serv
     <div class="min-h-screen bg-paper text-ink">
       <header class="border-b border-line bg-white">
         <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-8">
-          <a routerLink="/" class="inline-flex items-center gap-2 text-sm font-bold text-forest-900"><i class="fa-solid fa-arrow-left"></i> All Hotels</a>
-          <a [routerLink]="['/h', menu.slug()]" class="inline-flex h-10 items-center gap-2 rounded-full bg-marigold-400 px-5 text-sm font-extrabold text-forest-950">Open Interactive Menu</a>
+          <a routerLink="/" class="inline-flex items-center gap-2 text-sm font-bold text-forest-900"><i class="fa-solid fa-arrow-left"></i> {{ lang.t('All Hotels') }}</a>
+          <div class="flex items-center gap-2">
+            <button type="button" (click)="lang.toggle()" class="h-9 rounded-full bg-paper px-3 text-xs font-bold hover:bg-line">
+              {{ lang.lang() === 'en' ? 'हिंदी' : 'EN' }}
+            </button>
+            <a [routerLink]="['/h', menu.slug()]" class="inline-flex h-10 items-center gap-2 rounded-full bg-marigold-400 px-5 text-sm font-extrabold text-forest-950">{{ lang.t('Open Interactive Menu') }}</a>
+          </div>
         </div>
       </header>
 
@@ -37,13 +43,13 @@ import { HttpService } from '../../../shared/services/http.services.ts/http.serv
                 </span>
               </div>
               <p class="mt-5 rounded-2xl bg-forest-900/5 px-4 py-3 text-sm text-forest-900">
-                <i class="fa-solid fa-qrcode mr-2 text-marigold-500"></i>Visit the restaurant and scan the QR code on your table to place an order.
+                <i class="fa-solid fa-qrcode mr-2 text-marigold-500"></i>{{ lang.t('Visit the restaurant and scan the QR code on your table to place an order.') }}
               </p>
             </div>
           </section>
 
           <section class="mt-8">
-            <h2 class="font-display text-2xl font-extrabold">Menu Preview ({{ menu.dishes().length }} dishes)</h2>
+            <h2 class="font-display text-2xl font-extrabold">{{ lang.t('Menu Preview') }} ({{ menu.dishes().length }})</h2>
             <div class="mt-4 grid gap-3 sm:grid-cols-2">
               @for (d of menu.dishes(); track d.id) {
                 <div class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
@@ -66,6 +72,7 @@ import { HttpService } from '../../../shared/services/http.services.ts/http.serv
 export class HotelDetails implements OnInit {
   readonly menu = inject(MenuService);
   readonly api = inject(HttpService);
+  readonly lang = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
 
   ngOnInit(): void {

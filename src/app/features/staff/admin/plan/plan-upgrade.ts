@@ -11,6 +11,8 @@ interface Plan {
   description: string;
   duration_days: number;
   price: number;
+  currency_code?: string;
+  currency_symbol?: string;
   max_staff: number;
   max_tables: number;
   max_dishes: number;
@@ -55,7 +57,7 @@ interface PlansResp {
           @for (p of d.plans; track p.pk_plan_id) {
             <article class="flex flex-col rounded-3xl border bg-white p-5" [class]="p.pk_plan_id === d.current?.pk_plan_id ? 'border-2 border-forest-900' : 'border-line'">
               <h3 class="font-display text-xl font-extrabold">{{ p.plan_name }}</h3>
-              <p class="mt-1 font-display text-3xl font-extrabold text-forest-900">{{ p.price | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</p>
+              <p class="mt-1 font-display text-3xl font-extrabold text-forest-900">{{ p.price | currency: (p.currency_code || 'INR') : 'symbol-narrow' : '1.0-0' }}</p>
               <p class="text-xs text-muted">{{ p.duration_days ? p.duration_days + ' days' : 'Unlimited free tier' }}</p>
               <p class="mt-3 text-xs text-muted">{{ p.description }}</p>
               <ul class="mt-4 space-y-1.5 text-xs font-semibold">
@@ -87,7 +89,8 @@ export class PlanUpgrade implements OnInit {
   }
 
   async upgrade(p: Plan): Promise<void> {
-    const ref = Number(p.price) > 0 ? window.prompt(`Enter UPI / payment reference for ${p.plan_name} (₹${p.price}):`, '') : 'FREE';
+    const sym = p.currency_symbol || '₹';
+    const ref = Number(p.price) > 0 ? window.prompt(`Enter UPI / payment reference for ${p.plan_name} (${sym}${p.price}):`, '') : 'FREE';
     if (ref === null) return;
     try {
       await this.api.post(API_CONSTANT.hotelPlanUpgrade, { plan_id: p.pk_plan_id, payment_ref: ref, payment_mode: 'upi' });

@@ -2,14 +2,18 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { MenuService } from '../../../customer/services/menu.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
 import { DEFAULT_CONTENT, DEFAULT_THEME, Hotel, HotelTheme, OrderStage, PayMethod, PortalContent } from '../../../customer/data/menu.data';
+import { MapPicker } from '../../../shared/components/map-picker/map-picker';
+import { PlatformService } from '../../../shared/services/platform.service';
 
 @Component({
   selector: 'app-hotel-admin',
+  imports: [MapPicker],
   host: { class: 'flex flex-1 flex-col' },
   templateUrl: './hotel-admin.html',
 })
 export class HotelAdmin implements OnInit {
   readonly menu = inject(MenuService);
+  readonly platform = inject(PlatformService);
   private readonly notify = inject(NotificationService);
   readonly hotel = this.menu.hotel;
   readonly saving = signal(false);
@@ -72,6 +76,30 @@ export class HotelAdmin implements OnInit {
 
   set(key: keyof Hotel, v: string | boolean): void {
     void this.save({ [key]: v });
+  }
+
+  setCurrency(code: string): void {
+    const found = this.platform.currencies().find((c) => c.code === code);
+    void this.save({ currencyCode: code, currencySymbol: found?.symbol || this.hotel().currencySymbol }, null, null, 'Currency updated.');
+  }
+
+  setRating(v: string): void {
+    const n = Number(v);
+    if (Number.isFinite(n) && n >= 1 && n <= 5) void this.save({ googleRating: Math.round(n * 10) / 10 }, null, null, 'Rating updated.');
+    else this.notify.warning('Rating must be between 1.0 and 5.0.', 'Check rating');
+  }
+
+  onLocationPicked(pos: { lat: string; lng: string }): void {
+    if (!pos.lat && !pos.lng) {
+      void this.save({ lat: null, lng: null }, null, null, 'Hotel location cleared.');
+      return;
+    }
+    const la = Number(pos.lat), lo = Number(pos.lng);
+    if (Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) {
+      void this.save({ lat: la, lng: lo }, null, null, 'Hotel location saved.');
+    } else {
+      this.notify.warning('Enter valid latitude (-90..90) and longitude (-180..180).', 'Invalid coordinates');
+    }
   }
 
   setTax(v: string): void {

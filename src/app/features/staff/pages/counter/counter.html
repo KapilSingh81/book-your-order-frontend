@@ -8,15 +8,15 @@
       <p class="font-display text-3xl font-extrabold tabular-nums">{{ orders.newOrders().length }}</p>
     </div>
     <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
-      <p class="text-sm font-semibold text-muted">In progress</p>
+      <p class="text-sm font-semibold text-muted">{{ lang.t('In progress') }}</p>
       <p class="font-display text-3xl font-extrabold tabular-nums">{{ orders.cooking().length }}</p>
     </div>
     <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
-      <p class="text-sm font-semibold text-muted">Tables in use</p>
+      <p class="text-sm font-semibold text-muted">{{ lang.t('Tables in use') }}</p>
       <p class="font-display text-3xl font-extrabold tabular-nums">{{ occupied() }}<span class="text-lg font-bold text-muted"> / {{ tableCount() }}</span></p>
     </div>
     <div class="rounded-2xl bg-forest-900 p-4 text-white">
-      <p class="text-sm font-semibold text-white/65">Today's sales</p>
+      <p class="text-sm font-semibold text-white/65">{{ lang.t("Today's sales") }}</p>
       <p class="font-display text-3xl font-extrabold tabular-nums text-marigold-400">{{ orders.todaySales() | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</p>
     </div>
   </section>
@@ -41,10 +41,10 @@
   <!-- tabs -->
   <div class="mt-5 flex items-center gap-2" role="tablist" aria-label="Counter views">
     <button type="button" role="tab" [attr.aria-selected]="tab() === 'orders'" (click)="tab.set('orders')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'orders' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
-      <i class="fa-solid fa-list-check mr-1.5"></i>Orders
+      <i class="fa-solid fa-list-check mr-1.5"></i>{{ lang.t('Orders') }}
     </button>
     <button type="button" role="tab" [attr.aria-selected]="tab() === 'tables'" (click)="tab.set('tables')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'tables' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
-      <i class="fa-solid fa-chair mr-1.5"></i>Tables and bills
+      <i class="fa-solid fa-chair mr-1.5"></i>{{ lang.t('Tables and bills') }}
     </button>
   </div>
 
