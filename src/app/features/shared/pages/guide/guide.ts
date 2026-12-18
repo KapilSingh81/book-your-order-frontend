@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../services/language.service';
 import { PlatformService } from '../../services/platform.service';
+import { SeoService } from '../../services/seo.service';
 
 @Component({
   selector: 'app-guide',
@@ -47,7 +48,16 @@ import { PlatformService } from '../../services/platform.service';
     </div>
   `,
 })
-export class GuidePage {
+export class GuidePage implements OnInit {
   readonly lang = inject(LanguageService);
   readonly platform = inject(PlatformService);
+  private readonly seo = inject(SeoService);
+
+  ngOnInit(): void {
+    this.seo.update({
+      title: 'User Guide (EN / हिंदी) | Book Your Order',
+      description: 'Complete English and Hindi step-by-step guide for dining customers and restaurant staff on Book Your Order.',
+      path: '/guide',
+    });
+  }
 }

@@ -189,7 +189,7 @@ export interface HotelData {
 }
 
 export const TINTS = ['#ffe9d2', '#ffe0d6', '#fff2c7', '#f6ecd6', '#fde1dc', '#f4e3d3', '#fff0c2', '#e3f1e0', '#e1edf5', '#efe3f4'];
-export const PLATE_IMAGE = 'images/dishes/_plate.svg';
+export const PLATE_IMAGE = 'images/dishes/no-photo.svg';
 
 export const ILLUSTRATIONS: string[] = [
   'paneer-tikka', 'chicken-65', 'spring-rolls', 'hara-bhara-kabab', 'crispy-corn', 'paneer-butter-masala', 'dal-makhani',

@@ -5,8 +5,7 @@ import { Home } from './features/customer/pages/home/home';
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./features/customer/pages/public-home/public-home').then((m) => m.PublicHome),
-    title: 'Book Your Order | Discover Restaurants',
+    loadChildren: () => import('./public/public.routes').then((m) => m.PUBLIC_ROUTES),
   },
   {
     path: 'hotel/:slug',

@@ -10,11 +10,19 @@ interface DashboardResponse {
   from: string;
   to: string;
   usage: { staff: number; tables: number; dishes: number };
+  setup: { logo: boolean; banner: boolean; menu: boolean; tables: boolean; staff: boolean; firstOrder: boolean };
   plan: { id: number; code: string; name: string; max_staff: number; max_tables: number; max_dishes: number; expired: boolean } | null;
   kpis: { todayOrders: number; totalOrders: number; totalBills: number; customersServed: number; revenue: number; prevRevenue: number; growthPct: number };
   series: { date: string; revenue: number }[];
   lastOrders: { pk: number; id: string; table: number; customer: string; items: string; amount: number; status: string; createdAt: string }[];
 }
+
+/** Phone/laptop ke apne din se "YYYY-MM-DD" (toISOString subah 5:30 tak kal ki tareekh deta hai) */
+const localDay = (shift: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + shift);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 @Component({
   selector: 'app-owner-dashboard',
@@ -28,13 +36,36 @@ interface DashboardResponse {
           <p class="mt-1 text-muted">{{ menu.hotel().name }} &middot; Live revenue, plan usage and recent orders.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <a routerLink="/staff/admin/reports" class="inline-flex h-10 items-center gap-2 rounded-xl bg-forest-900 px-4 text-xs font-bold text-white hover:bg-forest-800"><i class="fa-solid fa-file-invoice-dollar"></i> {{ lang.t("Today's full report", 'आज की पूरी रिपोर्ट') }}</a>
           <input type="date" [value]="from()" (change)="from.set($any($event.target).value); load()" class="h-10 rounded-xl border border-line bg-white px-3 text-xs font-semibold" />
           <span class="text-xs text-muted">to</span>
           <input type="date" [value]="to()" (change)="to.set($any($event.target).value); load()" class="h-10 rounded-xl border border-line bg-white px-3 text-xs font-semibold" />
         </div>
       </div>
 
+      @if (error()) {
+        <p class="mt-5 rounded-2xl border border-chili-500/40 bg-white p-4 text-sm font-semibold text-chili-600" role="alert">{{ error() }}</p>
+      }
+
       @if (data(); as d) {
+        @if (stepsLeft().length) {
+          <section class="mt-5 rounded-3xl border border-line bg-white p-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="text-lg font-extrabold">{{ lang.t('Finish setting up your hotel', 'अपने होटल का सेटअप पूरा करें') }}</h2>
+              <p class="text-sm text-muted">{{ steps().length - stepsLeft().length }} / {{ steps().length }} {{ lang.t('done', 'पूरे') }}</p>
+            </div>
+            <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              @for (s of steps(); track s.link + s.label) {
+                <li>
+                  <a [routerLink]="s.link" class="flex h-full items-center gap-3 rounded-2xl border border-line p-3 text-sm hover:bg-paper">
+                    <i class="fa-solid text-lg" [class]="s.done ? 'fa-circle-check text-leaf' : 'fa-circle text-line'"></i>
+                    <span [class]="s.done ? 'text-muted' : 'font-bold'">{{ s.label }}<span class="sr-only">{{ s.done ? ' (done)' : ' (to do)' }}</span></span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
         @if (d.plan) {
           <section class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-forest-900 p-5 text-white">
             <div class="flex flex-wrap items-center gap-6">
@@ -56,9 +87,13 @@ interface DashboardResponse {
           <div class="rounded-2xl border border-line bg-white p-4">
             <p class="text-xs font-semibold text-muted">Revenue (Selected Range)</p>
             <p class="mt-1 font-display text-2xl font-extrabold">{{ d.kpis.revenue | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</p>
-            <p class="mt-1 text-xs font-bold" [class]="d.kpis.growthPct >= 0 ? 'text-leaf' : 'text-chili-600'">
-              {{ d.kpis.growthPct >= 0 ? '+' : '' }}{{ d.kpis.growthPct }}% vs prev period
-            </p>
+            @if (d.kpis.prevRevenue > 0) {
+              <p class="mt-1 text-xs font-bold" [class]="d.kpis.growthPct >= 0 ? 'text-leaf' : 'text-chili-600'">
+                {{ d.kpis.growthPct >= 0 ? '+' : '' }}{{ d.kpis.growthPct }}% vs prev period
+              </p>
+            } @else {
+              <p class="mt-1 text-xs text-muted">{{ lang.t('No sales in the previous period', 'पिछली अवधि में कोई बिक्री नहीं') }}</p>
+            }
           </div>
           <div class="rounded-2xl border border-line bg-white p-4">
             <p class="text-xs font-semibold text-muted">Today's Orders</p>
@@ -77,12 +112,14 @@ interface DashboardResponse {
 
         <section class="mt-6 rounded-3xl border border-line bg-white p-5">
           <h2 class="font-display text-lg font-extrabold">{{ lang.t('Daily Revenue Trend') }}</h2>
-          <div class="mt-4 flex h-44 items-end gap-2 overflow-x-auto pb-2">
+          <p class="text-sm text-muted">{{ lang.t('Select a day to open its full report.', 'पूरी रिपोर्ट देखने के लिए दिन चुनें।') }}</p>
+          <div class="mt-4 flex h-44 items-end gap-1 overflow-x-auto sm:gap-2 pb-2">
             @for (pt of d.series; track pt.date) {
-              <div class="flex min-w-8 flex-1 flex-col items-center gap-1">
-                <div class="w-full max-w-10 rounded-t-lg bg-forest-900 transition-all" [style.height.%]="barPct(pt.revenue)" [title]="pt.date + ': ' + pt.revenue"></div>
-                <span class="text-[10px] text-muted">{{ pt.date.slice(5) }}</span>
-              </div>
+              <a routerLink="/staff/admin/reports" [queryParams]="{ date: pt.date }" class="group flex h-full min-w-9 flex-1 flex-col items-center justify-end gap-1" [attr.aria-label]="lang.t('Open the report for', 'रिपोर्ट खोलें') + ' ' + pt.date">
+                <span class="text-[11px] font-semibold tabular-nums text-ink">{{ pt.revenue ? (pt.revenue | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0') : '' }}</span>
+                <span class="w-full max-w-6 rounded-t bg-forest-700 transition-all group-hover:bg-forest-900" [style.height.px]="barPx(pt.revenue)"></span>
+                <span class="text-[11px] text-muted group-hover:underline">{{ pt.date | date: 'd MMM' }}</span>
+              </a>
             }
           </div>
         </section>
@@ -90,7 +127,7 @@ interface DashboardResponse {
         <section class="mt-6 rounded-3xl border border-line bg-white p-5">
           <h2 class="font-display text-lg font-extrabold">{{ lang.t('Last 5 Orders') }}</h2>
           <div class="mt-3 overflow-x-auto">
-            <table class="w-full text-left text-sm">
+            <table class="w-full min-w-[720px] text-left text-sm">
               <thead><tr class="border-b border-line text-xs text-muted"><th class="py-2">Order</th><th>Table</th><th>Guest</th><th>Items</th><th>Status</th><th class="text-right">Amount</th><th class="text-right">Time</th></tr></thead>
               <tbody class="divide-y divide-line">
                 @for (o of d.lastOrders; track o.pk) {
@@ -110,7 +147,7 @@ interface DashboardResponse {
             </table>
           </div>
         </section>
-      } @else {
+      } @else if (!error()) {
         <p class="py-20 text-center text-muted"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Loading dashboard...</p>
       }
     </main>
@@ -121,17 +158,36 @@ export class OwnerDashboard implements OnInit {
   readonly menu = inject(MenuService);
   readonly lang = inject(LanguageService);
   readonly data = signal<DashboardResponse | null>(null);
-  readonly from = signal(new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10));
-  readonly to = signal(new Date().toISOString().slice(0, 10));
+  readonly error = signal('');
+  readonly from = signal(localDay(-6));
+  readonly to = signal(localDay(0));
+
+  /** Naye hotel ke zaroori kaam. Sab ho jayen to ye card gayab ho jata hai */
+  readonly steps = computed(() => {
+    const s = this.data()?.setup;
+    if (!s) return [];
+    return [
+      { done: s.logo, label: this.lang.t('Upload your logo', 'अपना लोगो लगाएं'), link: '/staff/admin/hotel' },
+      { done: s.banner, label: this.lang.t('Add a banner photo', 'बैनर फ़ोटो लगाएं'), link: '/staff/admin/hotel' },
+      { done: s.menu, label: this.lang.t('Add dishes to the menu', 'मेनू में व्यंजन जोड़ें'), link: '/staff/admin/menu' },
+      { done: s.tables, label: this.lang.t('Create tables and print QR codes', 'टेबल बनाएं और QR प्रिंट करें'), link: '/staff/admin/tables' },
+      { done: s.staff, label: this.lang.t('Add counter and kitchen staff', 'काउंटर और किचन स्टाफ जोड़ें'), link: '/staff/admin/staff' },
+      { done: s.firstOrder, label: this.lang.t('Receive your first order', 'पहला ऑर्डर पाएं'), link: '/staff/counter' },
+    ];
+  });
+  readonly stepsLeft = computed(() => this.steps().filter((s) => !s.done));
 
   private readonly maxRev = computed(() => Math.max(1, ...(this.data()?.series.map((s) => s.revenue) ?? [1])));
-  barPct(rev: number): number { return Math.max(4, Math.round((rev / this.maxRev()) * 100)); }
+  barPx(rev: number): number { return Math.max(2, Math.round((rev / this.maxRev()) * 112)); }
 
   ngOnInit(): void { void this.load(); }
 
   async load(): Promise<void> {
     try {
       this.data.set(await this.api.get<DashboardResponse>(API_CONSTANT.hotelDashboard, { from: this.from(), to: this.to() }));
-    } catch { /* ignore */ }
+      this.error.set('');
+    } catch (e) {
+      this.error.set((e as Error).message);
+    }
   }
 }

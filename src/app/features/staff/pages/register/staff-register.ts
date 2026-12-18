@@ -4,6 +4,7 @@ import { StaffSession } from '../../services/staff-session';
 import { MapPicker } from '../../../shared/components/map-picker/map-picker';
 import { PlatformService } from '../../../shared/services/platform.service';
 import { LanguageService } from '../../../shared/services/language.service';
+import { AnalyticsService } from '../../../shared/services/analytics.service';
 
 @Component({
   selector: 'app-staff-register',
@@ -15,6 +16,7 @@ export class StaffRegister {
   readonly lang = inject(LanguageService);
   private readonly session = inject(StaffSession);
   private readonly router = inject(Router);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly form = signal({
     hotel_name: '', phone_number: '', whatsapp_number: '', hotel_address: '', city: '',
@@ -75,6 +77,7 @@ export class StaffRegister {
       if (this.logoFile) fd.append('logo', this.logoFile);
       if (this.coverFile) fd.append('cover_image', this.coverFile);
       await this.session.registerHotel(fd);
+      this.analytics.track('signup_completed', { city: f.city.trim() || 'unspecified' });
       this.router.navigate(['/staff/admin/dashboard']);
     } catch (err) {
       this.error.set((err as Error).message);

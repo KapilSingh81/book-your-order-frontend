@@ -11,6 +11,7 @@
       <button type="button" (click)="callWaiter()" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-forest-900 px-5 text-sm font-bold text-forest-900 transition hover:bg-forest-900 hover:text-white">
         <i class="fa-solid fa-bell"></i> {{ lang.t('Call a waiter') }}
       </button>
+      @if (hotel().phone) { <a [href]="tel(hotel().phone)" class="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-paper"><i class="fa-solid fa-phone text-forest-700"></i> {{ lang.t('Phone the hotel', 'होटल को फ़ोन करें') }}</a> }
     </div>
   </div>
 
@@ -49,7 +50,7 @@
   @if (orders.tableOrders().length === 0 && orders.outbox().length === 0) {
     <div class="mt-10 grid place-items-center rounded-[32px] border border-dashed border-line bg-white px-6 py-20 text-center">
       <div>
-        <img src="images/dishes/paneer-butter-masala.svg" alt="" class="mx-auto h-40 w-40" />
+        <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest-900/10 text-3xl text-forest-800" aria-hidden="true"><i class="fa-solid fa-bell-concierge"></i></span>
         <h2 class="mt-4 text-2xl font-extrabold">No orders at this table yet</h2>
         <p class="mx-auto mt-1 max-w-sm text-muted">Orders you send to the counter appear here with live progress.</p>
         <a [routerLink]="base() + '/menu'" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-marigold-400 px-7 font-display font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Browse the menu') }} <i class="fa-solid fa-arrow-right text-xs"></i></a>

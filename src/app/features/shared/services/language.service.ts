@@ -94,6 +94,7 @@ const HI: Record<string, string> = {
   'Scan to order': 'ऑर्डर करने के लिए स्कैन करें',
   'No app. No waiting.': 'कोई ऐप नहीं। कोई इंतज़ार नहीं।',
   'Dashboard': 'डैशबोर्ड',
+  'Reports': 'रिपोर्ट',
   'Counter': 'काउंटर',
   'Kitchen': 'किचन',
   'Staff': 'स्टाफ',

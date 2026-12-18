@@ -74,7 +74,7 @@ export const HttpInterceptorService: HttpInterceptorFn = (req, next) => {
   const backend = inject(HttpBackend);
   const isApi = req.url.startsWith(enviornment.baseUrl);
   const isPublic = req.url.startsWith(`${enviornment.baseUrl}public/`);
-  const isAuthPublic = /\/auth\/(login|register-hotel|refresh)$/.test(req.url);
+  const isAuthPublic = /\/auth\/(login|register-hotel|refresh|forgot-password|reset-password)$/.test(req.url);
 
   let token: string | null = null;
   try { token = localStorage.getItem(TOKEN_KEY); } catch { /* storage blocked */ }

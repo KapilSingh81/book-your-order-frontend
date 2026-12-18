@@ -9,7 +9,7 @@
     } @else if (menu.error()) {
       <div class="mx-auto grid min-h-[60vh] max-w-lg place-items-center px-6 text-center">
         <div>
-          <img src="images/dishes/_plate.svg" alt="" class="mx-auto h-32 w-32 opacity-80" />
+          <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest-900/10 text-3xl text-forest-800" aria-hidden="true"><i class="fa-solid fa-circle-exclamation"></i></span>
           <h1 class="mt-4 text-2xl font-extrabold">We could not open this menu</h1>
           <p class="mt-2 text-muted">{{ menu.error() }}</p>
           <button type="button" (click)="retry()" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-forest-900 px-7 font-bold text-white hover:bg-forest-800">Try again</button>

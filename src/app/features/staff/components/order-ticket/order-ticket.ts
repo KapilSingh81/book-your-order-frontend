@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Order, OrderService, Status, guestLabel } from '../../../customer/services/order.service';
+import { printKot } from '../../../shared/utils/kot-print';
 import { MenuService } from '../../../customer/services/menu.service';
 
 @Component({
@@ -37,6 +38,8 @@ export class OrderTicket {
     const m = this.waited();
     return this.isInitial() ? (m >= 3 ? 2 : m >= 1 ? 1 : 0) : m >= 15 ? 2 : m >= 8 ? 1 : 0;
   });
+
+  printSlip(): void { printKot(this.order(), this.menu.hotel().name, this.who()); }
 
   async remove(): Promise<void> {
     if (!confirm(`Remove ${this.order().id}? The guest will see it as cancelled and it will not be billed.`)) return;

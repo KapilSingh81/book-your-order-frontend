@@ -6,6 +6,7 @@ import { MenuService } from '../../services/menu.service';
 import { CartService } from '../../services/cart.service';
 import { Order, OrderLine, OrderService, guestLabel } from '../../services/order.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
+import { telLink } from '../../../shared/utils/tel-link';
 import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
@@ -27,6 +28,7 @@ export class Orders {
   readonly stages = this.orders.stages;
   readonly scope = signal<'mine' | 'table'>('mine');
   readonly label = guestLabel;
+  readonly tel = telLink;
   readonly list = computed(() => (this.scope() === 'mine' ? this.orders.myOrders() : this.orders.tableOrders()));
 
   // Customer inline order editor state

@@ -115,18 +115,18 @@
       <div>
         <span class="text-sm font-semibold">Picture</span>
         <div class="mt-1.5 flex flex-wrap items-center gap-4 sm:flex-nowrap">
-          <img [src]="picture()" alt="" class="h-20 w-20 shrink-0 rounded-2xl bg-paper object-contain p-1" width="80" height="80" />
+          <img [src]="picture()" alt="" class="h-20 w-20 shrink-0 rounded-2xl bg-paper object-cover" width="80" height="80" />
           <div class="flex min-w-0 flex-wrap gap-2">
             <button type="button" (click)="fileInput.click()" class="inline-flex h-10 items-center gap-2 rounded-full bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800"><i class="fa-solid fa-camera text-xs"></i> Upload photo</button>
             <input #fileInput type="file" accept="image/*" class="hidden" (change)="upload($event)" />
-            <button type="button" (click)="showPictures.set(!showPictures())" class="h-10 rounded-full px-4 text-sm font-bold ring-1 ring-line hover:bg-paper">Pick an illustration</button>
-            @if (image()) { <button type="button" (click)="choosePicture('')" class="h-10 rounded-full px-4 text-sm font-semibold text-muted hover:bg-paper">Plain plate</button> }
+            <button type="button" (click)="showPictures.set(!showPictures())" class="h-10 rounded-full px-4 text-sm font-bold ring-1 ring-line hover:bg-paper">Pick a ready photo</button>
+            @if (image()) { <button type="button" (click)="choosePicture('')" class="h-10 rounded-full px-4 text-sm font-semibold text-muted hover:bg-paper">No photo</button> }
           </div>
         </div>
         @if (showPictures()) {
           <ul class="mt-3 grid max-h-52 grid-cols-4 gap-2 overflow-y-auto rounded-2xl bg-paper p-2 sm:grid-cols-6">
             @for (n of pictures(); track n) {
-              <li><button type="button" (click)="choosePicture(n); showPictures.set(false)" class="block w-full rounded-xl p-1 transition hover:bg-white" [class]="image() === n ? 'bg-white ring-2 ring-forest-800' : ''" [attr.aria-label]="n"><img [src]="pictureOf(n)" alt="" loading="lazy" class="aspect-square w-full object-contain" /></button></li>
+              <li><button type="button" (click)="choosePicture(n); showPictures.set(false)" class="block w-full rounded-xl p-1 transition hover:bg-white" [class]="image() === n ? 'bg-white ring-2 ring-forest-800' : ''" [attr.aria-label]="n"><img [src]="pictureOf(n)" alt="" loading="lazy" class="aspect-square w-full rounded-lg object-cover" /></button></li>
             }
           </ul>
         }

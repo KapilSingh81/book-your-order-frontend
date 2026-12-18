@@ -97,11 +97,11 @@ export class DishEditor {
 
   picture(): string {
     const i = this.image();
-    if (!i) return 'images/dishes/_plate.svg';
+    if (!i) return 'images/dishes/no-photo.svg';
     if (i.startsWith('blob:') || i.startsWith('data:') || i.startsWith('/')) return this.menu.imageOf({ image: i } as Dish);
-    return `images/dishes/${i}.svg`;
+    return `images/dishes/${i}.webp`;
   }
-  pictureOf(n: string): string { return `images/dishes/${n}.svg`; }
+  pictureOf(n: string): string { return `images/dishes/${n}.webp`; }
 
   applyPreset(i: number): void {
     const old = this.rows();

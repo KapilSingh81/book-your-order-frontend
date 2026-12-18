@@ -25,3 +25,9 @@ npm start          # http://localhost:4200
 - Orders sent without internet are saved on the phone and retried automatically.
 - Staff: bell button in the header turns on phone push notifications (needs https + backend VAPID keys).
 - Test PWA/push locally: `ng build` then serve `dist/BookYourOrder/browser` (http://localhost works for service workers).
+
+## Photos
+
+Banners are in `public/images/banners/`, ready-made dish photos in `public/images/dishes/<name>.webp` (640x640).
+Sources and licences are listed in `public/photo-credits.html` (linked in the website footer). Keep that page: CC BY photos require credit.
+The earlier drawn SVG dishes are kept in `old-illustrations/` and are not shipped.

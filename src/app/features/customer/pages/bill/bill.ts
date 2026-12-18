@@ -99,6 +99,8 @@ export class Bill {
       currency: h.currencySymbol || 'Rs.',
       lines: this.lines(),
       subtotal: t.subtotal,
+      discount: t.discount,
+      refunded: this.receipt()?.refunded,
       serviceCharge: t.serviceCharge,
       serviceChargeRate: h.serviceChargeRate,
       taxLabel: this.receipt()?.taxLabel || h.taxLabel,

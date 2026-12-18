@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MenuService } from '../../services/menu.service';
 import { HttpService } from '../../../shared/services/http.services.ts/http.services';
 import { LanguageService } from '../../../shared/services/language.service';
+import { SeoService } from '../../../shared/services/seo.service';
 
 @Component({
   selector: 'app-hotel-details',
@@ -12,7 +13,7 @@ import { LanguageService } from '../../../shared/services/language.service';
     <div class="min-h-screen bg-paper text-ink">
       <header class="border-b border-line bg-white">
         <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-8">
-          <a routerLink="/" class="inline-flex items-center gap-2 text-sm font-bold text-forest-900"><i class="fa-solid fa-arrow-left"></i> {{ lang.t('All Hotels') }}</a>
+          <a routerLink="/restaurants" class="inline-flex items-center gap-2 text-sm font-bold text-forest-900"><i class="fa-solid fa-arrow-left"></i> {{ lang.t('All Hotels') }}</a>
           <div class="flex items-center gap-2">
             <button type="button" (click)="lang.toggle()" class="h-9 rounded-full bg-paper px-3 text-xs font-bold hover:bg-line">
               {{ lang.lang() === 'en' ? 'हिंदी' : 'EN' }}
@@ -74,9 +75,28 @@ export class HotelDetails implements OnInit {
   readonly api = inject(HttpService);
   readonly lang = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
+  private readonly seo = inject(SeoService);
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     const slug = this.route.snapshot.paramMap.get('slug') ?? '';
-    if (slug) void this.menu.load(slug);
+    if (slug) {
+      await this.menu.load(slug);
+      const h = this.menu.hotel();
+      if (h.name) {
+        this.seo.update({
+          title: `${h.name}${h.city ? ' (' + h.city + ')' : ''} | Book Your Order`,
+          description: h.tagline || `Preview the digital menu and dining details for ${h.name} on Book Your Order.`,
+          path: `/hotel/${slug}`,
+          schema: {
+            '@context': 'https://schema.org',
+            '@type': 'Restaurant',
+            name: h.name,
+            address: h.address,
+            telephone: h.phone,
+            url: `https://bookyourorder.devtoolshub.co.in/hotel/${slug}`,
+          },
+        });
+      }
+    }
   }
 }

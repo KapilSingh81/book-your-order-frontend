@@ -9,7 +9,7 @@
           [attr.aria-hidden]="copy === 1 ? 'true' : null"
           [attr.tabindex]="copy === 1 ? -1 : null"
         >
-          <img [src]="image(d)" alt="" width="52" height="52" class="h-[52px] w-[52px] rounded-full bg-white/90 object-contain p-0.5" loading="lazy" />
+          <img [src]="image(d)" alt="" width="52" height="52" class="h-[52px] w-[52px] rounded-full bg-white/90 object-cover" loading="lazy" />
           <span class="whitespace-nowrap text-sm font-semibold leading-tight">
             {{ d.name }}
             <span class="block text-xs font-normal text-marigold-300">{{ from(d) | currency: 'INR' : 'symbol-narrow' : '1.0-0' }}</span>

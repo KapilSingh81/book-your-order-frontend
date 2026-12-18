@@ -50,7 +50,6 @@
 }
 
 /* ---------- motion ---------- */
-@keyframes spin-slow { to { transform: rotate(360deg); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes pop {
@@ -66,8 +65,6 @@
   0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); }
 }
 
-.spin-slow { animation: spin-slow 90s linear infinite; }
-.spin-slow-rev { animation: spin-slow 140s linear infinite reverse; }
 .marquee-track { animation: marquee 70s linear infinite; }
 .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 .progress-fill { transform-origin: left; animation: progress 6s linear forwards; }
@@ -79,7 +76,7 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .spin-slow, .spin-slow-rev, .marquee-track, .ring { animation: none; }
+  .marquee-track, .ring { animation: none; }
   html { scroll-behavior: auto; }
 }
 

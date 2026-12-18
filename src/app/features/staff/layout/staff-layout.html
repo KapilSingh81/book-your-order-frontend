@@ -1,6 +1,6 @@
 <div class="flex min-h-screen flex-col bg-paper">
   <header class="sticky top-0 z-40 bg-forest-950 text-white shadow-lg print:hidden">
-    <div class="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:gap-3 sm:px-6 sm:py-0">
+    <div class="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:gap-x-3 sm:px-6" [class]="isAdmin() ? 'sm:pb-0' : 'sm:py-0'">
       <a routerLink="/staff" class="flex items-center gap-2.5 max-[400px]:hidden" aria-label="Staff home">
         <img [src]="menu.logoOf()" alt="" class="h-9 w-9 rounded-lg object-contain" width="36" height="36" />
         <span class="hidden font-display text-base font-extrabold leading-none sm:block">
@@ -9,9 +9,11 @@
         </span>
       </a>
 
-      <nav class="no-scrollbar order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1 sm:order-none sm:mx-0 sm:ml-4 sm:w-auto sm:min-w-0 sm:p-0" aria-label="Staff">
+      <!-- Owner ke 10 links chhoti screen par ek line me nahi aate, isliye unki apni line hai -->
+      <nav class="no-scrollbar order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1" [class]="isAdmin() ? 'sm:pb-2' : 'sm:order-none sm:mx-0 sm:ml-4 sm:w-auto sm:min-w-0 sm:p-0'" aria-label="Staff">
         @if (isAdmin()) {
           <a routerLink="/staff/admin/dashboard" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-chart-line max-[400px]:hidden"></i> {{ lang.t('Dashboard') }}</a>
+          <a routerLink="/staff/admin/reports" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-file-invoice-dollar max-[400px]:hidden"></i> {{ lang.t('Reports') }}</a>
         }
         <a routerLink="/staff/counter" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
           <i class="fa-solid fa-cash-register max-[400px]:hidden"></i> {{ lang.t('Counter') }}
@@ -29,6 +31,7 @@
           <a routerLink="/staff/admin/menu" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-book-open max-[400px]:hidden"></i> {{ lang.t('Menu') }}</a>
           <a routerLink="/staff/admin/tables" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-qrcode max-[400px]:hidden"></i> QR</a>
           <a routerLink="/staff/admin/staff" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-user-group max-[400px]:hidden"></i> {{ lang.t('Staff') }}</a>
+          <a routerLink="/staff/admin/coupons" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-tags max-[400px]:hidden"></i> {{ lang.t('Offers', 'ऑफ़र') }}</a>
           <a routerLink="/staff/admin/hotel" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-sliders max-[400px]:hidden"></i> {{ lang.t('Studio') }}</a>
           <a routerLink="/staff/admin/complaints" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-comment-dots max-[400px]:hidden"></i> {{ lang.t('Feedback') }}</a>
         }
@@ -42,6 +45,7 @@
           <span class="relative flex h-2 w-2"><span class="ring absolute inset-0 rounded-full" [class]="orders.syncError() ? 'bg-chili-500' : 'bg-leaf'"></span><span class="relative h-2 w-2 rounded-full" [class]="orders.syncError() ? 'bg-chili-500' : 'bg-leaf'"></span></span>
           {{ orders.syncError() ? lang.t('Offline') : lang.t('Live') }}
         </span>
+        <app-call-staff />
         <button type="button" (click)="togglePush()" [disabled]="push.busy()" class="relative grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" [attr.aria-pressed]="push.enabled()">
           <i class="fa-solid" [class]="push.enabled() ? 'fa-bell text-marigold-400' : 'fa-bell-slash text-white/60'"></i>
         </button>

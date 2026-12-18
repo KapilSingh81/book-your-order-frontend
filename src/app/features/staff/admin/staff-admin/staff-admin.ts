@@ -5,7 +5,7 @@ import { NotificationService } from '../../../shared/services/notification-servi
 import { StaffSession } from '../../services/staff-session';
 
 interface Role { id: number; name: string }
-interface StaffRow { pk_staff_id: number; staff_name: string; email: string; fk_role_id: number; status: boolean }
+interface StaffRow { pk_staff_id: number; staff_name: string; email: string; fk_role_id: number; status: boolean; phone: string | null }
 
 /** Owner yahan counter / kitchen ke login banata hai */
 @Component({
@@ -28,6 +28,11 @@ export class StaffAdmin {
   readonly email = signal('');
   readonly password = signal('');
   readonly roleId = signal(0);
+  readonly phone = signal('');
+
+  readonly editId = signal<number | null>(null);
+  readonly editPhone = signal('');
+  readonly editPassword = signal('');
 
   constructor() { void this.load(); }
 
@@ -60,13 +65,38 @@ export class StaffAdmin {
     this.error.set('');
     try {
       await this.api.post(API_CONSTANT.staffCreate, {
-        staff_name: this.name().trim(), email: this.email().trim(), password: this.password(), fk_role_id: this.roleId(),
+        staff_name: this.name().trim(), email: this.email().trim(), password: this.password(), fk_role_id: this.roleId(), phone: this.phone().trim(),
       });
-      this.name.set(''); this.email.set(''); this.password.set('');
+      this.name.set(''); this.email.set(''); this.password.set(''); this.phone.set('');
       this.notify.success('They can sign in now.', 'Staff added');
       await this.load();
     } catch (e) {
       this.error.set((e as Error).message);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  edit(s: StaffRow): void {
+    this.editId.set(this.editId() === s.pk_staff_id ? null : s.pk_staff_id);
+    this.editPhone.set(s.phone ?? '');
+    this.editPassword.set('');
+  }
+
+  async saveEdit(s: StaffRow): Promise<void> {
+    if (this.saving()) return;
+    const password = this.editPassword();
+    if (password && password.length < 8) { this.notify.error('The password must be at least 8 characters.'); return; }
+    this.saving.set(true);
+    try {
+      await this.api.put(apiUrl(API_CONSTANT.staffUpdate, { id: s.pk_staff_id }), {
+        staff_name: s.staff_name, phone: this.editPhone().trim(), ...(password ? { password } : {}),
+      });
+      this.notify.success(password ? `${s.staff_name} must sign in again with the new password.` : 'Phone number saved.', 'Saved');
+      this.editId.set(null);
+      await this.load();
+    } catch (e) {
+      this.notify.error((e as Error).message);
     } finally {
       this.saving.set(false);
     }

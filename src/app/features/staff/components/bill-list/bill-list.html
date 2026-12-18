@@ -1,0 +1,29 @@
+<div class="mt-4 flex flex-wrap gap-2">
+  <input type="date" [value]="day()" (change)="setDay($any($event.target).value)" [attr.aria-label]="lang.t('Bills of which day', 'किस दिन के बिल')" class="h-11 rounded-xl border border-line bg-white px-3 text-sm font-semibold" />
+  <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="lang.t('Bill number, table or guest', 'बिल नंबर, टेबल या ग्राहक')" [attr.aria-label]="lang.t('Search bills', 'बिल खोजें')" class="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-sm sm:max-w-xs" />
+</div>
+@if (error()) { <p class="mt-4 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm font-semibold text-chili-600" role="alert">{{ error() }}</p> }
+<ul class="mt-4 grid items-start gap-3 lg:grid-cols-2" [class.opacity-50]="loading()">
+  @for (b of shown(); track b.pk) {
+    <li class="rounded-2xl border border-line bg-white p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="font-bold">{{ lang.t('Bill') }} {{ b.billNo }} <span class="font-normal text-muted">&middot; {{ lang.t('Table') }} {{ b.table }} &middot; {{ b.paidAt | date: 'h:mm a' }}</span></p>
+          <p class="text-sm text-muted">{{ b.guestName || lang.t('Whole table', 'पूरी टेबल') }} &middot; {{ b.methodName || b.method }}</p>
+        </div>
+        <p class="shrink-0 font-display text-lg font-extrabold tabular-nums" [class.line-through]="b.voided" [class.text-muted]="b.voided">{{ b.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</p>
+      </div>
+      <p class="mt-1 text-sm text-muted">{{ items(b) }}</p>
+      @if (b.totals.discount) { <p class="mt-1 text-sm">{{ lang.t('Discount', 'छूट') }} <b>{{ b.totals.discount | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</b>@if (b.discountReason) { <span class="text-muted"> &middot; {{ b.discountReason }}</span> }</p> }
+      @for (r of b.refunds; track $index) { <p class="mt-1 text-sm text-chili-600">{{ lang.t('Refunded', 'वापस किया') }} <b>{{ r.amount | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</b> &middot; {{ r.methodName }} &middot; {{ r.reason }}</p> }
+      @if (b.correctionNote && !b.voided) { <p class="mt-1 text-sm text-muted">{{ b.correctionNote }}</p> }
+      @if (b.voided) {
+        <p class="mt-2 text-sm font-semibold text-chili-600"><i class="fa-solid fa-ban mr-1.5"></i>{{ b.correctionNote }}: {{ b.voidReason }}</p>
+      } @else if (openPk() === b.pk) {
+        <app-bill-fix class="mt-3 block" [bill]="b" (changed)="load()" />
+      } @else {
+        <button type="button" (click)="openPk.set(b.pk)" class="mt-3 h-9 rounded-full px-3.5 text-xs font-bold ring-1 ring-line hover:bg-paper">{{ lang.t('Correct or refund', 'सुधारें या पैसे वापस करें') }}</button>
+      }
+    </li>
+  } @empty { @if (!loading() && !error()) { <li class="rounded-2xl border border-dashed border-line bg-white px-4 py-12 text-center text-muted lg:col-span-2">{{ lang.t('No bills here.', 'यहां कोई बिल नहीं है।') }}</li> } }
+</ul>

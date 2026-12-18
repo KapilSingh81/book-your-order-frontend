@@ -18,7 +18,7 @@
   @if (lines().length === 0) {
     <div class="mt-10 grid place-items-center rounded-[32px] border border-dashed border-line bg-white px-6 py-20 text-center">
       <div>
-        <img src="images/dishes/gajar-halwa.svg" alt="" class="mx-auto h-40 w-40" />
+        <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest-900/10 text-3xl text-forest-800" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span>
         <h2 class="mt-4 text-2xl font-extrabold">There is nothing to pay yet</h2>
         <p class="mx-auto mt-1 max-w-sm text-muted">Once you have sent an order to the counter, the bill builds up here.</p>
         <a [routerLink]="base() + '/menu'" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-marigold-400 px-7 font-display font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Browse the menu') }} <i class="fa-solid fa-arrow-right text-xs"></i></a>
@@ -68,6 +68,9 @@
 
         <dl class="space-y-1.5 border-t border-dashed border-line px-6 py-5 text-sm">
           <div class="flex justify-between"><dt class="text-muted">{{ lang.t('Sub total') }}</dt><dd class="tabular-nums">{{ totals().subtotal | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          @if (totals().discount) {
+            <div class="flex justify-between font-semibold text-leaf"><dt>{{ lang.t('Discount', 'छूट') }}@if (receipt()?.discountReason) { ({{ receipt()?.discountReason }}) }</dt><dd class="tabular-nums">-{{ totals().discount | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
+          }
           @if (totals().serviceCharge > 0) {
             <div class="flex justify-between"><dt class="text-muted">Service charge ({{ hotel().serviceChargeRate * 100 }}%)</dt><dd class="tabular-nums">{{ totals().serviceCharge | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
           }
@@ -80,6 +83,7 @@
           <div class="flex justify-between"><dt class="text-muted">Round off</dt><dd class="tabular-nums">{{ roundOff() | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div>
           <div class="flex items-center justify-between border-t border-line pt-3 font-display text-xl font-extrabold"><dt>{{ receipt() ? lang.t('Amount paid') : lang.t('Amount payable') }}</dt><dd class="tabular-nums">{{ payable() | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</dd></div>
           @if (receipt()) { <div class="flex justify-between text-muted"><dt>{{ lang.t('Paid by') }}</dt><dd>{{ methodLabel() }}</dd></div> }
+          @if (receipt()?.refunded) { <div class="flex justify-between font-semibold text-chili-600"><dt>{{ lang.t('Refunded', 'वापस किया') }}</dt><dd class="tabular-nums">{{ receipt()?.refunded | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</dd></div> }
         </dl>
         <p class="border-t border-dashed border-line px-6 py-4 text-center text-xs text-muted">{{ content().billFooterNote }}</p>
       </article>

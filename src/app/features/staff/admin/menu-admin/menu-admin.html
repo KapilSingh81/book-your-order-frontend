@@ -32,7 +32,7 @@
       <ul class="mt-3 space-y-2.5">
         @for (d of s.dishes; track d.id) {
           <li class="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-3 sm:flex-nowrap" [class.opacity-70]="!d.available">
-            <img [src]="img(d)" alt="" width="56" height="56" loading="lazy" class="h-14 w-14 shrink-0 rounded-xl bg-paper object-contain p-0.5" />
+            <img [src]="img(d)" alt="" width="56" height="56" loading="lazy" class="h-14 w-14 shrink-0 rounded-xl bg-paper object-cover" />
             <div class="min-w-0 flex-1 basis-40">
               <p class="flex items-center gap-2 font-bold leading-tight">
                 <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="d.veg ? 'bg-leaf' : 'bg-red-700'"></span>

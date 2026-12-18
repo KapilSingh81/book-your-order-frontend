@@ -29,7 +29,7 @@
     @if (cart.detailed().length === 0) {
       <div class="grid flex-1 place-items-center px-6 py-14 text-center">
         <div>
-          <img src="images/dishes/masala-chai.svg" alt="" class="mx-auto h-36 w-36 opacity-90" />
+          <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest-900/10 text-3xl text-forest-800" aria-hidden="true"><i class="fa-solid fa-utensils"></i></span>
           <h3 class="mt-4 font-display text-lg font-bold">{{ lang.t('Nothing here yet') }}</h3>
           <p class="mx-auto mt-1 max-w-[16rem] text-sm text-muted">Add a few dishes from the menu and they will show up here.</p>
           <a [routerLink]="base() + '/menu'" (click)="cart.close()" class="mt-5 inline-flex h-11 items-center rounded-full bg-forest-900 px-6 text-sm font-bold text-white hover:bg-forest-800">{{ lang.t('Browse the menu') }}</a>
@@ -40,7 +40,7 @@
         <ul class="divide-y divide-line">
           @for (l of cart.detailed(); track l.id + l.p) {
             <li class="flex items-center gap-3 py-3.5" [class.opacity-60]="!l.dish.available">
-              <img [src]="image(l.dish)" alt="" class="h-16 w-16 shrink-0 rounded-2xl bg-paper object-contain p-1" [class.grayscale]="!l.dish.available" width="64" height="64" />
+              <img [src]="image(l.dish)" alt="" class="h-16 w-16 shrink-0 rounded-2xl bg-paper object-cover" [class.grayscale]="!l.dish.available" width="64" height="64" />
               <div class="min-w-0 flex-1">
                 <p class="flex items-center gap-2 font-semibold leading-snug">
                   <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="l.dish.veg ? 'bg-leaf' : 'bg-red-700'"></span>

@@ -172,11 +172,11 @@ export class MenuService {
     if (!d || !d.image) return PLATE_IMAGE;
     if (d.image.startsWith('data:') || d.image.startsWith('blob:')) return d.image;
     if (d.image.startsWith('/')) return this.api.fileUrl(d.image);
-    return `images/dishes/${d.image}.svg`;
+    return `images/dishes/${d.image}.webp`;
   }
 
   coverOf(c: Category): string {
-    if (c.cover) return `images/dishes/${c.cover}.svg`;
+    if (c.cover) return `images/dishes/${c.cover}.webp`;
     return this.imageOf(this.dishes().find((d) => d.category === c.id));
   }
 

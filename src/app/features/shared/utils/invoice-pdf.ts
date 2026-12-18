@@ -14,6 +14,8 @@ export interface InvoicePdfInput {
   currency: string;
   lines: { name: string; portion: string; qty: number; price: number }[];
   subtotal: number;
+  discount?: number;
+  refunded?: number;
   serviceCharge?: number;
   serviceChargeRate?: number;
   taxLabel: string;
@@ -58,6 +60,7 @@ export function downloadInvoicePdf(inv: InvoicePdfInput): void {
     `${padRight('Sub total', 46)} ${padLeft(fmt(inv.subtotal), 12)}`,
   ];
 
+  if (inv.discount) rows.push(`${padRight('Discount', 46)} ${padLeft(`- ${fmt(inv.discount)}`, 12)}`);
   if (inv.serviceCharge && inv.serviceCharge > 0) {
     rows.push(`${padRight(`Service Charge (${((inv.serviceChargeRate ?? 0) * 100).toFixed(1)}%)`, 46)} ${padLeft(fmt(inv.serviceCharge), 12)}`);
   }
@@ -72,6 +75,7 @@ export function downloadInvoicePdf(inv: InvoicePdfInput): void {
   rows.push('================================================================');
   rows.push(`${padRight(inv.paidBy ? 'AMOUNT PAID' : 'AMOUNT PAYABLE', 46)} ${padLeft(`${cur} ${inv.total.toFixed(0)}`, 12)}`);
   if (inv.paidBy) rows.push(`${padRight('Paid by', 46)} ${padLeft(inv.paidBy, 12)}`);
+  if (inv.refunded) rows.push(`${padRight('Refunded', 46)} ${padLeft(fmt(inv.refunded), 12)}`);
   rows.push('----------------------------------------------------------------');
   rows.push(inv.footerNote || 'Thank you for dining with us.');
 

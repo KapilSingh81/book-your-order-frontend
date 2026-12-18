@@ -1,0 +1,32 @@
+<div class="flex flex-wrap gap-2 text-xs font-bold">
+  <button type="button" (click)="start('method')" [attr.aria-expanded]="mode() === 'method'" class="h-9 rounded-full bg-white px-3.5 ring-1 ring-line hover:bg-paper">{{ lang.t('Wrong payment method', 'गलत भुगतान तरीका') }}</button>
+  @if (isOwner()) {
+    @if (left() > 0) { <button type="button" (click)="start('refund')" [attr.aria-expanded]="mode() === 'refund'" class="h-9 rounded-full bg-white px-3.5 ring-1 ring-line hover:bg-paper">{{ lang.t('Refund', 'पैसे वापस') }}</button> }
+    @if (tableOpen() && !bill().refunded) { <button type="button" (click)="start('cancel')" [attr.aria-expanded]="mode() === 'cancel'" class="h-9 rounded-full bg-white px-3.5 text-chili-600 ring-1 ring-line hover:bg-paper">{{ lang.t('Cancel bill', 'बिल रद्द करें') }}</button> }
+  }
+</div>
+@if (mode(); as m) {
+  <div class="mt-3 space-y-3 rounded-2xl bg-white p-3 text-sm ring-1 ring-line">
+    @if (m === 'cancel') { <p>{{ lang.t('The orders become unpaid again, so you can make a correct bill. The old bill number stays in the records as cancelled.', 'ऑर्डर फिर से बकाया हो जाएंगे ताकि आप सही बिल बना सकें। पुराना बिल नंबर रिकॉर्ड में रद्द दिखेगा।') }}</p> }
+    @if (m === 'refund') {
+      <label class="block"><span class="font-semibold">{{ lang.t('Amount to give back', 'वापस की रकम') }}</span> <span class="text-muted">({{ lang.t('up to', 'अधिकतम') }} {{ left() | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }})</span>
+        <input type="number" min="0.01" step="0.01" [max]="left()" inputmode="decimal" [value]="amount()" (input)="amount.set($any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3 font-semibold" /></label>
+    }
+    @if (m !== 'cancel') {
+      <label class="block"><span class="font-semibold">{{ m === 'refund' ? lang.t('Given back by', 'कैसे वापस किया') : lang.t('Correct method', 'सही तरीका') }}</span>
+        <select (change)="method.set($any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3">
+          @for (x of otherMethods(); track x.id) { <option [value]="x.id" [selected]="x.id === method()">{{ x.label }}</option> }
+        </select></label>
+    }
+    @if (m !== 'method') {
+      <label class="block"><span class="font-semibold">{{ lang.t('Reason', 'कारण') }}</span>
+        <input type="text" maxlength="120" [value]="reason()" (input)="reason.set($any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
+    }
+    @if (error()) { <p class="font-semibold text-chili-600" role="alert">{{ error() }}</p> }
+    <div class="flex gap-2">
+      <button type="button" (click)="save()" [disabled]="busy() || (m !== 'method' && !reason().trim())" class="h-11 flex-1 rounded-xl font-bold text-white disabled:opacity-50" [class]="m === 'cancel' ? 'bg-chili-500' : 'bg-forest-900'">{{ m === 'method' ? lang.t('Save', 'सेव करें') : m === 'refund' ? lang.t('Record refund', 'रिफंड दर्ज करें') : lang.t('Cancel this bill', 'यह बिल रद्द करें') }}</button>
+      <button type="button" (click)="mode.set(null)" class="h-11 rounded-xl px-4 font-bold ring-1 ring-line">{{ lang.t('Close', 'बंद करें') }}</button>
+    </div>
+    @if (m === 'refund') { <p class="text-xs text-muted">{{ lang.t('This only records the refund. Hand over the cash or send the money yourself.', 'यह सिर्फ़ रिकॉर्ड करता है। पैसे आपको खुद देने होंगे।') }}</p> }
+  </div>
+}

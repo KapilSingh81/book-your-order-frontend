@@ -1,0 +1,51 @@
+<main class="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+  <h1 class="text-3xl font-extrabold">{{ lang.t('Discounts and coupons', 'छूट और कूपन') }}</h1>
+  <p class="mt-1 text-muted">{{ lang.t('The counter applies these while taking payment. The discount comes off before tax.', 'काउंटर भुगतान लेते समय इन्हें लगाता है। छूट टैक्स से पहले घटती है।') }}</p>
+  @if (error()) { <p class="mt-4 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm font-semibold text-chili-600" role="alert">{{ error() }}</p> }
+
+  <section class="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-line bg-white p-5">
+    <div class="min-w-0 flex-1 basis-64">
+      <h2 class="text-lg font-extrabold">{{ lang.t('Counter limit', 'काउंटर की सीमा') }}</h2>
+      <p class="text-sm text-muted">{{ lang.t('How much the counter can take off a bill without you. 0 means none. Coupons are not limited by this.', 'काउंटर आपके बिना बिल पर कितनी छूट दे सकता है। 0 मतलब बिल्कुल नहीं। कूपन पर यह सीमा नहीं लगती।') }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <input type="number" min="0" max="100" [value]="limit()" (input)="limit.set($any($event.target).value)" [attr.aria-label]="lang.t('Counter limit', 'काउंटर की सीमा') + ' %'" class="h-11 w-24 rounded-xl border border-line bg-paper px-3 font-semibold" /> %
+      <button type="button" (click)="saveLimit()" class="h-11 rounded-xl bg-forest-900 px-5 text-sm font-bold text-white hover:bg-forest-800">{{ lang.t('Save', 'सेव करें') }}</button>
+    </div>
+  </section>
+
+  <form (submit)="create($event)" class="mt-4 rounded-3xl border border-line bg-white p-5">
+    <h2 class="text-lg font-extrabold">{{ lang.t('New coupon', 'नया कूपन') }}</h2>
+    <div class="mt-3 grid grid-cols-2 gap-3 text-sm font-semibold sm:grid-cols-4">
+      <label>{{ lang.t('Code', 'कोड') }}<input required maxlength="20" placeholder="DIWALI20" [value]="form().code" (input)="set('code', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3 uppercase placeholder:normal-case" /></label>
+      <label>{{ lang.t('Type', 'प्रकार') }}<select (change)="set('type', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3">
+        <option value="percent" [selected]="form().type === 'percent'">{{ lang.t('Percent', 'प्रतिशत') }} (%)</option><option value="flat" [selected]="form().type === 'flat'">{{ lang.t('Amount', 'रकम') }} ({{ menu.currencySymbol() }})</option></select></label>
+      <label>{{ lang.t('Discount', 'छूट') }}<input type="number" required min="0.01" step="0.01" [value]="form().value" (input)="set('value', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
+      <label>{{ lang.t('Minimum bill', 'कम से कम बिल') }}<input type="number" min="0" placeholder="0" [value]="form().minAmount" (input)="set('minAmount', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
+      @if (form().type === 'percent') { <label>{{ lang.t('Most it can take off', 'ज़्यादा से ज़्यादा छूट') }}<input type="number" min="1" [placeholder]="lang.t('No limit', 'कोई सीमा नहीं')" [value]="form().maxDiscount" (input)="set('maxDiscount', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label> }
+      <label>{{ lang.t('Times it can be used', 'कितनी बार चलेगा') }}<input type="number" min="1" [placeholder]="lang.t('No limit', 'कोई सीमा नहीं')" [value]="form().usageLimit" (input)="set('usageLimit', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
+      <label>{{ lang.t('First day', 'पहला दिन') }}<input type="date" [value]="form().startsOn" (change)="set('startsOn', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
+      <label>{{ lang.t('Last day', 'आखिरी दिन') }}<input type="date" [value]="form().endsOn" (change)="set('endsOn', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
+    </div>
+    <button type="submit" [disabled]="saving()" class="mt-4 h-11 rounded-xl bg-marigold-400 px-6 text-sm font-extrabold text-forest-950 hover:bg-marigold-300 disabled:opacity-60">{{ lang.t('Create coupon', 'कूपन बनाएं') }}</button>
+  </form>
+
+  <ul class="mt-4 space-y-2.5">
+    @for (c of coupons(); track c.id) {
+      <li class="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-4" [class.opacity-60]="!c.active">
+        <div class="min-w-0 flex-1 basis-56">
+          <p class="font-display text-lg font-extrabold">{{ c.code }} <span class="font-sans text-sm font-semibold text-forest-700">@if (c.type === 'percent') { {{ c.value }}% } @else { {{ c.value | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-2' }} } {{ lang.t('off', 'की छूट') }}</span></p>
+          <p class="text-sm text-muted">
+            {{ lang.t('Used', 'इस्तेमाल') }} {{ c.usedCount }}{{ c.usageLimit ? ' / ' + c.usageLimit : '' }}
+            @if (c.minAmount) { &middot; {{ lang.t('bill from', 'बिल कम से कम') }} {{ c.minAmount | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-2' }} }
+            @if (c.maxDiscount) { &middot; {{ lang.t('up to', 'अधिकतम') }} {{ c.maxDiscount | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-2' }} }
+            @if (c.startsOn) { &middot; {{ lang.t('from', 'से') }} {{ c.startsOn | date: 'd MMM y' }} }
+            @if (c.endsOn) { &middot; {{ lang.t('until', 'तक') }} {{ c.endsOn | date: 'd MMM y' }} }
+          </p>
+        </div>
+        <button type="button" (click)="toggle(c)" class="h-10 rounded-full px-4 text-xs font-bold ring-1 ring-line hover:bg-paper">{{ c.active ? lang.t('Pause', 'रोकें') : lang.t('Turn on', 'चालू करें') }}</button>
+        <button type="button" (click)="remove(c)" class="grid h-10 w-10 place-items-center rounded-full text-muted ring-1 ring-line hover:bg-chili-500/10 hover:text-chili-600" [attr.aria-label]="lang.t('Delete coupon', 'कूपन हटाएं') + ' ' + c.code"><i class="fa-solid fa-trash-can text-xs"></i></button>
+      </li>
+    } @empty { @if (!loading()) { <li class="rounded-2xl border border-dashed border-line bg-white px-4 py-10 text-center text-muted">{{ lang.t('No coupons yet.', 'अभी कोई कूपन नहीं है।') }}</li> } }
+  </ul>
+</main>

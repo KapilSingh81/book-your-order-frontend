@@ -9,6 +9,16 @@ export const STAFF_ROUTES: Routes = [
     title: 'Staff sign in | Book Your Order',
   },
   {
+    path: 'forgot-password',
+    loadComponent: () => import('./pages/password/reset-password').then((m) => m.ResetPassword),
+    title: 'Forgot password | Book Your Order',
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./pages/password/reset-password').then((m) => m.ResetPassword),
+    title: 'New password | Book Your Order',
+  },
+  {
     path: 'register',
     loadComponent: () => import('./pages/register/staff-register').then((m) => m.StaffRegister),
     title: 'Create your hotel | Book Your Order',

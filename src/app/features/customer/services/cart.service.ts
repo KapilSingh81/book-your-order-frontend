@@ -11,6 +11,8 @@ export interface CartLine {
 
 export interface Totals {
   subtotal: number;
+  /** Sirf counter par lagti hai; server nikalta hai */
+  discount?: number;
   serviceCharge: number;
   tax: number;
   total: number;

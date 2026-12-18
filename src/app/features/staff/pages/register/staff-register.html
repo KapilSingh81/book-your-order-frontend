@@ -1,4 +1,8 @@
-<div class="flex min-h-screen items-center justify-center bg-paper px-5 py-10">
+<div class="relative isolate flex min-h-screen items-center justify-center bg-forest-950 px-5 py-10">
+  <div class="fixed inset-0 -z-10" aria-hidden="true">
+    <img src="images/banners/restaurant-interior.webp" alt="" class="h-full w-full object-cover" />
+    <div class="absolute inset-0 bg-forest-950/60"></div>
+  </div>
   <form (submit)="submit($event)" class="w-full max-w-2xl rounded-[28px] border border-line bg-white p-6 sm:p-8">
     <div class="mb-6 flex items-center gap-3"><img src="images/logo.svg" alt="" class="h-10 w-10" /><span class="font-display text-xl font-extrabold">{{ platform.brandName() }}</span></div>
     <h1 class="text-3xl font-extrabold">{{ lang.t('Create your hotel account') }}</h1>

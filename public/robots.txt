@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /features
+Allow: /pricing
+Allow: /demo
+Allow: /contact
+Allow: /restaurants
+Allow: /guide
+Allow: /hotel/
+Allow: /privacy
+Allow: /terms
+
+Disallow: /staff/
+Disallow: /super-admin/
+Disallow: /h/
+
+Sitemap: https://bookyourorder.devtoolshub.co.in/sitemap.xml

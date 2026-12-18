@@ -39,13 +39,19 @@
   }
 
   <!-- tabs -->
-  <div class="mt-5 flex items-center gap-2" role="tablist" aria-label="Counter views">
+  <div class="mt-5 flex flex-wrap items-center gap-2">
+  <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Counter views">
     <button type="button" role="tab" [attr.aria-selected]="tab() === 'orders'" (click)="tab.set('orders')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'orders' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
       <i class="fa-solid fa-list-check mr-1.5"></i>{{ lang.t('Orders') }}
     </button>
     <button type="button" role="tab" [attr.aria-selected]="tab() === 'tables'" (click)="tab.set('tables')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'tables' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
       <i class="fa-solid fa-chair mr-1.5"></i>{{ lang.t('Tables and bills') }}
     </button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'bills'" (click)="tab.set('bills')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'bills' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
+      <i class="fa-solid fa-receipt mr-1.5"></i>{{ lang.t('Paid bills', 'भुगतान हुए बिल') }}
+    </button>
+  </div>
+    <button type="button" (click)="orderFor.set(null)" class="h-11 rounded-full bg-marigold-400 px-5 text-sm font-extrabold text-forest-950 transition hover:bg-marigold-300 sm:ml-auto"><i class="fa-solid fa-plus mr-1.5"></i>{{ lang.t('New order', 'नया ऑर्डर') }}</button>
   </div>
 
   @if (tab() === 'orders') {
@@ -78,6 +84,8 @@
         </section>
       }
     </div>
+  } @else if (tab() === 'bills') {
+    <app-bill-list />
   } @else {
     <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
       @for (t of orders.tables(); track t.number) {
@@ -105,4 +113,5 @@
   }
 </main>
 
-<app-table-drawer [table]="selected()" (closed)="selected.set(null)" />
+<app-table-drawer [table]="selected()" (closed)="selected.set(null)" (addOrder)="orderFor.set($event)" />
+@if (orderFor() !== undefined) { <app-new-order [startTable]="orderFor()!" (closed)="orderFor.set(undefined)" /> }

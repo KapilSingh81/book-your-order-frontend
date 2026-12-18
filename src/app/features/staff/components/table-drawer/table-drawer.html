@@ -8,6 +8,7 @@
         <h2 id="td-title" class="font-display text-2xl font-extrabold">Table {{ table() }}@if (info()?.name) { <span class="text-base font-bold text-muted"> · {{ info()?.name }}</span> }</h2>
         <p class="text-sm text-muted">{{ guests().length }} {{ guests().length === 1 ? 'guest' : 'guests' }} · {{ list().length }} {{ list().length === 1 ? 'order' : 'orders' }}@if (info()?.seats) { · {{ info()?.seats }} seats }</p>
       </div>
+      <button type="button" (click)="addOrder.emit(table()!)" class="ml-auto mr-2 h-10 shrink-0 whitespace-nowrap rounded-full bg-marigold-400 px-4 text-sm font-extrabold text-forest-950 hover:bg-marigold-300"><i class="fa-solid fa-plus mr-1.5"></i>{{ lang.t('Add order', 'ऑर्डर जोड़ें') }}</button>
       <button type="button" (click)="closed.emit()" class="grid h-10 w-10 place-items-center rounded-full bg-paper hover:bg-line" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
@@ -39,7 +40,10 @@
           <h3 class="mt-6 text-sm font-bold text-muted">Already paid</h3>
           <ul class="mt-2 space-y-2">
             @for (r of receipts(); track r.billNo) {
-              <li class="flex items-center justify-between gap-3 rounded-2xl bg-leaf/10 px-4 py-3 text-sm"><span><b>{{ r.guestId ? r.guestName : 'Whole table' }}</b> <span class="text-muted">· Bill {{ r.billNo }} · {{ r.methodName || r.method }} · {{ r.paidAt | date: 'h:mm a' }}</span></span><span class="font-bold tabular-nums">{{ r.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span></li>
+              <li class="rounded-2xl bg-leaf/10 px-4 py-3 text-sm"><div class="flex items-center justify-between gap-3"><span><b>{{ r.guestId ? r.guestName : 'Whole table' }}</b> <span class="text-muted">· Bill {{ r.billNo }} · {{ r.methodName || r.method }} · {{ r.paidAt | date: 'h:mm a' }}</span></span><span class="font-bold tabular-nums">{{ r.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span></div>
+                @if (r.refunded) { <p class="mt-1 font-semibold text-chili-600">{{ lang.t('Refunded', 'वापस किया') }} {{ r.refunded | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</p> }
+                @if (fixing() === r.pk) { <app-bill-fix class="mt-2 block" [bill]="r" /> } @else { <button type="button" (click)="fixing.set(r.pk)" class="mt-1 h-8 text-xs font-bold text-forest-800 underline">{{ lang.t('Correct or refund', 'सुधारें या पैसे वापस करें') }}</button> }
+              </li>
             }
           </ul>
         }
@@ -58,7 +62,9 @@
                 }
               </ul>
               <p class="mt-1.5 flex justify-between text-xs text-muted"><span>Sub total {{ x.bill.totals.subtotal | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span><span>{{ menu.hotel().taxLabel }} ({{ menu.hotel().taxRate * 100 }}%) {{ x.bill.totals.tax | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</span></p>
-              <button type="button" (click)="pay(x.guest.id)" class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-marigold-400 font-display font-extrabold text-forest-950 transition hover:bg-marigold-300 active:scale-[.99]">Mark {{ name(x.guest) }} as paid &middot; {{ x.bill.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '0.0-0' }}</button>
+              <ng-container [ngTemplateOutlet]="offerPanel" [ngTemplateOutletContext]="{ who: x.guest.id, subtotal: x.bill.totals.subtotal }" />
+              @let off = offer(x.guest.id, x.bill.totals.subtotal);
+              <button type="button" (click)="pay(x.guest.id, off?.discount)" [disabled]="busy()" class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-marigold-400 font-display font-extrabold text-forest-950 transition hover:bg-marigold-300 active:scale-[.99] disabled:opacity-60">Mark {{ name(x.guest) }} as paid &middot; {{ off?.totals?.total ?? x.bill.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</button>
             </section>
           }
         </div>
@@ -79,10 +85,39 @@
             }
           </div>
           @if (guestBills().length > 1) {
-            <button type="button" (click)="pay(null)" class="mt-3 h-11 w-full rounded-xl text-sm font-bold ring-1 ring-line transition hover:bg-paper">One person pays for everyone &middot; {{ bill().totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '0.0-0' }}</button>
+            @let all = offer(null, bill().totals.subtotal);
+            <ng-container [ngTemplateOutlet]="offerPanel" [ngTemplateOutletContext]="{ who: null, subtotal: bill().totals.subtotal }" />
+            <button type="button" (click)="pay(null, all?.discount)" [disabled]="busy()" class="mt-2 h-11 w-full rounded-xl text-sm font-bold ring-1 ring-line transition hover:bg-paper disabled:opacity-60">One person pays for everyone &middot; {{ all?.totals?.total ?? bill().totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</button>
           }
         }
       </div>
     }
   </aside>
 </div>
+
+<!-- Chhoot: har guest ke bill aur poori table, dono me yahi -->
+<ng-template #offerPanel let-who="who" let-subtotal="subtotal">
+  <button type="button" (click)="openOffer(who)" [attr.aria-expanded]="offWho() === (who ?? '')" class="mt-2 h-9 text-sm font-bold text-forest-800 hover:underline"><i class="fa-solid fa-tag mr-1.5"></i>{{ offWho() === (who ?? '') ? lang.t('No discount', 'छूट हटाएं') : who ? lang.t('Discount or coupon', 'छूट या कूपन') : lang.t('Discount for the whole table', 'पूरी टेबल पर छूट') }}</button>
+  @if (offWho() === (who ?? '')) {
+    <form (submit)="$event.preventDefault(); applyOffer(who)" class="mt-1 space-y-2 rounded-2xl bg-paper p-3 text-sm">
+      <div class="grid grid-cols-3 gap-1.5" role="radiogroup" [attr.aria-label]="lang.t('Discount type', 'छूट का प्रकार')">
+        <button type="button" role="radio" [attr.aria-checked]="offType() === 'percent'" (click)="setOfferType('percent')" class="h-10 rounded-xl font-bold" [class]="offType() === 'percent' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">%</button>
+        <button type="button" role="radio" [attr.aria-checked]="offType() === 'flat'" (click)="setOfferType('flat')" class="h-10 rounded-xl font-bold" [class]="offType() === 'flat' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">{{ menu.currencySymbol() }}</button>
+        <button type="button" role="radio" [attr.aria-checked]="offType() === 'coupon'" (click)="setOfferType('coupon')" class="h-10 rounded-xl font-bold" [class]="offType() === 'coupon' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">{{ lang.t('Coupon', 'कूपन') }}</button>
+      </div>
+      <div class="flex gap-2">
+        @if (offType() === 'coupon') {
+          <input type="text" maxlength="20" autocapitalize="characters" [value]="offValue()" (input)="offValue.set($any($event.target).value); clearQuote()" [placeholder]="lang.t('Coupon code', 'कूपन कोड')" [attr.aria-label]="lang.t('Coupon code', 'कूपन कोड')" class="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 uppercase placeholder:normal-case" />
+        } @else {
+          <input type="number" min="0" step="any" inputmode="decimal" [value]="offValue()" (input)="offValue.set($any($event.target).value); clearQuote()" [placeholder]="offType() === 'percent' ? '10' : '50'" [attr.aria-label]="lang.t('Discount', 'छूट')" class="h-11 w-24 rounded-xl border border-line bg-white px-3" />
+          <input type="text" maxlength="120" [value]="offReason()" (input)="offReason.set($any($event.target).value); clearQuote()" [placeholder]="lang.t('Reason (optional)', 'कारण (ज़रूरी नहीं)')" [attr.aria-label]="lang.t('Reason', 'कारण')" class="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3" />
+        }
+        <button type="submit" [disabled]="busy() || !offValue().trim()" class="h-11 rounded-xl bg-forest-900 px-4 font-bold text-white disabled:opacity-50">{{ lang.t('Apply', 'लगाएं') }}</button>
+      </div>
+      @if (offError()) { <p class="font-semibold text-chili-600" role="alert">{{ offError() }}</p> }
+      @if (offer(who, subtotal); as q) {
+        <p class="font-semibold text-leaf" role="status"><i class="fa-solid fa-check mr-1.5"></i>{{ q.totals.discount | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }} {{ lang.t('off. To collect', 'की छूट। लेना है') }} {{ q.totals.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</p>
+      } @else if (offQuote()) { <p class="font-semibold text-marigold-600">{{ lang.t('The bill has changed. Apply the discount again.', 'बिल बदल गया है। छूट फिर से लगाएं।') }}</p> }
+    </form>
+  }
+</ng-template>

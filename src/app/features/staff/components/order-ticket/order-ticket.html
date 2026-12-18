@@ -16,15 +16,19 @@
         <span class="rounded-full px-2.5 py-1" [class]="dark() ? 'bg-white/10' : 'bg-forest-900/8 text-forest-900'"><i class="fa-solid fa-user mr-1"></i>{{ who() }}@if (order().guest.name && order().guest.seat) { &middot; Seat {{ order().guest.seat }} }</span>
         @if (order().geo === 'outside') { <span class="rounded-full bg-chili-500 px-2.5 py-1 text-white" title="Phone location was away from the hotel"><i class="fa-solid fa-location-crosshairs mr-1"></i>Outside hotel{{ order().geoDistance ? ' · ' + order().geoDistance + ' m' : '' }}</span> }
         @if (order().geo === 'unknown') { <span class="rounded-full bg-marigold-400 px-2.5 py-1 text-forest-950" title="Customer did not share location"><i class="fa-solid fa-location-pin-lock mr-1"></i>Location unknown</span> }
+        @if (order().byStaff) { <span class="rounded-full px-2.5 py-1" [class]="dark() ? 'bg-white/10' : 'bg-paper'"><i class="fa-solid fa-pen-to-square mr-1"></i>Taken by staff</span> }
         @if (order().round > 1) { <span class="rounded-full bg-marigold-400 px-2.5 py-1 text-forest-950">Order {{ order().round }}</span> }
       </p>
     </div>
+    <span class="flex shrink-0 items-center gap-1.5">
+    <button type="button" (click)="printSlip()" class="grid h-9 w-9 place-items-center rounded-full text-sm transition" [class]="dark() ? 'bg-white/10 hover:bg-white/20' : 'bg-paper hover:bg-line'" [attr.aria-label]="'Print kitchen slip for ' + order().id" title="Print kitchen slip"><i class="fa-solid fa-print"></i></button>
     <span
       class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tabular-nums"
       [class]="late() === 2 ? 'bg-chili-500 text-white' : late() === 1 ? 'bg-marigold-400 text-forest-950' : (dark() ? 'bg-white/10 text-white' : 'bg-paper text-ink')"
       [attr.title]="isInitial() ? 'Waiting for the counter' : 'In this step'"
     >
       <i class="fa-regular fa-clock"></i> {{ waited() }} min
+    </span>
     </span>
   </header>
 

@@ -80,7 +80,7 @@
   } @empty {
     <div class="grid place-items-center py-20 text-center">
       <div>
-        <img src="images/dishes/lime-soda.svg" alt="" class="mx-auto h-40 w-40 opacity-80" />
+        <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest-900/10 text-3xl text-forest-800" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
         <h2 class="mt-4 text-2xl font-extrabold">Nothing matches "{{ q() }}"</h2>
         <p class="mt-1 text-muted">Check the spelling, or clear the filters to see the whole menu.</p>
         <button type="button" (click)="clear()" class="mt-5 inline-flex h-11 items-center rounded-full bg-forest-900 px-6 text-sm font-bold text-white hover:bg-forest-800">{{ lang.t('Show all dishes') }}</button>

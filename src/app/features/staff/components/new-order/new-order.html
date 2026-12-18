@@ -1,0 +1,72 @@
+<div class="fixed inset-0 z-[60] flex items-end justify-center bg-forest-950/60 sm:items-center sm:p-4" (click)="close()">
+  <div role="dialog" aria-modal="true" aria-labelledby="no-title" (click)="$event.stopPropagation()" class="flex h-[96dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:h-[90dvh] sm:rounded-[28px]">
+    <header class="flex items-center justify-between border-b border-line px-5 py-3">
+      <h2 id="no-title" class="font-display text-xl font-extrabold">{{ lang.t('New order', 'नया ऑर्डर') }}</h2>
+      <button type="button" (click)="close()" class="grid h-10 w-10 place-items-center rounded-full bg-paper hover:bg-line" [attr.aria-label]="lang.t('Close', 'बंद करें')"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+
+    <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto md:content-stretch md:grid-cols-[minmax(0,1fr)_340px] md:overflow-hidden">
+      <section class="px-4 py-4 md:overflow-y-auto" [attr.aria-label]="lang.t('Dishes', 'व्यंजन')">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-sm font-semibold">{{ lang.t('Table') }}
+            <select (change)="setTable(+$any($event.target).value || null)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3">
+              <option value="" [selected]="!table()">{{ lang.t('Choose', 'चुनें') }}</option>
+              @for (t of orders.tables(); track t.number) { <option [value]="t.number" [selected]="t.number === table()">{{ t.number }}{{ t.guests.length ? ' (' + t.guests.length + ' ' + lang.t('guests', 'ग्राहक') + ')' : '' }}</option> }
+            </select></label>
+          <label class="block text-sm font-semibold">{{ lang.t('Guest', 'ग्राहक') }}
+            <select (change)="guestId.set($any($event.target).value); touched()" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3">
+              <option value="" [selected]="!guestId()">{{ lang.t('New guest', 'नया ग्राहक') }}</option>
+              @for (g of guests(); track g.id) { <option [value]="g.id" [selected]="g.id === guestId()">{{ name(g) }}</option> }
+            </select></label>
+          @if (!guestId()) {
+            <input type="text" maxlength="60" [value]="guestName()" (input)="guestName.set($any($event.target).value); touched()" [placeholder]="lang.t('Guest name (optional)', 'ग्राहक का नाम (ज़रूरी नहीं)')" [attr.aria-label]="lang.t('Guest name', 'ग्राहक का नाम')" class="col-span-2 h-11 rounded-xl border border-line bg-paper px-3 text-sm" />
+          }
+        </div>
+        <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="lang.t('Search dishes', 'व्यंजन खोजें')" [attr.aria-label]="lang.t('Search dishes', 'व्यंजन खोजें')" class="mt-4 h-11 w-full rounded-xl border border-line bg-paper px-3 text-sm" />
+        <div class="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto py-1 text-xs font-bold">
+          <button type="button" (click)="category.set(''); search.set('')" class="h-9 shrink-0 rounded-full px-3.5" [class]="!category() ? 'bg-forest-900 text-white' : 'bg-paper'">{{ lang.t('All', 'सभी') }}</button>
+          @for (c of menu.categories(); track c.id) { <button type="button" (click)="category.set(c.id); search.set('')" class="h-9 shrink-0 rounded-full px-3.5" [class]="category() === c.id ? 'bg-forest-900 text-white' : 'bg-paper'">{{ c.name }}</button> }
+        </div>
+        <ul class="mt-2 divide-y divide-line">
+          @for (d of dishes(); track d.id) {
+            <li class="py-2.5" [class.opacity-50]="!d.available">
+              <p class="flex items-center gap-2 text-sm font-semibold"><span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="d.veg ? 'bg-leaf' : 'bg-red-600'"></span>{{ d.name }}@if (!d.available) { <span class="text-xs font-normal">({{ lang.t('not available', 'उपलब्ध नहीं') }})</span> }</p>
+              <div class="mt-1.5 flex flex-wrap gap-2">
+                @for (p of d.portions; track p.id) {
+                  <button type="button" [disabled]="!d.available" (click)="bump(d.id, p.id, 1)" class="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm ring-1 transition" [class]="qtyOf(d.id, p.id) ? 'bg-marigold-300/40 ring-marigold-500' : 'bg-white ring-line hover:bg-paper'">
+                    {{ p.label }} <b class="tabular-nums">{{ p.price | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-2' }}</b>
+                    @if (qtyOf(d.id, p.id); as q) { <span class="grid h-6 min-w-6 place-items-center rounded-full bg-forest-900 px-1.5 text-xs font-bold text-white">{{ q }}</span> } @else { <i class="fa-solid fa-plus text-xs text-muted"></i> }
+                  </button>
+                }
+              </div>
+            </li>
+          } @empty { <li class="py-10 text-center text-sm text-muted">{{ lang.t('No dish found.', 'कोई व्यंजन नहीं मिला।') }}</li> }
+        </ul>
+      </section>
+
+      <section class="flex flex-col border-t border-line bg-paper/60 px-4 py-4 md:min-h-0 md:border-l md:border-t-0" [attr.aria-label]="lang.t('This order', 'यह ऑर्डर')">
+        <h3 class="font-bold">{{ lang.t('This order', 'यह ऑर्डर') }}</h3>
+        <ul class="mt-2 flex-1 divide-y divide-line md:overflow-y-auto">
+          @for (l of lines(); track l.key) {
+            <li class="flex items-center justify-between gap-2 py-2 text-sm">
+              <span class="min-w-0"><span class="block font-semibold">{{ l.name }}</span><span class="text-muted">{{ l.portion }} &middot; {{ l.price * l.qty | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-2' }}</span></span>
+              <span class="flex shrink-0 items-center gap-1">
+                <button type="button" (click)="bump(l.dishId, l.portionId, -1)" class="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-line" [attr.aria-label]="'Less ' + l.name"><i class="fa-solid fa-minus text-xs"></i></button>
+                <b class="w-6 text-center tabular-nums">{{ l.qty }}</b>
+                <button type="button" (click)="bump(l.dishId, l.portionId, 1)" class="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-line" [attr.aria-label]="'More ' + l.name"><i class="fa-solid fa-plus text-xs"></i></button>
+              </span>
+            </li>
+          } @empty { <li class="py-8 text-center text-sm text-muted">{{ lang.t('Tap a portion to add it.', 'जोड़ने के लिए मात्रा पर टैप करें।') }}</li> }
+        </ul>
+        <input type="text" maxlength="200" [value]="note()" (input)="note.set($any($event.target).value); touched()" [placeholder]="lang.t('Note for the kitchen (optional)', 'किचन के लिए नोट (ज़रूरी नहीं)')" [attr.aria-label]="lang.t('Note for the kitchen', 'किचन के लिए नोट')" class="mt-3 h-11 w-full rounded-xl border border-line bg-white px-3 text-sm" />
+      </section>
+    </div>
+
+    <footer class="border-t border-line bg-white px-4 py-3">
+      @if (error()) { <p class="mb-2 rounded-xl bg-chili-500/10 px-3 py-2 text-sm font-semibold text-chili-600" role="alert">{{ error() }}</p> }
+      <button type="button" (click)="send()" [disabled]="sending() || !count()" class="h-12 w-full rounded-2xl bg-marigold-400 font-display font-extrabold text-forest-950 hover:bg-marigold-300 disabled:opacity-50">
+        @if (sending()) { <i class="fa-solid fa-circle-notch fa-spin"></i> } @else { {{ lang.t('Send to kitchen', 'किचन को भेजें') }} &middot; {{ count() }} {{ lang.t('items', 'आइटम') }} &middot; {{ total() | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-2' }} + {{ menu.hotel().taxLabel }} }
+      </button>
+    </footer>
+  </div>
+</div>

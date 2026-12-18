@@ -6,12 +6,14 @@ import { NotificationService } from '../../../shared/services/notification-servi
 import { SoundService } from '../../services/sound.service';
 import { StaffNotifyService } from '../../services/staff-notify.service';
 import { OrderTicket } from '../../components/order-ticket/order-ticket';
+import { NewOrder } from '../../components/new-order/new-order';
+import { BillList } from '../../components/bill-list/bill-list';
 import { TableDrawer } from '../../components/table-drawer/table-drawer';
 import { LanguageService } from '../../../shared/services/language.service';
 
 @Component({
   selector: 'app-counter',
-  imports: [CurrencyPipe, OrderTicket, TableDrawer],
+  imports: [CurrencyPipe, OrderTicket, TableDrawer, NewOrder, BillList],
   host: { class: 'flex flex-1 flex-col' },
   templateUrl: './counter.html',
 })
@@ -23,8 +25,10 @@ export class Counter {
   private readonly notify = inject(NotificationService);
   private readonly attn = inject(StaffNotifyService);
 
-  readonly tab = signal<'orders' | 'tables'>('orders');
+  readonly tab = signal<'orders' | 'tables' | 'bills'>('orders');
   readonly selected = signal<number | null>(null);
+  /** Naya order dialog: undefined = band, null = table abhi chunni hai */
+  readonly orderFor = signal<number | null | undefined>(undefined);
   readonly tableCount = computed(() => this.orders.tables().length);
 
   readonly stateStyle: Record<TableInfo['state'], string> = {

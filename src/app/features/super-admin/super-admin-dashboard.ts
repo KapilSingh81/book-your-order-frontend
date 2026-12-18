@@ -122,6 +122,25 @@ interface SaComplaint {
   createdAt: string;
 }
 
+interface SaDemoLead {
+  pk_demo_id: number;
+  reference_no: string;
+  business_name: string;
+  contact_name: string;
+  phone_or_email: string;
+  city: string | null;
+  business_type: string | null;
+  tables_count: number | null;
+  message: string | null;
+  source: string;
+  utm_source: string | null;
+  utm_campaign: string | null;
+  referral_code: string | null;
+  status: string;
+  admin_notes: string | null;
+  createdAt: string;
+}
+
 @Component({
   selector: 'app-super-admin-dashboard',
   imports: [CurrencyPipe, DatePipe, RouterLink],
@@ -196,6 +215,7 @@ interface SaComplaint {
           <button type="button" (click)="tab.set('subscriptions')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'subscriptions' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Subscriptions ({{ subscriptions().length }})</button>
           <button type="button" (click)="tab.set('complaints')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'complaints' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Complaints ({{ complaints().length }})</button>
           <button type="button" (click)="tab.set('support')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'support' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Support ({{ tickets().length }})</button>
+          <button type="button" (click)="tab.set('demos')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'demos' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Demo Leads ({{ demoLeads().length }})</button>
           <button type="button" (click)="tab.set('platform')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'platform' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Platform &amp; Guide CMS</button>
           <button type="button" (click)="tab.set('profile')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'profile' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Profile</button>
         </div>
@@ -314,10 +334,21 @@ interface SaComplaint {
                     @if (h.fk_plan_id && h.plan_expires_at) {
                       <button type="button" (click)="renewPlan(h.pk_hotel_id, h.fk_plan_id, h.hotel_name)" class="h-10 rounded-xl bg-forest-900 px-3 text-xs font-bold text-white hover:bg-forest-800">Renew</button>
                     }
+                    <button type="button" (click)="makeResetLink(h)" class="h-10 rounded-xl border border-line px-3 text-xs font-bold hover:bg-paper"><i class="fa-solid fa-key mr-1"></i>Owner reset link</button>
                     <button type="button" (click)="toggleHotel(h)" class="h-10 rounded-xl px-4 text-xs font-bold" [class]="h.is_active ? 'bg-chili-500/10 text-chili-600' : 'bg-leaf text-white'">
                       {{ h.is_active ? 'Pause' : 'Activate' }}
                     </button>
                   </div>
+                  @if (resetLink()?.hotelId === h.pk_hotel_id) {
+                    <div class="basis-full rounded-2xl bg-paper p-4 text-sm" role="status">
+                      <p><b>One-time link for {{ resetLink()?.name }}</b> ({{ resetLink()?.email }}). It works once, for {{ resetLink()?.hours }} hours. First make sure you are really talking to the owner: whoever has this link can enter the account.</p>
+                      <div class="mt-2 flex flex-wrap gap-2">
+                        <input type="text" readonly [value]="resetLink()?.url" aria-label="Reset link" (focus)="$any($event.target).select()" class="h-10 min-w-0 flex-1 basis-60 rounded-xl border border-line bg-white px-3 text-xs" />
+                        <button type="button" (click)="copyResetLink()" class="h-10 rounded-xl bg-forest-900 px-4 text-xs font-bold text-white">Copy</button>
+                        <button type="button" (click)="resetLink.set(null)" class="h-10 rounded-xl px-4 text-xs font-bold ring-1 ring-line">Close</button>
+                      </div>
+                    </div>
+                  }
                 </article>
               } @empty {
                 <p class="rounded-3xl border border-dashed border-line bg-white p-10 text-center text-muted">No hotels match the selected filters.</p>
@@ -449,6 +480,44 @@ interface SaComplaint {
               </article>
             } @empty {
               <p class="rounded-3xl border border-dashed border-line bg-white p-10 text-center text-muted">No support tickets yet.</p>
+            }
+          </section>
+        }
+
+        <!-- TAB: DEMO LEADS -->
+        @if (tab() === 'demos') {
+          <section class="mt-5 space-y-3">
+            @for (d of demoLeads(); track d.pk_demo_id) {
+              <article class="rounded-3xl border border-line bg-white p-5 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-bold">{{ d.reference_no }} &middot; {{ d.business_name }}</span>
+                    <span class="ml-2 text-xs text-muted">{{ d.contact_name }} &middot; {{ d.phone_or_email }}</span>
+                  </div>
+                  <select [value]="d.status" (change)="updateDemoLead(d, $any($event.target).value, d.admin_notes || '')" class="h-9 rounded-xl border border-line bg-paper px-3 text-xs font-bold">
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="demo_scheduled">Demo Scheduled</option>
+                    <option value="converted">Converted</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+                <p class="mt-1.5 text-xs text-muted">
+                  {{ d.business_type || 'restaurant' }}
+                  @if (d.city) { &middot; {{ d.city }} }
+                  @if (d.tables_count) { &middot; {{ d.tables_count }} tables }
+                  @if (d.utm_source || d.referral_code) {
+                    &middot; <span class="font-semibold text-forest-800">Source: {{ d.referral_code || d.utm_source }}</span>
+                  }
+                </p>
+                @if (d.message) { <p class="mt-2 text-muted">{{ d.message }}</p> }
+                <div class="mt-3 flex gap-2">
+                  <input type="text" placeholder="Sales / onboarding notes..." [value]="d.admin_notes || ''" (change)="updateDemoLead(d, d.status, $any($event.target).value)" class="h-9 flex-1 rounded-xl border border-line bg-paper px-3 text-xs" />
+                  <span class="self-center text-xs text-muted">{{ d.createdAt | date: 'd MMM, h:mm a' }}</span>
+                </div>
+              </article>
+            } @empty {
+              <p class="rounded-3xl border border-dashed border-line bg-white p-10 text-center text-muted">No demo leads submitted yet.</p>
             }
           </section>
         }
@@ -615,7 +684,7 @@ export class SuperAdminDashboard implements OnInit {
   private readonly theme = inject(ThemeService);
   readonly platform = inject(PlatformService);
 
-  readonly tab = signal<'overview' | 'hotels' | 'plans' | 'subscriptions' | 'complaints' | 'support' | 'platform' | 'profile'>('overview');
+  readonly tab = signal<'overview' | 'hotels' | 'plans' | 'subscriptions' | 'complaints' | 'support' | 'demos' | 'platform' | 'profile'>('overview');
   readonly cfg = signal<PlatformConfig | null>(null);
   readonly savingCfg = signal(false);
   readonly i18nEntries = computed(() => Object.entries(this.cfg()?.i18n_overrides ?? {}));
@@ -627,6 +696,7 @@ export class SuperAdminDashboard implements OnInit {
   readonly subscriptions = signal<SaSubscription[]>([]);
   readonly tickets = signal<SaTicket[]>([]);
   readonly complaints = signal<SaComplaint[]>([]);
+  readonly demoLeads = signal<SaDemoLead[]>([]);
 
   readonly hotelSearch = signal('');
   readonly statusFilter = signal<'all' | 'active' | 'paused'>('all');
@@ -670,7 +740,7 @@ export class SuperAdminDashboard implements OnInit {
 
   async loadAll(): Promise<void> {
     try {
-      const [d, h, p, subs, s, c, pc] = await Promise.all([
+      const [d, h, p, subs, s, c, pc, demos] = await Promise.all([
         this.api.get<{ kpis: SaKpis; expiringHotels: ExpiringHotel[]; planCounts: { pk_plan_id: number; plan_name: string; plan_code: string; hotels: number }[] }>(API_CONSTANT.saDashboard),
         this.api.get<SaHotel[]>(API_CONSTANT.saHotels),
         this.api.get<SaPlan[]>(API_CONSTANT.saPlans),
@@ -678,6 +748,7 @@ export class SuperAdminDashboard implements OnInit {
         this.api.get<SaTicket[]>(API_CONSTANT.saSupport),
         this.api.get<SaComplaint[]>(API_CONSTANT.saComplaints),
         this.api.get<PlatformConfig>(API_CONSTANT.saPlatformConfig),
+        this.api.get<SaDemoLead[]>(API_CONSTANT.saDemoRequests),
       ]);
       this.kpis.set(d.kpis);
       this.expiringHotels.set(d.expiringHotels ?? []);
@@ -687,10 +758,32 @@ export class SuperAdminDashboard implements OnInit {
       this.subscriptions.set(subs);
       this.tickets.set(s);
       this.complaints.set(c);
+      this.demoLeads.set(demos ?? []);
       this.cfg.set(pc);
       this.platform.apply(pc);
     } catch (err) {
       this.notify.error((err as Error).message);
+    }
+  }
+
+  readonly resetLink = signal<{ hotelId: number; url: string; name: string; email: string; hours: number } | null>(null);
+
+  /** Owner password bhool gaya: link banao, phir Super Admin khud use bhejta hai (naya link purane ko band kar deta hai) */
+  async makeResetLink(h: SaHotel): Promise<void> {
+    try {
+      const r = await this.api.post<{ token: string; name: string; email: string; hours: number }>(apiUrl(API_CONSTANT.saHotelResetLink, { id: h.pk_hotel_id }), {});
+      this.resetLink.set({ hotelId: h.pk_hotel_id, url: `${window.location.origin}/staff/reset-password#${r.token}`, name: r.name, email: r.email, hours: r.hours });
+    } catch (err) {
+      this.notify.error((err as Error).message);
+    }
+  }
+
+  async copyResetLink(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.resetLink()?.url ?? '');
+      this.notify.success('Link copied');
+    } catch {
+      this.notify.error('Could not copy. Select the link and copy it.');
     }
   }
 
@@ -779,6 +872,16 @@ export class SuperAdminDashboard implements OnInit {
     try {
       await this.api.patch(apiUrl(API_CONSTANT.saSupportUpdate, { id: t.pk_ticket_id }), { status, admin_reply });
       this.notify.success(`Updated ${t.ticket_no}`);
+      await this.loadAll();
+    } catch (err) {
+      this.notify.error((err as Error).message);
+    }
+  }
+
+  async updateDemoLead(d: SaDemoLead, status: string, admin_notes: string): Promise<void> {
+    try {
+      await this.api.patch(apiUrl(API_CONSTANT.saDemoRequestUpdate, { id: d.pk_demo_id }), { status, admin_notes });
+      this.notify.success(`Updated ${d.reference_no}`);
       await this.loadAll();
     } catch (err) {
       this.notify.error((err as Error).message);

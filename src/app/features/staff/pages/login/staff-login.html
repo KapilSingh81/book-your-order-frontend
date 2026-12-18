@@ -1,16 +1,14 @@
 <div class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
   <section class="relative isolate hidden overflow-hidden bg-forest-900 text-white lg:flex lg:flex-col lg:justify-between lg:p-12" aria-hidden="true">
-    <div class="absolute inset-0 -z-10" style="background: radial-gradient(60% 60% at 70% 60%, rgba(245,163,0,.22), transparent 70%)"></div>
+    <img src="images/banners/kitchen-chef.webp" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover object-[60%_50%]" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-forest-950/75 via-forest-950/10 to-forest-950/95"></div>
     <div class="flex items-center gap-3"><img src="images/logo.svg" alt="" class="h-10 w-10" /><span class="font-display text-xl font-extrabold">{{ platform.brandName() }}</span></div>
-    <div class="relative mx-auto aspect-square w-[min(34vw,460px)]">
-      <div class="spin-slow-rev absolute -inset-[7%] rounded-full border border-dashed border-white/25"></div>
-      <img src="images/dishes/chicken-biryani.svg" alt="" class="spin-slow h-full w-full object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.45)]" />
-    </div>
     <p class="max-w-md font-display text-3xl font-extrabold leading-tight">New orders reach the counter the moment a guest taps Place order.</p>
   </section>
 
   <section class="flex items-center justify-center bg-paper px-5 py-10 sm:px-10">
     <form (submit)="submit($event)" class="w-full max-w-md">
+      <img src="images/banners/kitchen-chef.webp" alt="" class="mb-6 h-40 w-full rounded-3xl object-cover object-[30%_40%] lg:hidden" />
       <div class="mb-8 flex items-center gap-3 lg:hidden"><img src="images/logo.svg" alt="" class="h-10 w-10" /><span class="font-display text-xl font-extrabold">{{ platform.brandName() }}</span></div>
       <h1 class="text-3xl font-extrabold sm:text-4xl">{{ lang.t('Portal sign in') }}</h1>
       <p class="mt-2 text-muted">Super Admin, Hotel Owner, Counter and Kitchen staff sign in here. You will land on your own screen.</p>
@@ -26,6 +24,7 @@
           <button type="button" (click)="showPassword.set(!showPassword())" class="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-paper" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"><i class="fa-solid" [class]="showPassword() ? 'fa-eye-slash' : 'fa-eye'"></i></button>
         </span>
       </label>
+      <p class="mt-2 text-right"><a routerLink="/staff/forgot-password" class="text-sm font-bold text-forest-800 hover:underline">{{ lang.t('Forgot password?', 'पासवर्ड भूल गए?') }}</a></p>
 
       @if (error()) { <p class="mt-4 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm font-semibold text-chili-600" role="alert"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>{{ error() }}</p> }
       <button type="submit" [disabled]="loading()" class="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-marigold-400 font-display text-lg font-extrabold text-forest-950 shadow-[0_8px_0_-2px_#c98600] transition hover:bg-marigold-300 active:translate-y-1 active:shadow-none disabled:opacity-70">

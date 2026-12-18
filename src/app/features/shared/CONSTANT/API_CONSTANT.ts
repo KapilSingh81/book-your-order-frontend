@@ -6,6 +6,8 @@ export const API_CONSTANT = {
   me: 'auth/me',
   updateProfile: 'auth/profile',
   changePassword: 'auth/change-password',
+  forgotPassword: 'auth/forgot-password',
+  resetPassword: 'auth/reset-password',
 
   // hotel & dynamic config
   hotelMe: 'hotel/me',
@@ -14,12 +16,14 @@ export const API_CONSTANT = {
   hotelStageUpdate: 'hotel/stages/{id}',
   hotelStageDelete: 'hotel/stages/{id}',
   hotelDashboard: 'hotel/dashboard',
+  hotelDayReport: 'hotel/reports/day',
   hotelPlans: 'hotel/plans',
   hotelPlanUpgrade: 'hotel/plans/upgrade',
 
   // masters (owner)
   roleList: 'role/list',
   staffList: 'staff/list',
+  staffContacts: 'staff/contacts',
   staffCreate: 'staff/create',
   staffUpdate: 'staff/update/{id}',
   staffDelete: 'staff/delete/{id}',
@@ -46,8 +50,17 @@ export const API_CONSTANT = {
   orderLive: 'order/live',
   orderEvents: 'order/events',
   orderStatus: 'order/status/{id}',
+  orderStaff: 'order/staff',
   billPay: 'bill/pay',
   billHistory: 'bill/history',
+  billQuote: 'bill/quote',
+  billMethod: 'bill/{id}/method',
+  billRefund: 'bill/{id}/refund',
+  billCancel: 'bill/{id}/cancel',
+  couponList: 'coupon/list',
+  couponCreate: 'coupon/create',
+  couponOne: 'coupon/{id}',
+  couponCounterLimit: 'coupon/counter-limit',
   alertResolve: 'alert/resolve/{id}',
   orderVoid: 'order/void/{id}',
 
@@ -64,8 +77,10 @@ export const API_CONSTANT = {
 
   // customer & public (no login)
   publicConfig: 'public/config',
+  publicPlans: 'public/plans',
   publicHotels: 'public/hotels',
   publicSupport: 'public/support',
+  publicDemoRequests: 'public/demo-requests',
   publicMenu: 'public/{slug}/menu',
   publicEvents: 'public/{slug}/events',
   publicTable: 'public/{slug}/table/{number}',
@@ -84,6 +99,7 @@ export const API_CONSTANT = {
   saHotels: 'super-admin/hotels',
   saHotelStatus: 'super-admin/hotels/{id}/status',
   saHotelRating: 'super-admin/hotels/{id}/rating',
+  saHotelResetLink: 'super-admin/hotels/{id}/reset-link',
   saHotelPlan: 'super-admin/hotels/{id}/assign-plan',
   saPlatformConfig: 'super-admin/platform-config',
   saSubscriptions: 'super-admin/subscriptions',
@@ -94,6 +110,8 @@ export const API_CONSTANT = {
   saComplaintUpdate: 'super-admin/complaints/{id}',
   saSupport: 'super-admin/support',
   saSupportUpdate: 'super-admin/support/{id}',
+  saDemoRequests: 'super-admin/demo-requests',
+  saDemoRequestUpdate: 'super-admin/demo-requests/{id}',
 };
 
 /** 'dish/update/{id}' + { id: 5 } -> 'dish/update/5' */

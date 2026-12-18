@@ -4,6 +4,7 @@ import { MenuService } from '../../customer/services/menu.service';
 import { OrderService } from '../../customer/services/order.service';
 import { SoundService } from '../services/sound.service';
 import { StaffSession } from '../services/staff-session';
+import { CallStaff } from '../components/call-staff/call-staff';
 import { StaffNotifyService } from '../services/staff-notify.service';
 import { PwaService } from '../../shared/services/pwa.service';
 import { NotificationService } from '../../shared/services/notification-service/notificaiton';
@@ -11,7 +12,7 @@ import { LanguageService } from '../../shared/services/language.service';
 
 @Component({
   selector: 'app-staff-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CallStaff],
   templateUrl: './staff-layout.html',
 })
 export class StaffLayout {

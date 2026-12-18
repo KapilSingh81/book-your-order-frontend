@@ -8,6 +8,7 @@ import { DishCard } from '../../components/dish-card/dish-card';
 import { Order, OrderService } from '../../services/order.service';
 import { ViewportService } from '../../../shared/services/viewport.service';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
+import { telLink } from '../../../shared/utils/tel-link';
 import { LanguageService } from '../../../shared/services/language.service';
 import { QrArt } from '../../components/qr-art/qr-art';
 
@@ -26,6 +27,7 @@ export class Home {
   private readonly notify = inject(NotificationService);
 
   readonly hotel = this.menu.hotel;
+  readonly tel = telLink;
   readonly content = this.menu.content;
   readonly base = this.menu.base;
   readonly running = computed(() => this.orders.myOrders().filter((o) => !this.orders.isTerminal(o)));

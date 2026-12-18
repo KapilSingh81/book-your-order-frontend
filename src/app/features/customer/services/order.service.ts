@@ -41,6 +41,7 @@ export interface Order {
   statusAt: number;
   paidBill?: string;
   viaQr?: boolean;
+  byStaff?: boolean;
   seen?: boolean;
   geo?: 'na' | 'ok' | 'outside' | 'unknown';
   geoDistance?: number | null;
@@ -67,7 +68,26 @@ export interface FailedOrder {
   message: string;
 }
 
+export interface Discount {
+  type: 'percent' | 'flat' | 'coupon';
+  value?: number;
+  code?: string;
+  reason?: string;
+}
+
+export interface StaffOrder {
+  table: number;
+  request_id: string;
+  note: string;
+  guest_id?: string;
+  guest_name?: string;
+  items: { dish_id: number; portion_id: number; qty: number }[];
+}
+
 export interface Receipt {
+  pk: number;
+  discountReason: string;
+  refunded: number;
   billNo: string;
   table: number;
   session: number;
@@ -125,6 +145,7 @@ interface Snapshot {
   orders: Order[];
   receipts: Receipt[];
   alerts: StaffAlert[];
+  todayRefunds?: number;
 }
 
 const MIN = 60_000;
@@ -147,6 +168,8 @@ export class OrderService {
   private readonly _sessions = signal<Record<string, number>>({});
   private readonly _receipts = signal<Receipt[]>([]);
   private readonly _alerts = signal<StaffAlert[]>([]);
+
+  private readonly _todayRefunds = signal(0);
 
   readonly grouped = signal<boolean>(loadJson<boolean>('byo3-grouped', true));
   readonly syncError = signal('');
@@ -265,6 +288,7 @@ export class OrderService {
         this._sessions.set(snap.sessions);
         this._receipts.set(snap.receipts);
         this._alerts.set(snap.alerts);
+        this._todayRefunds.set(snap.todayRefunds ?? 0);
         this.synced.set(true);
       }
       this.syncError.set('');
@@ -412,7 +436,7 @@ export class OrderService {
 
   readonly todaySales = computed(() => {
     const start = new Date(); start.setHours(0, 0, 0, 0);
-    return this._receipts().filter((r) => r.paidAt >= start.getTime()).reduce((s, r) => s + Math.round(r.totals.total), 0);
+    return this._receipts().filter((r) => r.paidAt >= start.getTime()).reduce((s, r) => s + r.totals.total, 0) - this._todayRefunds();
   });
 
   constructor() {
@@ -611,10 +635,34 @@ export class OrderService {
     }
   }
 
-  async pay(method: string, table: number, guestId: string | null = null): Promise<Receipt> {
-    const receipt = await this.api.post<Receipt>(API_CONSTANT.billPay, { table_number: table, guest_id: guestId ?? undefined, method });
+  async pay(method: string, table: number, guestId: string | null = null, discount?: Discount): Promise<Receipt> {
+    const receipt = await this.api.post<Receipt>(API_CONSTANT.billPay, { table_number: table, guest_id: guestId ?? undefined, method, discount });
     await this.refresh();
     return receipt;
+  }
+
+  /** Chhoot ke saath kitna banega (kuch save nahi hota) */
+  quote(table: number, guestId: string | null, discount: Discount): Promise<{ totals: Totals; reason: string | null }> {
+    return this.api.post(API_CONSTANT.billQuote, { table_number: table, guest_id: guestId ?? undefined, discount });
+  }
+
+  async changeBillMethod(pk: number, method: string): Promise<void> {
+    await this.api.patch(apiUrl(API_CONSTANT.billMethod, { id: pk }), { method });
+    await this.refresh();
+  }
+  async refundBill(pk: number, amount: number, method: string, reason: string): Promise<void> {
+    await this.api.post(apiUrl(API_CONSTANT.billRefund, { id: pk }), { amount, method, reason });
+    await this.refresh();
+  }
+  async cancelBill(pk: number, reason: string): Promise<void> {
+    await this.api.post(apiUrl(API_CONSTANT.billCancel, { id: pk }), { reason });
+    await this.refresh();
+  }
+
+  async placeForGuest(order: StaffOrder): Promise<Order> {
+    const o = await this.api.post<Order>(API_CONSTANT.orderStaff, order);
+    await this.refresh();
+    return o;
   }
 
   async payAsGuest(method: string, scope: 'mine' | 'table'): Promise<Receipt> {
