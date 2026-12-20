@@ -16,6 +16,7 @@ dist/
 angular/
 package-lock.json
 .vscode/
+/wrangler
 
 # IDEs and editors
 .idea/

@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of, timeout } from 'rxjs';
 import { HttpService } from '../../shared/services/http.services.ts/http.services';
 import { API_CONSTANT } from '../../shared/CONSTANT/API_CONSTANT';
 
@@ -23,7 +23,7 @@ export class StaffNotifyService {
   async init(): Promise<void> {
     if (!this.supported) return;
     try {
-      const sub = await firstValueFrom(this.push!.subscription);
+      const sub = await this.currentSubscription();
       if (sub && Notification.permission === 'granted') {
         await this.api.post(API_CONSTANT.pushSubscribe, { subscription: sub.toJSON() });
         this.enabled.set(true);
@@ -52,18 +52,37 @@ export class StaffNotifyService {
     }
   }
 
+  /**
+   * Turn off push for this device: tell the server (best effort) and always unsubscribe locally,
+   * so a failed API call never leaves the device receiving another user's orders.
+   */
   async disable(): Promise<void> {
+    if (!this.supported) { this.enabled.set(false); return; }
     this.busy.set(true);
     try {
-      const sub = await firstValueFrom(this.push!.subscription);
+      const sub = await this.currentSubscription();
       if (sub) {
-        await this.api.post(API_CONSTANT.pushUnsubscribe, { endpoint: sub.endpoint });
+        try { await this.api.post(API_CONSTANT.pushUnsubscribe, { endpoint: sub.endpoint }); } catch { /* server prunes dead endpoints */ }
         await sub.unsubscribe();
       }
       this.enabled.set(false);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Forced logout (session expired / other tab): no auth left for the API, just drop the browser subscription. */
+  async unsubscribeLocal(): Promise<void> {
+    if (!this.supported) return;
+    try {
+      const sub = await this.currentSubscription();
+      if (sub) await sub.unsubscribe();
+    } catch { /* ignore */ }
+    this.enabled.set(false);
+  }
+
+  private currentSubscription(): Promise<PushSubscription | null> {
+    return firstValueFrom(this.push!.subscription.pipe(timeout({ first: 4000, with: () => of(null) })));
   }
 
   private flashTimer: ReturnType<typeof setInterval> | null = null;

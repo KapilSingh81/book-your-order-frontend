@@ -141,8 +141,10 @@ export class TableDrawer {
         await this.orders.closeTable(t);
       } catch (e) {
         // Kuch unpaid ho to poochho, haan bole to zabardasti band karo
-        if (!window.confirm(`${(e as Error).message}. Close Table ${t} anyway?`)) return;
-        await this.orders.closeTable(t, true);
+        const reason = window.prompt(`${(e as Error).message}.\n\nClosing Table ${t} anyway will cancel its unpaid orders. Reason (required):`, '');
+        if (reason === null) return;
+        if (!reason.trim()) { this.notify.error('Please enter a reason to close the table.'); return; }
+        await this.orders.closeTable(t, true, reason.trim());
       }
       this.notify.info(`Table ${t} is free again.`, 'Table cleared');
       this.closed.emit();

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { StaffSession } from '../../services/staff-session';
+import { StaffSession, staffHomeFor } from '../../services/staff-session';
 import { PlatformService } from '../../../shared/services/platform.service';
 import { LanguageService } from '../../../shared/services/language.service';
 
@@ -27,12 +27,7 @@ export class StaffLogin {
   }
 
   private goHome(): void {
-    const role = this.session.user()?.role;
-    if (role === 'super_admin') {
-      this.router.navigate(['/super-admin/dashboard']);
-      return;
-    }
-    this.router.navigate(['/staff', role === 'admin' ? 'admin' : role ?? 'counter']);
+    this.router.navigateByUrl(staffHomeFor(this.session.user()?.role));
   }
 
   async submit(e: Event): Promise<void> {

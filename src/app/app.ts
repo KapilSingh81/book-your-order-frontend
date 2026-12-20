@@ -20,6 +20,7 @@ export class App implements OnInit {
   private readonly seo = inject(SeoService);
 
   ngOnInit(): void {
+    this.analytics.init();
     this.analytics.captureFromUrl();
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))

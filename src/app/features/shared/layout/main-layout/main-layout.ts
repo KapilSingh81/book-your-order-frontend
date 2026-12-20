@@ -103,7 +103,20 @@ export class MainLayout {
     this.destroyRef.onDestroy(() => this.orders.stop());
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => {
       const t = Number(p.get('t') ?? p.get('table'));
-      if (t) this.cart.setTable(t, p.get('k') ?? '');
+      if (!t) return;
+      const k = p.get('k') ?? '';
+      const prevTable = this.cart.table();
+      const prevToken = this.cart.token();
+      if (prevTable && prevTable !== t) {
+        // Nayi table ka QR scan hua: pehle purani table ke orders yahan le aao, phir table badlo
+        void this.orders.moveToScannedTable(prevTable, prevToken, t, k).then((moved) => {
+          this.cart.setTable(t, k);
+          if (moved) this.notify.success(this.lang.t(`Your orders moved to Table ${t}.`, `आपके ऑर्डर टेबल ${t} पर आ गए।`));
+          void this.orders.refresh();
+        });
+        return;
+      }
+      this.cart.setTable(t, k);
     });
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))

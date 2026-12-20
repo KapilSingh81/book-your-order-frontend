@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { StaffSession, adminGuard, staffGuard } from './services/staff-session';
+import { StaffSession, adminGuard, roleGuard, staffGuard, staffHomeFor } from './services/staff-session';
 
 export const STAFF_ROUTES: Routes = [
   {
@@ -26,44 +26,50 @@ export const STAFF_ROUTES: Routes = [
   {
     path: '',
     canActivate: [staffGuard],
+    data: { preloadIn: '/staff' },
     loadComponent: () => import('./layout/staff-layout').then((m) => m.StaffLayout),
     children: [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: () => {
-          const role = inject(StaffSession).user()?.role;
-          if (role === 'super_admin') return '/super-admin/dashboard';
-          return role === 'admin' ? 'admin/dashboard' : 'counter';
-        },
+        redirectTo: () => staffHomeFor(inject(StaffSession).user()?.role),
       },
       {
         path: 'admin',
         canActivate: [adminGuard],
+        data: { preloadIn: '/staff/admin' },
         loadChildren: () => import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
       },
       {
         path: 'counter',
+        data: { preloadIn: '/staff' },
+        // owner (mapped to 'admin') + counter staff
+        canActivate: [roleGuard('admin', 'counter')],
         loadComponent: () => import('./pages/counter/counter').then((m) => m.Counter),
         title: 'Counter | Book Your Order',
       },
       {
         path: 'kitchen',
+        data: { preloadIn: '/staff' },
+        canActivate: [roleGuard('admin', 'counter', 'kitchen')],
         loadComponent: () => import('./pages/kitchen/kitchen').then((m) => m.Kitchen),
         title: 'Kitchen | Book Your Order',
       },
       {
         path: 'profile',
+        data: { preloadIn: '/staff' },
         loadComponent: () => import('./pages/profile/staff-profile').then((m) => m.StaffProfile),
         title: 'My Profile | Book Your Order',
       },
       {
         path: 'support',
+        data: { preloadIn: '/staff' },
         loadComponent: () => import('./pages/support/staff-support').then((m) => m.StaffSupport),
         title: 'Support | Book Your Order',
       },
       {
         path: 'guide',
+        data: { preloadIn: '/staff' },
         loadComponent: () => import('../shared/pages/guide/guide').then((m) => m.GuidePage),
         title: 'Guide | Book Your Order',
       },

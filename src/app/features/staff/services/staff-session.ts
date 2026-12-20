@@ -1,9 +1,20 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { loadJson, saveJson } from '../../customer/services/local-store';
-import { HttpService } from '../../shared/services/http.services.ts/http.services';
+import { HttpBackend } from '@angular/common/http';
+import { ApiError, HttpService } from '../../shared/services/http.services.ts/http.services';
 import { API_CONSTANT } from '../../shared/CONSTANT/API_CONSTANT';
-import { REFRESH_TOKEN_KEY, TOKEN_KEY, USER_KEY } from '../../shared/services/interceptors/http.interceptor';
+import {
+  REFRESH_TOKEN_KEY,
+  TOKEN_KEY,
+  USER_KEY,
+  authEvents,
+  clearStoredAuth,
+  isAuthFailureStatus,
+  readTokenExpMs,
+  runTokenRefresh,
+} from '../../shared/services/interceptors/http.interceptor';
+import { StaffNotifyService } from './staff-notify.service';
 
 export type StaffRole = 'super_admin' | 'counter' | 'kitchen' | 'admin';
 
@@ -46,9 +57,13 @@ const toUser = (u: LoginData['user']): StaffUser => ({
 @Injectable({ providedIn: 'root' })
 export class StaffSession {
   private readonly api = inject(HttpService);
+  private readonly backend = inject(HttpBackend);
   private readonly router = inject(Router);
+  private readonly push = inject(StaffNotifyService);
 
   private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  /** consecutive network failures of the scheduled refresh (for backoff) */
+  private refreshFailures = 0;
 
   readonly user = signal<StaffUser | null>(this.hasToken() ? loadJson<StaffUser | null>(USER_KEY, null) : null);
   readonly isAdmin = computed(() => this.user()?.role === 'admin');
@@ -56,19 +71,44 @@ export class StaffSession {
 
   constructor() {
     if (this.hasToken()) this.scheduleRefresh();
+
+    // Shared state with the HTTP interceptor: one refresh lock, one "cleared" signal
+    authEvents.subscribe((ev) => {
+      if (ev.type === 'refreshed') {
+        if (ev.user) this.setUser(toUser(ev.user));
+        this.refreshFailures = 0;
+        this.scheduleRefresh();
+      } else {
+        this.resetLocal();
+        void this.push.unsubscribeLocal();
+      }
+    });
+
+    // Other tabs: token renewed / logged in / logged out
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (e) => {
+        if (e.key !== null && e.key !== TOKEN_KEY && e.key !== REFRESH_TOKEN_KEY && e.key !== USER_KEY) return;
+        if (!this.hasToken()) {
+          if (this.user()) {
+            this.resetLocal();
+            if (/^\/(staff|super-admin)\b/.test(window.location.pathname)) void this.router.navigate(['/staff/login']);
+          }
+          return;
+        }
+        if (e.key === USER_KEY || e.key === null) {
+          const u = loadJson<StaffUser | null>(USER_KEY, null);
+          if (u) this.user.set(u);
+        }
+        if (e.key === TOKEN_KEY || e.key === null) {
+          this.refreshFailures = 0;
+          this.scheduleRefresh();
+        }
+      });
+    }
   }
 
   private hasToken(): boolean {
     try { return !!(localStorage.getItem(TOKEN_KEY) || localStorage.getItem(REFRESH_TOKEN_KEY)); } catch { return false; }
-  }
-
-  private readExpMs(token: string): number | null {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return typeof payload?.exp === 'number' ? payload.exp * 1000 : null;
-    } catch {
-      return null;
-    }
   }
 
   private stopRefreshTimer(): void {
@@ -76,15 +116,33 @@ export class StaffSession {
     this.refreshTimer = null;
   }
 
+  /** random 0-30s so many open tabs/devices don't all refresh at the same instant */
+  private jitter(): number {
+    return Math.floor(Math.random() * 30_000);
+  }
+
   private scheduleRefresh(): void {
     this.stopRefreshTimer();
     let token = '';
     try { token = localStorage.getItem(TOKEN_KEY) ?? ''; } catch { /* ignore */ }
-    if (!token) return;
-    const expMs = this.readExpMs(token);
-    // Refresh 2 minutes before the 1-hour access token expires (min 30s)
-    const delay = expMs ? Math.max(30_000, expMs - Date.now() - 120_000) : 55 * 60_000;
+    if (!token && !this.hasToken()) return;
+    const expMs = token ? readTokenExpMs(token) : null;
+    // Refresh ~2 minutes before the 1-hour access token expires (min 30s) + jitter
+    const base = expMs ? Math.max(30_000, expMs - Date.now() - 150_000) : token ? 55 * 60_000 : 0;
+    this.refreshTimer = setTimeout(() => { void this.refreshSession(); }, base + this.jitter());
+  }
+
+  /** network/5xx: try again with exponential backoff (15s, 30s, 60s ... max 5 min) */
+  private scheduleRetry(): void {
+    this.stopRefreshTimer();
+    const delay = Math.min(5 * 60_000, 15_000 * 2 ** Math.min(this.refreshFailures, 5)) + this.jitter();
+    this.refreshFailures++;
     this.refreshTimer = setTimeout(() => { void this.refreshSession(); }, delay);
+  }
+
+  private setUser(user: StaffUser): void {
+    saveJson(USER_KEY, user);
+    this.user.set(user);
   }
 
   private store(data: LoginData): StaffUser {
@@ -93,27 +151,39 @@ export class StaffSession {
       if (data.refresh_token) localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
     } catch { /* ignore */ }
     const user = toUser(data.user);
-    saveJson(USER_KEY, user);
-    this.user.set(user);
+    this.setUser(user);
+    this.refreshFailures = 0;
     this.scheduleRefresh();
     return user;
   }
 
+  private redirectToLogin(): void {
+    if (typeof window !== 'undefined' && /^\/(staff|super-admin)\b/.test(window.location.pathname)) {
+      void this.router.navigate(['/staff/login']);
+    }
+  }
+
+  /**
+   * Uses the interceptor's shared refresh (one in-flight request for all callers/tabs).
+   * Only a real auth failure (401/403) logs out; offline/5xx keeps the session and retries later.
+   */
   async refreshSession(): Promise<boolean> {
-    let rt = '';
-    try { rt = localStorage.getItem(REFRESH_TOKEN_KEY) ?? ''; } catch { /* ignore */ }
-    if (!rt) return false;
-    try {
-      const data = await this.api.post<LoginData>(API_CONSTANT.refresh, { refresh_token: rt });
-      this.store(data);
+    const r = await runTokenRefresh(this.backend, { onlyIfStale: true });
+    if (r.status === 'ok') {
+      // 'refreshed' event already updated user + timer when a network refresh happened;
+      // if another tab had already renewed the token we just reschedule from the stored one.
+      this.refreshFailures = 0;
+      if (r.user) this.setUser(toUser(r.user));
+      this.scheduleRefresh();
       return true;
-    } catch {
+    }
+    if (r.status === 'auth') {
       this.clear();
-      if (typeof window !== 'undefined' && /^\/(staff|super-admin)\b/.test(window.location.pathname)) {
-        void this.router.navigate(['/staff/login']);
-      }
+      this.redirectToLogin();
       return false;
     }
+    this.scheduleRetry();
+    return false;
   }
 
   async login(email: string, password: string): Promise<StaffUser> {
@@ -127,44 +197,67 @@ export class StaffSession {
   async updateProfile(staff_name: string): Promise<StaffUser> {
     const u = await this.api.put<LoginData['user']>(API_CONSTANT.updateProfile, { staff_name });
     const user = toUser(u);
-    saveJson(USER_KEY, user);
-    this.user.set(user);
+    this.setUser(user);
     return user;
   }
 
   async changePassword(current_password: string, new_password: string): Promise<void> {
-    await this.api.post(API_CONSTANT.changePassword, { current_password, new_password });
-  }
-
-  async verify(): Promise<boolean> {
-    if (!this.hasToken()) { this.clear(); return false; }
-    try {
-      const u = await this.api.get<LoginData['user']>(API_CONSTANT.me);
-      const user = toUser(u);
-      saveJson(USER_KEY, user);
-      this.user.set(user);
+    const res = await this.api.post<{ token?: string; refresh_token?: string } | null>(API_CONSTANT.changePassword, { current_password, new_password });
+    // Password badalne se purane tokens band ho jaate hain: server ke naye tokens save karo warna logout ho jayega
+    if (res?.token) {
+      try {
+        localStorage.setItem(TOKEN_KEY, res.token);
+        if (res.refresh_token) localStorage.setItem(REFRESH_TOKEN_KEY, res.refresh_token);
+      } catch { /* ignore */ }
+      this.refreshFailures = 0;
       this.scheduleRefresh();
-      return true;
-    } catch {
-      this.clear();
-      if (typeof window !== 'undefined' && /^\/(staff|super-admin)\b/.test(window.location.pathname)) {
-        void this.router.navigate(['/staff/login']);
-      }
-      return false;
     }
   }
 
-  private clear(): void {
-    this.stopRefreshTimer();
+  /**
+   * true = allowed in. A real auth failure (401/403 after the interceptor's refresh attempt) logs out.
+   * Offline / server down / timeout: keep the cached user and let them in (the screens show offline state).
+   */
+  async verify(): Promise<boolean> {
+    if (!this.hasToken()) {
+      this.resetLocal();
+      try { localStorage.removeItem(USER_KEY); } catch { /* ignore */ }
+      return false;
+    }
     try {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-    } catch { /* ignore */ }
+      const u = await this.api.get<LoginData['user']>(API_CONSTANT.me);
+      this.setUser(toUser(u));
+      if (!this.refreshTimer) this.scheduleRefresh();
+      return true;
+    } catch (e) {
+      // 403 = account/hotel blocked. 401 = the interceptor already tried a refresh: if it was rejected the
+      // tokens are gone now; if tokens are still there the refresh only failed on the network -> keep session.
+      if (e instanceof ApiError && isAuthFailureStatus(e.status) && (e.status === 403 || !this.hasToken())) {
+        this.clear();
+        return false;
+      }
+      if (!this.refreshTimer) this.scheduleRetry();
+      return !!this.user();
+    }
+  }
+
+  /** local signal + timer only (storage already handled by the caller) */
+  private resetLocal(): void {
+    this.stopRefreshTimer();
+    this.refreshFailures = 0;
     this.user.set(null);
   }
 
-  logout(): void {
+  private clear(): void {
+    this.resetLocal();
+    clearStoredAuth();
+  }
+
+  /** Unsubscribes this device from push (while still authenticated) and then clears the session. Never throws. */
+  async logout(): Promise<void> {
+    try {
+      await Promise.race([this.push.disable(), new Promise((res) => setTimeout(res, 5000))]);
+    } catch { /* push failure must not block logout */ }
     this.clear();
   }
 }
@@ -173,6 +266,24 @@ export const staffGuard: CanActivateFn = async () => {
   const router = inject(Router);
   const session = inject(StaffSession);
   return (await session.verify()) ? true : router.createUrlTree(['/staff/login']);
+};
+
+/** Landing page for each role (used by redirects and role guards) */
+export const staffHomeFor = (role: StaffRole | undefined): string => {
+  switch (role) {
+    case 'super_admin': return '/super-admin/dashboard';
+    case 'admin': return '/staff/admin/dashboard';
+    case 'kitchen': return '/staff/kitchen';
+    default: return '/staff/counter';
+  }
+};
+
+/** Route guard factory: only the listed roles may open the page; others go to their own home screen. */
+export const roleGuard = (...roles: StaffRole[]): CanActivateFn => () => {
+  const router = inject(Router);
+  const role = inject(StaffSession).user()?.role;
+  if (!role) return router.createUrlTree(['/staff/login']);
+  return roles.includes(role) ? true : router.parseUrl(staffHomeFor(role));
 };
 
 export const adminGuard: CanActivateFn = () => {

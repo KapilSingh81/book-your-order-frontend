@@ -37,7 +37,12 @@ import { NotificationService } from '../../../shared/services/notification-servi
               </div>
             }
 
-            @if (canSwitchTable()) {
+            @if (canSwitchTable() && menu.settings().requireQr) {
+              <p class="rounded-2xl bg-paper px-4 py-3 text-sm text-muted">
+                <i class="fa-solid fa-qrcode mr-1.5 text-forest-800" aria-hidden="true"></i>
+                {{ lang.t('Moving to another table? Scan the QR code on your new table. Your orders move with you.', 'दूसरी टेबल पर जा रहे हैं? नई टेबल का QR स्कैन करें, आपके ऑर्डर साथ आ जाएंगे।') }}
+              </p>
+            } @else if (canSwitchTable()) {
               <div>
                 <span class="block text-sm font-semibold">{{ lang.t('Table number', 'टेबल नंबर') }}</span>
                 <div class="mt-2 flex flex-wrap gap-1.5">
@@ -90,7 +95,7 @@ export class GuestModal {
     if (this.saving()) return;
     this.saving.set(true);
     try {
-      const targetTable = this.canSwitchTable() && this.tableNo() && this.tableNo() !== this.cart.table()
+      const targetTable = this.canSwitchTable() && !this.menu.settings().requireQr && this.tableNo() && this.tableNo() !== this.cart.table()
         ? this.tableNo()
         : null;
       await this.orders.updateGuestProfile(this.name(), this.seat(), targetTable);

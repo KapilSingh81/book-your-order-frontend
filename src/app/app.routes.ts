@@ -1,6 +1,4 @@
 import { Routes } from '@angular/router';
-import { MainLayout } from './features/shared/layout/main-layout/main-layout';
-import { Home } from './features/customer/pages/home/home';
 
 export const routes: Routes = [
   {
@@ -18,31 +16,9 @@ export const routes: Routes = [
     title: 'Guide (EN / हिंदी) | Book Your Order',
   },
   {
+    // Guest table ordering (QR scan). Lazy so the marketing site's first load stays small.
     path: 'h/:slug',
-    component: MainLayout,
-    children: [
-      { path: '', component: Home, title: 'Book Your Order' },
-      {
-        path: 'menu',
-        loadComponent: () => import('./features/customer/pages/menu/menu').then((m) => m.Menu),
-        title: 'Menu',
-      },
-      {
-        path: 'orders',
-        loadComponent: () => import('./features/customer/pages/orders/orders').then((m) => m.Orders),
-        title: 'My orders',
-      },
-      {
-        path: 'bill',
-        loadComponent: () => import('./features/customer/pages/bill/bill').then((m) => m.Bill),
-        title: 'Bill',
-      },
-      {
-        path: 'support',
-        loadComponent: () => import('./features/customer/pages/support/customer-support').then((m) => m.CustomerSupport),
-        title: 'Support & Feedback',
-      },
-    ],
+    loadChildren: () => import('./features/customer/customer.routes').then((m) => m.CUSTOMER_ROUTES),
   },
   {
     path: 'staff',
@@ -52,5 +28,9 @@ export const routes: Routes = [
     path: 'super-admin',
     loadChildren: () => import('./features/super-admin/super-admin.routes').then((m) => m.SUPER_ADMIN_ROUTES),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () => import('./features/shared/pages/not-found/not-found').then((m) => m.NotFoundPage),
+    title: 'Page not found | Book Your Order',
+  },
 ];

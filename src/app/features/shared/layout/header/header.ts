@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
@@ -37,7 +38,7 @@ export class Header {
   readonly solid = computed(() => this.vp.phone() || this.scrolled() || !this.isHome() || this.mobileOpen());
 
   constructor() {
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe((e) => {
       this.url.set((e as NavigationEnd).urlAfterRedirects);
       this.mobileOpen.set(false);
     });

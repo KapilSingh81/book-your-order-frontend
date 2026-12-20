@@ -1,24 +1,57 @@
 <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8 print:max-w-none print:p-0">
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1 class="text-3xl font-extrabold">{{ lang.t('Day Report', 'दिन की रिपोर्ट') }}</h1>
+      <h1 class="text-3xl font-extrabold">{{ isRange() ? lang.t('Sales Report', 'बिक्री रिपोर्ट') : lang.t('Day Report', 'दिन की रिपोर्ट') }}</h1>
       <p class="mt-1 text-muted">
         {{ menu.hotel().name }}
-        @if (report(); as r) { &middot; <span class="font-semibold text-ink">{{ r.date | date: 'EEEE, d MMMM y' }}</span> }
+        @if (report(); as r) {
+          &middot;
+          @if (isRange()) {
+            <span class="font-semibold text-ink">{{ r.date | date: 'd MMM y' }} &ndash; {{ r.to | date: 'd MMM y' }}</span> ({{ r.days }} {{ lang.t('days', 'दिन') }})
+          } @else {
+            <span class="font-semibold text-ink">{{ r.date | date: 'EEEE, d MMMM y' }}</span>
+          }
+        }
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2 print:hidden">
-      <div class="flex items-center rounded-xl border border-line bg-white">
-        <button type="button" (click)="step(-1)" [disabled]="!report()" class="grid h-11 w-11 place-items-center rounded-l-xl hover:bg-paper disabled:opacity-40" [attr.aria-label]="lang.t('Previous day', 'पिछला दिन')"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-        <input type="date" [value]="report()?.date ?? ''" [max]="report()?.today ?? ''" (change)="open($any($event.target).value)" class="h-11 border-x border-line bg-transparent px-3 text-sm font-semibold" [attr.aria-label]="lang.t('Report date', 'रिपोर्ट की तारीख')" />
-        <button type="button" (click)="step(1)" [disabled]="!report() || isToday()" class="grid h-11 w-11 place-items-center rounded-r-xl hover:bg-paper disabled:opacity-40" [attr.aria-label]="lang.t('Next day', 'अगला दिन')"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+      <div class="flex rounded-xl border border-line bg-white p-1 text-sm font-bold" role="group" [attr.aria-label]="lang.t('Report type', 'रिपोर्ट का प्रकार')">
+        <button type="button" (click)="setRangeMode(false)" class="h-9 rounded-lg px-3" [class]="!rangeMode() ? 'bg-forest-900 text-white' : 'hover:bg-paper'" [attr.aria-pressed]="!rangeMode()">{{ lang.t('One day', 'एक दिन') }}</button>
+        <button type="button" (click)="setRangeMode(true)" class="h-9 rounded-lg px-3" [class]="rangeMode() ? 'bg-forest-900 text-white' : 'hover:bg-paper'" [attr.aria-pressed]="rangeMode()">{{ lang.t('Date range', 'तारीख से तारीख') }}</button>
       </div>
-      @if (report() && !isToday()) {
-        <button type="button" (click)="open(null)" class="h-11 rounded-xl border border-line bg-white px-4 text-sm font-bold hover:bg-paper">{{ lang.t('Today', 'आज') }}</button>
+      @if (!rangeMode()) {
+        <div class="flex items-center rounded-xl border border-line bg-white">
+          <button type="button" (click)="step(-1)" [disabled]="!report()" class="grid h-11 w-11 place-items-center rounded-l-xl hover:bg-paper disabled:opacity-40" [attr.aria-label]="lang.t('Previous day', 'पिछला दिन')"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+          <input type="date" [value]="report()?.date ?? ''" [max]="report()?.today ?? ''" (change)="open($any($event.target).value)" class="h-11 border-x border-line bg-transparent px-3 text-sm font-semibold" [attr.aria-label]="lang.t('Report date', 'रिपोर्ट की तारीख')" />
+          <button type="button" (click)="step(1)" [disabled]="!report() || isToday()" class="grid h-11 w-11 place-items-center rounded-r-xl hover:bg-paper disabled:opacity-40" [attr.aria-label]="lang.t('Next day', 'अगला दिन')"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+        </div>
+        @if (report() && !isToday()) {
+          <button type="button" (click)="open(null)" class="h-11 rounded-xl border border-line bg-white px-4 text-sm font-bold hover:bg-paper">{{ lang.t('Today', 'आज') }}</button>
+        }
+      } @else {
+        <form class="flex flex-wrap items-center gap-2" (submit)="$event.preventDefault(); openRange(fromIn.value, toIn.value)">
+          <label class="flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm">
+            <span class="text-muted">{{ lang.t('From', 'से') }}</span>
+            <input #fromIn type="date" required [value]="report()?.date ?? ''" [max]="report()?.today ?? ''" class="bg-transparent font-semibold" />
+          </label>
+          <label class="flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm">
+            <span class="text-muted">{{ lang.t('To', 'तक') }}</span>
+            <input #toIn type="date" required [value]="report()?.to ?? ''" [max]="report()?.today ?? ''" class="bg-transparent font-semibold" />
+          </label>
+          <button type="submit" class="h-11 rounded-xl bg-marigold-400 px-4 text-sm font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Show', 'दिखाएं') }}</button>
+        </form>
+        <div class="flex flex-wrap gap-1 text-xs font-bold">
+          <button type="button" (click)="preset('7')" class="h-8 rounded-lg border border-line bg-white px-2.5 hover:bg-paper">{{ lang.t('Last 7 days', 'पिछले 7 दिन') }}</button>
+          <button type="button" (click)="preset('30')" class="h-8 rounded-lg border border-line bg-white px-2.5 hover:bg-paper">{{ lang.t('Last 30 days', 'पिछले 30 दिन') }}</button>
+          <button type="button" (click)="preset('month')" class="h-8 rounded-lg border border-line bg-white px-2.5 hover:bg-paper">{{ lang.t('This month', 'इस महीने') }}</button>
+          <button type="button" (click)="preset('lastMonth')" class="h-8 rounded-lg border border-line bg-white px-2.5 hover:bg-paper">{{ lang.t('Last month', 'पिछले महीने') }}</button>
+        </div>
       }
       <button type="button" (click)="load()" [disabled]="loading()" class="grid h-11 w-11 place-items-center rounded-xl border border-line bg-white hover:bg-paper" [attr.aria-label]="lang.t('Refresh', 'रीफ्रेश')"><i class="fa-solid fa-rotate-right" [class.fa-spin]="loading()"></i></button>
-      <button type="button" (click)="downloadCsv()" [disabled]="!report()" class="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-bold hover:bg-paper disabled:opacity-40"><i class="fa-solid fa-file-csv"></i> {{ lang.t('Excel / CSV') }}</button>
-      <button type="button" (click)="print()" [disabled]="!report()" class="inline-flex h-11 items-center gap-2 rounded-xl bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800 disabled:opacity-40"><i class="fa-solid fa-print"></i> {{ lang.t('Print / PDF', 'प्रिंट / PDF') }}</button>
+      <button type="button" (click)="downloadCsv()" [disabled]="!report()" class="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-bold hover:bg-paper disabled:opacity-40"><i class="fa-solid fa-file-csv"></i> CSV</button>
+      <button type="button" (click)="download('xlsx')" [disabled]="!report() || !!exporting()" class="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-bold hover:bg-paper disabled:opacity-40"><i class="fa-solid" [class.fa-file-excel]="exporting() !== 'xlsx'" [class.fa-spinner]="exporting() === 'xlsx'" [class.fa-spin]="exporting() === 'xlsx'"></i> Excel</button>
+      <button type="button" (click)="download('pdf')" [disabled]="!report() || !!exporting()" class="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-bold hover:bg-paper disabled:opacity-40"><i class="fa-solid" [class.fa-file-pdf]="exporting() !== 'pdf'" [class.fa-spinner]="exporting() === 'pdf'" [class.fa-spin]="exporting() === 'pdf'"></i> PDF</button>
+      <button type="button" (click)="print()" [disabled]="!report()" class="inline-flex h-11 items-center gap-2 rounded-xl bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800 disabled:opacity-40"><i class="fa-solid fa-print"></i> {{ lang.t('Print', 'प्रिंट') }}</button>
     </div>
   </div>
 
@@ -38,9 +71,9 @@
           <p class="mt-2 text-sm text-white/80">
             @if (r.summary.changePct !== null) {
               <i class="fa-solid mr-1" [class]="r.summary.changePct >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'"></i>
-              <b>{{ r.summary.changePct >= 0 ? '+' : '' }}{{ r.summary.changePct }}%</b> {{ lang.t('vs the day before', 'पिछले दिन से') }} ({{ r.summary.previousSales | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }})
+              <b>{{ r.summary.changePct >= 0 ? '+' : '' }}{{ r.summary.changePct }}%</b> {{ isRange() ? lang.t('vs the previous', 'पिछले') + ' ' + r.days + ' ' + lang.t('days', 'दिन') : lang.t('vs the day before', 'पिछले दिन से') }} ({{ r.summary.previousSales | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }})
             } @else {
-              {{ lang.t('No sales the day before to compare with', 'तुलना के लिए पिछले दिन कोई बिक्री नहीं') }}
+              {{ isRange() ? lang.t('No sales in the previous period to compare with', 'तुलना के लिए पिछले समय में कोई बिक्री नहीं') : lang.t('No sales the day before to compare with', 'तुलना के लिए पिछले दिन कोई बिक्री नहीं') }}
             }
           </p>
           <dl class="mt-5 space-y-1.5 border-t border-white/15 pt-4 text-sm">
@@ -74,10 +107,34 @@
 
       @if (isEmpty()) {
         <div class="mt-6 rounded-3xl border border-dashed border-line bg-white p-12 text-center">
-          <p class="font-display text-lg font-extrabold">{{ lang.t('Nothing was recorded on this day', 'इस दिन कोई रिकॉर्ड नहीं है') }}</p>
+          <p class="font-display text-lg font-extrabold">{{ isRange() ? lang.t('Nothing was recorded in these days', 'इन दिनों में कोई रिकॉर्ड नहीं है') : lang.t('Nothing was recorded on this day', 'इस दिन कोई रिकॉर्ड नहीं है') }}</p>
           <p class="mt-1 text-sm text-muted">{{ lang.t('Orders and bills will appear here as soon as guests start ordering.', 'ग्राहक ऑर्डर करेंगे तो ऑर्डर और बिल यहां दिखेंगे।') }}</p>
         </div>
       } @else {
+        @if (isRange()) {
+          <!-- Sales by day -->
+          <section class="mt-4 break-inside-avoid rounded-3xl border border-line bg-white p-5">
+            <h2 class="text-lg font-extrabold">{{ lang.t('Sales by day', 'दिन के हिसाब से बिक्री') }}</h2>
+            <div class="mt-3 max-h-96 overflow-auto print:max-h-none">
+              <table class="w-full text-sm">
+                <thead class="sticky top-0 bg-white text-left text-xs text-muted">
+                  <tr><th class="py-2 pr-3 font-semibold">{{ lang.t('Date', 'तारीख') }}</th><th class="py-2 pr-3 text-right font-semibold">{{ lang.t('Orders', 'ऑर्डर') }}</th><th class="py-2 pr-3 text-right font-semibold">{{ lang.t('Bills', 'बिल') }}</th><th class="py-2 pr-3 text-right font-semibold">{{ lang.t('Refunds', 'वापसी') }}</th><th class="py-2 text-right font-semibold">{{ lang.t('Net sales', 'शुद्ध बिक्री') }}</th></tr>
+                </thead>
+                <tbody>
+                  @for (d of r.daily; track d.date) {
+                    <tr class="border-t border-line" [class.text-muted]="!d.bills && !d.orders">
+                      <td class="py-2 pr-3"><button type="button" (click)="open(d.date)" class="font-semibold hover:underline print:no-underline">{{ d.date | date: 'EEE, d MMM' }}</button></td>
+                      <td class="py-2 pr-3 text-right tabular-nums">{{ d.orders }}</td>
+                      <td class="py-2 pr-3 text-right tabular-nums">{{ d.bills }}</td>
+                      <td class="py-2 pr-3 text-right tabular-nums">{{ d.refunds ? (d.refunds | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2') : '-' }}</td>
+                      <td class="py-2 text-right font-bold tabular-nums">{{ d.net | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
         <!-- Sales by hour -->
         <section class="mt-4 break-inside-avoid rounded-3xl border border-line bg-white p-5">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -121,7 +178,7 @@
                   <div class="flex justify-between gap-3 text-sm"><span class="font-semibold">{{ p.name }} <span class="font-normal text-muted">&middot; {{ p.bills }} {{ lang.t('bills', 'बिल') }}@if (p.refunds) { &middot; {{ p.refunds | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }} {{ lang.t('refunded', 'वापस') }} }</span></span><span class="font-bold tabular-nums">{{ p.net | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</span></div>
                   <div class="mt-1.5 flex items-center gap-2"><div class="h-2 flex-1 overflow-hidden rounded-full bg-paper"><div class="h-full rounded-full bg-forest-700" [style.width.%]="share(p.sales, r.summary.sales)"></div></div><span class="w-9 text-right text-xs tabular-nums text-muted">{{ share(p.sales, r.summary.sales) }}%</span></div>
                 </li>
-              } @empty { <li class="py-3 text-sm text-muted">{{ lang.t('No payments on this day.', 'इस दिन कोई भुगतान नहीं।') }}</li> }
+              } @empty { <li class="py-3 text-sm text-muted">{{ lang.t('No payments in this report.', 'इस रिपोर्ट में कोई भुगतान नहीं।') }}</li> }
             </ul>
           </section>
           <!-- Staff -->
@@ -132,7 +189,7 @@
                 <tbody class="divide-y divide-line">
                   @for (s of r.staff; track $index) {
                     <tr><td class="py-2 font-semibold">{{ s.name }}</td><td class="text-right tabular-nums">{{ s.bills }}</td><td class="text-right font-semibold tabular-nums">{{ s.sales | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</td></tr>
-                  } @empty { <tr><td colspan="3" class="py-4 text-muted">{{ lang.t('No payments on this day.', 'इस दिन कोई भुगतान नहीं।') }}</td></tr> }
+                  } @empty { <tr><td colspan="3" class="py-4 text-muted">{{ lang.t('No payments in this report.', 'इस रिपोर्ट में कोई भुगतान नहीं।') }}</td></tr> }
                 </tbody>
               </table>
             </section>
@@ -144,7 +201,7 @@
               <tbody class="divide-y divide-line">
                 @for (d of dishes(); track d.name + d.portion) {
                   <tr><td class="py-2"><span class="font-semibold">{{ d.name }}</span><span class="ml-1.5 text-muted">{{ d.portion }}</span></td><td class="text-right tabular-nums">{{ d.qty }}</td><td class="text-right font-semibold tabular-nums">{{ d.sales | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</td></tr>
-                } @empty { <tr><td colspan="3" class="py-4 text-muted">{{ lang.t('No billed items on this day.', 'इस दिन कोई बिल आइटम नहीं।') }}</td></tr> }
+                } @empty { <tr><td colspan="3" class="py-4 text-muted">{{ lang.t('No billed items in this report.', 'इस रिपोर्ट में कोई बिल आइटम नहीं।') }}</td></tr> }
               </tbody>
             </table>
             @if (moreDishes()) {
@@ -162,7 +219,7 @@
                   <div class="flex justify-between gap-3 text-sm"><span class="font-semibold">{{ c.name }} <span class="font-normal text-muted">&middot; {{ c.qty }} {{ lang.t('items', 'आइटम') }}</span></span><span class="font-bold tabular-nums">{{ c.sales | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span></div>
                   <div class="mt-1.5 flex items-center gap-2"><div class="h-2 flex-1 overflow-hidden rounded-full bg-paper"><div class="h-full rounded-full bg-forest-700" [style.width.%]="share(c.sales, r.summary.subtotal)"></div></div><span class="w-9 text-right text-xs tabular-nums text-muted">{{ share(c.sales, r.summary.subtotal) }}%</span></div>
                 </li>
-              } @empty { <li class="py-3 text-sm text-muted">{{ lang.t('No billed items on this day.', 'इस दिन कोई बिल आइटम नहीं।') }}</li> }
+              } @empty { <li class="py-3 text-sm text-muted">{{ lang.t('No billed items in this report.', 'इस रिपोर्ट में कोई बिल आइटम नहीं।') }}</li> }
             </ul>
           </section>
           <!-- Tables -->
@@ -173,7 +230,7 @@
                 <tbody class="divide-y divide-line">
                   @for (t of r.tables; track t.table) {
                     <tr><td class="py-2 font-semibold">{{ lang.t('Table') }} {{ t.table }}</td><td class="text-right tabular-nums">{{ t.bills }}</td><td class="text-right font-semibold tabular-nums">{{ t.sales | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</td></tr>
-                  } @empty { <tr><td colspan="3" class="py-4 text-muted">{{ lang.t('No payments on this day.', 'इस दिन कोई भुगतान नहीं।') }}</td></tr> }
+                  } @empty { <tr><td colspan="3" class="py-4 text-muted">{{ lang.t('No payments in this report.', 'इस रिपोर्ट में कोई भुगतान नहीं।') }}</td></tr> }
                 </tbody>
               </table>
             </section>
@@ -189,7 +246,7 @@
               <tbody class="divide-y divide-line">
                 @for (b of r.bills; track b.billNo) {
                   <tr class="break-inside-avoid"><td class="py-2.5 font-bold">{{ b.billNo }}</td><td class="whitespace-nowrap text-muted">{{ time(b.paidAt) }}</td><td>{{ b.table }}</td><td>{{ b.guest }}</td><td>{{ b.method }}</td><td>{{ b.staff }}</td><td class="text-right tabular-nums text-muted">{{ b.tax | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</td><td class="text-right font-bold tabular-nums">{{ b.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</td></tr>
-                } @empty { <tr><td colspan="8" class="py-6 text-center text-muted">{{ lang.t('No payments on this day.', 'इस दिन कोई भुगतान नहीं।') }}</td></tr> }
+                } @empty { <tr><td colspan="8" class="py-6 text-center text-muted">{{ lang.t('No payments in this report.', 'इस रिपोर्ट में कोई भुगतान नहीं।') }}</td></tr> }
               </tbody>
             </table>
           </div>
@@ -227,7 +284,7 @@
                     </td>
                     <td class="py-2.5 text-right font-semibold tabular-nums" [class.line-through]="o.payment === 'cancelled'" [class.text-muted]="o.payment === 'cancelled'">{{ o.amount | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</td>
                   </tr>
-                } @empty { <tr><td colspan="7" class="py-6 text-center text-muted">{{ lang.t('No orders on this day.', 'इस दिन कोई ऑर्डर नहीं।') }}</td></tr> }
+                } @empty { <tr><td colspan="7" class="py-6 text-center text-muted">{{ lang.t('No orders in this report.', 'इस रिपोर्ट में कोई ऑर्डर नहीं।') }}</td></tr> }
               </tbody>
             </table>
           </div>
@@ -245,11 +302,11 @@
                 <p><b>{{ c.customer }}</b><span class="ml-1.5 text-muted">&middot; {{ time(c.at) }} &middot; {{ readable(c.category) }}@if (c.rating) { &middot; {{ c.rating }} / 5 } &middot; {{ readable(c.status) }}</span></p>
                 <p class="mt-1">{{ c.message }}</p>
               </li>
-            } @empty { <li class="py-3 text-sm text-muted">{{ lang.t('No feedback on this day.', 'इस दिन कोई फीडबैक नहीं।') }}</li> }
+            } @empty { <li class="py-3 text-sm text-muted">{{ lang.t('No feedback in this report.', 'इस रिपोर्ट में कोई फीडबैक नहीं।') }}</li> }
           </ul>
         </section>
       }
-      <p class="mt-4 text-xs text-muted">{{ lang.t('Sales count bills paid on this day, minus refunds given on this day. Dish and category sales are before discount, tax and service charge.', 'बिक्री में इस दिन भुगतान हुए बिल शामिल हैं, इस दिन वापस किए पैसे घटाकर। व्यंजन और कैटेगरी की बिक्री छूट, टैक्स और सर्विस चार्ज से पहले की है।') }}</p>
+      <p class="mt-4 text-xs text-muted">{{ lang.t('Sales count bills paid in this period, minus refunds given in this period. Dish and category sales are before discount, tax and service charge.', 'बिक्री में इस समय में भुगतान हुए बिल शामिल हैं, इसी समय में वापस किए पैसे घटाकर। व्यंजन और कैटेगरी की बिक्री छूट, टैक्स और सर्विस चार्ज से पहले की है।') }}</p>
     </div>
   } @else {
     <p class="py-20 text-center text-muted"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>{{ lang.t('Loading the report...', 'रिपोर्ट लोड हो रही है...') }}</p>

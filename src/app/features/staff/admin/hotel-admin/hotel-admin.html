@@ -185,10 +185,11 @@
           <span>Allow customer to switch table / seat</span>
           <input type="checkbox" [checked]="hotel().allowCustomerTableSwitch" (change)="set('allowCustomerTableSwitch', $any($event.target).checked)" class="h-5 w-5 accent-forest-900" />
         </label>
-        <label class="flex items-center justify-between rounded-2xl bg-paper p-4 text-sm font-semibold">
-          <span>Allow customer self-pay on phone</span>
-          <input type="checkbox" [checked]="hotel().allowCustomerPay" (change)="set('allowCustomerPay', $any($event.target).checked)" class="h-5 w-5 accent-forest-900" />
-        </label>
+        <!-- Customer self-pay band hai jab tak verified payment gateway nahi lagta (backend bhi 403 deta hai) -->
+        <div class="flex items-center justify-between rounded-2xl bg-paper p-4 text-sm font-semibold text-muted">
+          <span>Customer self-pay on phone</span>
+          <span class="rounded-full bg-line px-2.5 py-1 text-[11px] font-bold">Coming soon</span>
+        </div>
         <label class="flex items-center justify-between rounded-2xl bg-paper p-4 text-sm font-semibold">
           <span>Require valid table QR secret token</span>
           <input type="checkbox" [checked]="hotel().requireQrToken" (change)="set('requireQrToken', $any($event.target).checked)" class="h-5 w-5 accent-forest-900" />

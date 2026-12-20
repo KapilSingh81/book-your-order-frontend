@@ -49,6 +49,10 @@ export class PwaService {
 
     if (this.sw?.isEnabled) {
       this.sw.versionUpdates.pipe(filter((e) => e.type === 'VERSION_READY')).subscribe(() => this.updateReady.set(true));
+      // Cached app files got evicted/corrupted: the old version can't run any more, a reload fetches a fresh one
+      this.sw.unrecoverable.subscribe(() => document.location.reload());
+      // Long-open screens (counter/kitchen tablets) bhi har ghante naya version check karein
+      setInterval(() => { if (!document.hidden) void this.sw!.checkForUpdate().catch(() => undefined); }, 60 * 60_000);
       // App dubara khulne par naya version dhoondo
       document.addEventListener('visibilitychange', () => { if (!document.hidden) void this.sw!.checkForUpdate().catch(() => undefined); });
     }
@@ -78,7 +82,7 @@ export class PwaService {
    * Install hone par app is naam se banega aur isi page par khulega.
    * Customer: /h/<hotel>?t=<table>&k=<secret>.  Staff: /staff/counter.
    */
-  setManifest(opts: { name: string; shortName: string; startPath: string }): void {
+  setManifest(opts: { name: string; shortName: string; startPath: string; orientation?: 'portrait' | 'any' }): void {
     if (typeof document === 'undefined') return;
     const link = document.getElementById('app-manifest') as HTMLLinkElement | null;
     if (!link) return;
@@ -92,7 +96,8 @@ export class PwaService {
       start_url: `${origin}${opts.startPath}`,
       scope: `${origin}/`,
       display: 'standalone',
-      orientation: 'portrait',
+      // Guest ordering is a phone flow (portrait); staff use tablets/laptops in landscape too
+      orientation: opts.orientation ?? 'portrait',
       background_color: '#0c3530',
       theme_color: '#0c3530',
       icons: [

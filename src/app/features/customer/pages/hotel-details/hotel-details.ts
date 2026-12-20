@@ -39,9 +39,11 @@ import { SeoService } from '../../../shared/services/seo.service';
                     <p class="mt-1 text-sm font-semibold text-forest-800">{{ menu.hotel().phone }}</p>
                   </div>
                 </div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-marigold-300/40 px-4 py-1.5 text-sm font-extrabold text-forest-950">
-                  <i class="fa-solid fa-star text-marigold-500"></i> {{ menu.hotel().googleRating }}
-                </span>
+                @if (+(menu.hotel().googleRating || 0) > 0) {
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-marigold-300/40 px-4 py-1.5 text-sm font-extrabold text-forest-950">
+                    <i class="fa-solid fa-star text-marigold-500"></i> {{ menu.hotel().googleRating }}
+                  </span>
+                }
               </div>
               <p class="mt-5 rounded-2xl bg-forest-900/5 px-4 py-3 text-sm text-forest-900">
                 <i class="fa-solid fa-qrcode mr-2 text-marigold-500"></i>{{ lang.t('Visit the restaurant and scan the QR code on your table to place an order.') }}

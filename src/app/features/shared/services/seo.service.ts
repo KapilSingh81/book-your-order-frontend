@@ -49,6 +49,11 @@ export class SeoService {
     else this.clearJsonLd();
   }
 
+  /** <meta name="robots">: pages that never call update() get indexable again after leaving a noindex page */
+  setIndexable(indexable: boolean): void {
+    this.setNameTag('robots', indexable ? 'index, follow' : 'noindex, nofollow');
+  }
+
   private setNameTag(name: string, content: string): void {
     this.meta.updateTag({ name, content }, `name="${name}"`);
   }

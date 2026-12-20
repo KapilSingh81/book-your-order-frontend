@@ -15,12 +15,14 @@
           <a routerLink="/staff/admin/dashboard" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-chart-line max-[400px]:hidden"></i> {{ lang.t('Dashboard') }}</a>
           <a routerLink="/staff/admin/reports" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-file-invoice-dollar max-[400px]:hidden"></i> {{ lang.t('Reports') }}</a>
         }
-        <a routerLink="/staff/counter" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
-          <i class="fa-solid fa-cash-register max-[400px]:hidden"></i> {{ lang.t('Counter') }}
-          @if (orders.newOrders().length) {
-            <span class="grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ orders.newOrders().length }}</span>
-          }
-        </a>
+        @if (canCounter()) {
+          <a routerLink="/staff/counter" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
+            <i class="fa-solid fa-cash-register max-[400px]:hidden"></i> {{ lang.t('Counter') }}
+            @if (orders.newOrders().length) {
+              <span class="grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ orders.newOrders().length }}</span>
+            }
+          </a>
+        }
         <a routerLink="/staff/kitchen" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
           <i class="fa-solid fa-fire-burner max-[400px]:hidden"></i> {{ lang.t('Kitchen') }}
           @if (orders.newOrders().length) {
@@ -67,7 +69,7 @@
               }
               <a routerLink="/staff/support" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-headset w-4 text-forest-700"></i> {{ lang.t('Platform Support') }}</a>
               <a routerLink="/staff/guide" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-book w-4 text-forest-700"></i> {{ lang.t('Guide') }} (EN / हिंदी)</a>
-              <a [routerLink]="customerLink()" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-qrcode w-4 text-forest-700"></i> {{ lang.t('Open guest view') }}</a>
+              <a [routerLink]="customerLink()" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-qrcode w-4 text-forest-700"></i> {{ lang.t('Open guest view') }}</a>
               <button type="button" (click)="logout()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-chili-600 hover:bg-paper" role="menuitem"><i class="fa-solid fa-right-from-bracket w-4"></i> {{ lang.t('Sign out') }}</button>
             </div>
           }

@@ -90,9 +90,11 @@ interface DirectoryHotel {
                     <img [src]="api.fileUrl(h.logo) || 'images/logo.svg'" alt="" class="h-16 w-16 rounded-2xl object-contain" />
                   </div>
                 }
-                <span class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-ink shadow">
-                  <i class="fa-solid fa-star text-marigold-500" aria-hidden="true"></i> {{ h.google_rating }}
-                </span>
+                @if (+(h.google_rating || 0) > 0) {
+                  <span class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-ink shadow">
+                    <i class="fa-solid fa-star text-marigold-500" aria-hidden="true"></i> {{ h.google_rating }}
+                  </span>
+                }
               </div>
               <div class="flex flex-1 flex-col p-5">
                 <h3 class="font-display text-xl font-extrabold">{{ h.hotel_name }}</h3>

@@ -1033,8 +1033,8 @@ export class SuperAdminDashboard implements OnInit {
     }
   }
 
-  logout(): void {
-    this.session.logout();
-    this.router.navigate(['/staff/login']);
+  async logout(): Promise<void> {
+    await this.session.logout();
+    void this.router.navigate(['/staff/login']);
   }
 }

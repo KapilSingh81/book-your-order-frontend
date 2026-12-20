@@ -42,16 +42,20 @@
 
       <div class="mt-9 flex items-center justify-center gap-4 lg:justify-start" aria-live="polite">
         <div class="text-left">
-          <p class="text-xs text-white/60">{{ lang.t('Now showing') }}</p>
+          <p class="text-xs text-white/60">{{ dish() ? lang.t('Now showing') : hotel().name }}</p>
           <p class="font-display text-xl font-bold leading-tight">
-            {{ dish().name }}
-            <span class="ml-1 text-marigold-400">{{ dish().portions.length > 1 ? 'from ' : '' }}{{ from(dish()) | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span>
+            {{ current().title }}
+            @if (dish(); as d) {
+              <span class="ml-1 text-marigold-400">{{ d.portions.length > 1 ? 'from ' : '' }}{{ from(d) | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</span>
+            }
           </p>
           <p class="mt-0.5 hidden text-sm text-white/65 sm:block">{{ current().line }}</p>
         </div>
-        <a [routerLink]="base() + '/menu'" [queryParams]="{ q: dish().name }" class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-forest-950 transition hover:bg-marigold-300 active:scale-95" [attr.aria-label]="'Order ' + dish().name">
-          <i class="fa-solid fa-plus text-xs"></i> {{ lang.t('Order') }}
-        </a>
+        @if (dish(); as d) {
+          <a [routerLink]="base() + '/menu'" [queryParams]="{ q: d.name }" class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-forest-950 transition hover:bg-marigold-300 active:scale-95" [attr.aria-label]="'Order ' + d.name">
+            <i class="fa-solid fa-plus text-xs"></i> {{ lang.t('Order') }}
+          </a>
+        }
       </div>
 
       <div class="mt-5 flex items-center justify-center gap-3 lg:justify-start">
@@ -65,7 +69,7 @@
               class="relative h-1.5 overflow-hidden rounded-full bg-white/25 transition-all duration-300"
               [class]="i === active() ? 'w-14' : 'w-6 hover:bg-white/40'"
               [attr.aria-selected]="i === active()"
-              [attr.aria-label]="s.dish.name"
+              [attr.aria-label]="s.title"
             >
               @if (i === active()) {
                 <span class="progress-fill absolute inset-0 rounded-full bg-marigold-400" [style.animation-play-state]="paused() ? 'paused' : 'running'" (animationend)="next()"></span>
@@ -83,7 +87,7 @@
           class="absolute inset-0 transition-all duration-[1200ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
           [class]="i === active() ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
         >
-          <img [src]="image(s.dish)" alt="" width="600" height="600" class="h-full w-full rounded-[2rem] object-cover shadow-[0_30px_60px_-10px_rgba(0,0,0,.55)] ring-1 ring-white/15" [attr.fetchpriority]="i === 0 ? 'high' : null" />
+          <img [src]="s.image" alt="" width="600" height="600" class="h-full w-full rounded-[2rem] object-cover shadow-[0_30px_60px_-10px_rgba(0,0,0,.55)] ring-1 ring-white/15" [attr.fetchpriority]="i === 0 ? 'high' : null" />
         </div>
       }
     </div>

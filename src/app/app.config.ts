@@ -1,12 +1,13 @@
 import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
-import { PreloadAllModules, provideRouter, withInMemoryScrolling, withPreloading } from '@angular/router';
+import { provideRouter, withInMemoryScrolling, withPreloading } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideToastr } from 'ngx-toastr';
 
 import { routes } from './app.routes';
 import { HttpInterceptorService } from './features/shared/services/interceptors/http.interceptor';
+import { AreaPreloadingStrategy } from './features/shared/services/area-preloading.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -14,8 +15,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
-      // Saare screens pehle se download: internet jaane par bhi screen badalti hai, aur app jaisi turant khulti hai
-      withPreloading(PreloadAllModules),
+      // Jis area me user hai (guest /h/, staff /staff) uske screens pehle se download, taaki internet jaane par bhi
+      // screen badle. Marketing site visitors ko staff/admin code download nahi karna padta.
+      withPreloading(AreaPreloadingStrategy),
     ),
     // Kept for when the backend is connected. The customer screens below use static data only.
     provideHttpClient(withInterceptors([HttpInterceptorService])),

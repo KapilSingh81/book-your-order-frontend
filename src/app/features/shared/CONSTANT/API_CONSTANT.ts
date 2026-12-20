@@ -19,6 +19,8 @@ export const API_CONSTANT = {
   hotelDayReport: 'hotel/reports/day',
   hotelPlans: 'hotel/plans',
   hotelPlanUpgrade: 'hotel/plans/upgrade',
+  hotelPlanCheckout: 'hotel/plans/checkout',
+  hotelPlanVerify: 'hotel/plans/verify',
 
   // masters (owner)
   roleList: 'role/list',
@@ -49,6 +51,7 @@ export const API_CONSTANT = {
   // counter / kitchen
   orderLive: 'order/live',
   orderEvents: 'order/events',
+  orderEventsTicket: 'order/events/ticket',
   orderStatus: 'order/status/{id}',
   orderStaff: 'order/staff',
   billPay: 'bill/pay',

@@ -6,7 +6,7 @@ import { HttpService } from '../../../shared/services/http.services.ts/http.serv
 import { API_CONSTANT } from '../../../shared/CONSTANT/API_CONSTANT';
 import { LanguageService } from '../../../shared/services/language.service';
 import { MenuService } from '../../../customer/services/menu.service';
-import { DayReport, dayReportCsv, hourLabel, shiftDay } from './day-report.model';
+import { DayReport, dayReportCsv, dayReportPdf, dayReportXlsx, hourLabel, reportFileName, shiftDay } from './day-report.model';
 
 const TOP_DISHES = 10;
 
@@ -27,8 +27,13 @@ export class DayReportPage {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly allDishes = signal(false);
+  /** Kaunsi file ban rahi hai (button par spinner) */
+  readonly exporting = signal<'' | 'xlsx' | 'pdf'>('');
 
-  private asked = '';
+  private asked: Record<string, string> = {};
+  /** Ek din ya from-to range chunne wala form */
+  readonly rangeMode = signal(false);
+  readonly isRange = computed(() => (this.report()?.days ?? 1) > 1);
   private requestNo = 0;
 
   readonly isToday = computed(() => this.report()?.date === this.report()?.today);
@@ -64,7 +69,9 @@ export class DayReportPage {
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((q) => {
-      this.asked = q.get('date') ?? '';
+      const from = q.get('from') ?? '', to = q.get('to') ?? '';
+      this.asked = from && to ? { from, to } : { date: q.get('date') ?? '' };
+      if (from && to) this.rangeMode.set(true);
       void this.load();
     });
   }
@@ -74,7 +81,7 @@ export class DayReportPage {
     this.loading.set(true);
     this.error.set('');
     try {
-      const data = await this.api.get<DayReport>(API_CONSTANT.hotelDayReport, { date: this.asked });
+      const data = await this.api.get<DayReport>(API_CONSTANT.hotelDayReport, this.asked);
       if (no !== this.requestNo) return; // user ne tab tak doosra din chun liya
       this.allDishes.set(false);
       this.report.set(data);
@@ -87,8 +94,32 @@ export class DayReportPage {
     }
   }
 
+  /** From-to report. Ulta chuna to seedha kar do */
+  openRange(from: string, to: string): void {
+    if (!from || !to) return;
+    if (to < from) [from, to] = [to, from];
+    if (from === to) { this.open(from); return; }
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { from, to, date: null } });
+  }
+
+  /** Jaldi chunne ke liye: pichhle 7 / 30 din, is mahine, pichhle mahine */
+  preset(kind: '7' | '30' | 'month' | 'lastMonth'): void {
+    const today = this.report()?.today;
+    if (!today) return;
+    if (kind === '7' || kind === '30') { this.openRange(shiftDay(today, -(Number(kind) - 1)), today); return; }
+    const first = `${today.slice(0, 8)}01`;
+    if (kind === 'month') { this.openRange(first, today); return; }
+    const lastEnd = shiftDay(first, -1);
+    this.openRange(`${lastEnd.slice(0, 8)}01`, lastEnd);
+  }
+
+  setRangeMode(on: boolean): void {
+    this.rangeMode.set(on);
+    if (!on && this.isRange()) this.open(null);
+  }
+
   open(date: string | null): void {
-    void this.router.navigate([], { relativeTo: this.route, queryParams: { date: date || null } });
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { date: date || null, from: null, to: null } });
   }
 
   step(by: number): void {
@@ -100,7 +131,10 @@ export class DayReportPage {
 
   /** Samay hamesha hotel ki ghadi me, dekhne wala kahin bhi ho */
   readonly time = (iso: string): string =>
-    new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: this.report()?.timezone }).format(new Date(iso)).toUpperCase();
+    new Intl.DateTimeFormat('en-IN', {
+      ...(this.isRange() ? { day: 'numeric', month: 'short' } : {}),
+      hour: 'numeric', minute: '2-digit', timeZone: this.report()?.timezone,
+    }).format(new Date(iso)).toUpperCase();
 
   share(part: number, whole: number): number {
     return whole > 0 ? Math.round((part / whole) * 100) : 0;
@@ -121,14 +155,33 @@ export class DayReportPage {
     setTimeout(() => window.print());
   }
 
+  private save(blob: Blob, ext: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const r = this.report();
+    a.download = `${r ? reportFileName(r) : 'report'}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   downloadCsv(): void {
     const r = this.report();
     if (!r) return;
-    const url = URL.createObjectURL(new Blob([dayReportCsv(r, this.menu.hotel().name, this.time)], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `day-report-${r.date}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.save(new Blob([dayReportCsv(r, this.menu.hotel().name, this.time)], { type: 'text/csv;charset=utf-8' }), 'csv');
+  }
+
+  async download(kind: 'xlsx' | 'pdf'): Promise<void> {
+    const r = this.report();
+    if (!r || this.exporting()) return;
+    this.exporting.set(kind);
+    try {
+      const make = kind === 'xlsx' ? dayReportXlsx : dayReportPdf;
+      this.save(await make(r, this.menu.hotel().name, this.time), kind);
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.exporting.set('');
+    }
   }
 }

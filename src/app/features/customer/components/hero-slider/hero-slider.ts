@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Dish } from '../../data/menu.data';
@@ -8,13 +8,26 @@ import { DishMarquee } from '../dish-marquee/dish-marquee';
 import { LanguageService } from '../../../shared/services/language.service';
 
 interface Slide {
-  dish: Dish;
+  /** null = a mood photo of the kitchen/food, not a dish on the menu */
+  dish: Dish | null;
   id: string;
+  image: string;
+  title: string;
   line: string;
   from: string;
   to: string;
   glow: string;
 }
+
+/** Shown only when the hotel has fewer than MIN_SLIDES dishes with a real photo. General food photos, no dish name or price */
+const MOOD_PHOTOS = [
+  { image: 'images/banners/hero-thali.webp', title: 'Fresh from our kitchen', line: 'Cooked when you order, served hot at your table.' },
+  { image: 'images/banners/indian-food.webp', title: 'Something for everyone', line: 'Starters, mains and desserts, all on the menu.' },
+  { image: 'images/banners/kitchen-chef.webp', title: 'Made by our chefs', line: 'Every order goes straight to the kitchen.' },
+];
+const MAX_SLIDES = 5;
+const MIN_SLIDES = 3;
+const newestFirst = (a: Dish, b: Dish) => (Number(b.id) || 0) - (Number(a.id) || 0);
 
 const mixHex = (hex: string, pct: number): string => {
   const n = parseInt((hex || '').replace('#', ''), 16);
@@ -38,13 +51,24 @@ export class HeroSlider {
   readonly base = this.menu.base;
   readonly hotel = this.menu.hotel;
   readonly content = this.menu.content;
-  readonly image = (d: Dish) => this.menu.imageOf(d);
   readonly from = (d: Dish) => this.menu.priceFrom(d);
 
-  /** Up to five available dishes, best sellers first, with every slide palette derived dynamically from hotel theme. */
+  /**
+   * The hotel's own dishes that have a real photo (uploaded, illustration, or a built-in photo matching the name):
+   * best sellers first, then the newest, so a dish just added shows up here. Topped up with general food photos
+   * when there are too few. Every slide palette comes from the hotel theme.
+   */
   readonly slides = computed<Slide[]>(() => {
-    const ok = this.menu.dishes().filter((d) => d.available);
-    const ranked = [...ok.filter((d) => d.bestseller), ...ok.filter((d) => !d.bestseller)].slice(0, 5);
+    const withPhoto = this.menu.dishes()
+      .filter((d) => d.available)
+      .map((dish) => ({ dish, image: this.menu.photoOf(dish) }))
+      .filter((x) => x.image)
+      .sort((a, b) => Number(!!b.dish.bestseller) - Number(!!a.dish.bestseller) || newestFirst(a.dish, b.dish));
+    const ranked = [
+      ...withPhoto.slice(0, MAX_SLIDES).map(({ dish, image }) => ({ dish, id: dish.id, image, title: dish.name, line: dish.desc })),
+      ...MOOD_PHOTOS.slice(0, Math.max(0, MIN_SLIDES - withPhoto.length))
+        .map((m) => ({ dish: null, id: m.image, image: m.image, title: this.lang.t(m.title), line: this.lang.t(m.line) })),
+    ];
     const th = this.hotel().theme;
     const list = [
       { from: th.primaryDark, to: th.primary, glow: th.accentDark },
@@ -53,7 +77,7 @@ export class HeroSlider {
       { from: mixHex(th.success, -0.35), to: mixHex(th.success, -0.1), glow: th.accent },
       { from: th.primaryDark, to: mixHex(th.accentDark, -0.25), glow: th.accent },
     ];
-    return ranked.map((dish, i) => ({ dish, id: dish.id, line: dish.desc, ...list[i % list.length] }));
+    return ranked.map((slide, i) => ({ ...slide, ...list[i % list.length] }));
   });
 
   readonly active = signal(0);
@@ -61,6 +85,14 @@ export class HeroSlider {
   readonly current = computed(() => this.slides()[this.active() % Math.max(1, this.slides().length)]);
   readonly dish = computed(() => this.current()?.dish);
   private touchX = 0;
+
+  constructor() {
+    // Pick up dishes the owner added while this page was open
+    const onShow = () => { if (document.visibilityState === 'visible' && this.menu.loaded()) void this.menu.refresh(); };
+    const timer = setInterval(onShow, 60_000);
+    document.addEventListener('visibilitychange', onShow);
+    inject(DestroyRef).onDestroy(() => { clearInterval(timer); document.removeEventListener('visibilitychange', onShow); });
+  }
 
   go(i: number): void {
     const n = this.slides().length || 1;

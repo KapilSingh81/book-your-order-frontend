@@ -30,7 +30,7 @@ interface ComplaintItem {
           <p class="mt-1 text-muted">{{ menu.hotel().name }} &middot; Share your experience or raise an issue.</p>
         </div>
         <a [routerLink]="menu.base()" class="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-paper">
-          <i class="fa-solid fa-arrow-left text-xs"></i> Back
+          <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i> Back
         </a>
       </div>
 
@@ -48,11 +48,11 @@ interface ComplaintItem {
             </select>
           </label>
           <div>
-            <span class="block text-sm font-semibold">Rating (1 to 5)</span>
-            <div class="mt-1.5 flex gap-2">
+            <span id="cs-rating-label" class="block text-sm font-semibold">Rating (1 to 5)</span>
+            <div class="mt-1.5 flex gap-2" role="group" aria-labelledby="cs-rating-label">
               @for (n of [1, 2, 3, 4, 5]; track n) {
-                <button type="button" (click)="rating.set(n)" class="grid h-11 w-11 place-items-center rounded-2xl border text-sm font-bold transition" [class]="rating() >= n ? 'border-marigold-500 bg-marigold-400 text-forest-950' : 'border-line bg-paper text-muted'">
-                  <i class="fa-solid fa-star"></i>
+                <button type="button" (click)="rating.set(n)" [attr.aria-label]="n + (n === 1 ? ' star' : ' stars')" [attr.aria-pressed]="rating() === n" class="grid h-11 w-11 place-items-center rounded-2xl border text-sm font-bold transition" [class]="rating() >= n ? 'border-marigold-500 bg-marigold-400 text-forest-950' : 'border-line bg-paper text-muted'">
+                  <i class="fa-solid fa-star" aria-hidden="true"></i>
                 </button>
               }
             </div>
@@ -141,6 +141,7 @@ export class CustomerSupport implements OnInit {
     try {
       await this.api.post(apiUrl(API_CONSTANT.publicComplaint, { slug: this.menu.slug() }), {
         table: this.cart.table() || undefined,
+        k: this.cart.token() || undefined,
         client_id: this.me.guest().id,
         customer_name: this.name() || 'Guest',
         customer_phone: this.phone(),

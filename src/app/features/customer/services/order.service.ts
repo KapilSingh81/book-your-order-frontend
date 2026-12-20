@@ -185,6 +185,8 @@ export class OrderService {
   readonly receipts = this._receipts.asReadonly();
 
   private timer: ReturnType<typeof setInterval> | null = null;
+  /** 1s clock for "waited X min" labels: only runs while a customer/staff live screen is open (start/stop) */
+  private clockTimer: ReturnType<typeof setInterval> | null = null;
   private sse: EventSource | null = null;
   private sseKey = '';
   private mode: 'customer' | 'staff' | null = null;
@@ -198,6 +200,7 @@ export class OrderService {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    this.stopClock();
     this.closeSse();
     this.mode = null;
   }
@@ -210,8 +213,10 @@ export class OrderService {
     this.sseKey = '';
   }
 
-  private connectSse(): void {
-    if (typeof EventSource === 'undefined' || !this.mode) return;
+  private sseConnecting = false;
+
+  private async connectSse(): Promise<void> {
+    if (typeof EventSource === 'undefined' || !this.mode || this.sseConnecting) return;
     let url = '';
     let key = '';
     if (this.mode === 'staff') {
@@ -219,7 +224,19 @@ export class OrderService {
       try { token = localStorage.getItem(TOKEN_KEY) ?? ''; } catch { /* ignore */ }
       if (!token) return;
       key = `staff:${token}`;
-      url = `${this.api.baseUrl}${API_CONSTANT.orderEvents}?token=${encodeURIComponent(token)}`;
+      if (this.sseKey === key) return;
+      // JWT URL me nahi jaata: pehle 60s ka one-time ticket lo, phir stream kholo
+      this.sseConnecting = true;
+      try {
+        const res = await this.api.post<{ ticket: string }>(API_CONSTANT.orderEventsTicket, {});
+        if (!res?.ticket || this.mode !== 'staff') return;
+        const qs = new URLSearchParams({ ticket: res.ticket, 'ngsw-bypass': 'true' });
+        url = `${this.api.baseUrl}${API_CONSTANT.orderEvents}?${qs.toString()}`;
+      } catch {
+        return; // polling chalta rahega, agle tick pe dobara try
+      } finally {
+        this.sseConnecting = false;
+      }
     } else if (this.cart.table() && this.menu.slug()) {
       const slug = this.menu.slug();
       const table = this.cart.table();
@@ -227,6 +244,8 @@ export class OrderService {
       key = `cust:${slug}:${table}:${k}`;
       const qs = new URLSearchParams({ table: String(table) });
       if (k) qs.set('k', k);
+      // long-lived stream: let it go straight to the network, not through the Angular service worker
+      qs.set('ngsw-bypass', 'true');
       url = `${this.api.baseUrl}${apiUrl(API_CONSTANT.publicEvents, { slug })}?${qs.toString()}`;
     }
     if (!url || this.sseKey === key) return;
@@ -236,7 +255,8 @@ export class OrderService {
       const es = new EventSource(url);
       es.addEventListener('refresh', () => { void this.refresh(); });
       es.onerror = () => {
-        if (es.readyState === EventSource.CLOSED) {
+        // Staff ticket 60s me expire hota hai, browser ka auto-reconnect fail hoga: band karo, poll loop naya ticket lega
+        if (es.readyState === EventSource.CLOSED || this.mode === 'staff') {
           this.closeSse();
         }
       };
@@ -251,14 +271,15 @@ export class OrderService {
     this.stop();
     this.mode = mode;
     this.ticks = 0;
-    this.connectSse();
+    this.startClock();
+    void this.connectSse();
     void this.refresh();
     this.timer = setInterval(() => {
       if (document.hidden) return;
       if (this.mode === 'staff') {
-        this.connectSse();
+        void this.connectSse();
       } else if (this.mode === 'customer' && !this.sse && this.cart.table() && this.menu.slug()) {
-        this.connectSse();
+        void this.connectSse();
       }
       if (this.sse && this.sse.readyState === EventSource.OPEN) {
         if (++this.ticks % 4 === 0) void this.refresh();
@@ -279,7 +300,7 @@ export class OrderService {
       } else if (this.cart.table() && this.menu.slug()) {
         snap = await this.api.get<Snapshot>(
           apiUrl(API_CONSTANT.publicTable, { slug: this.menu.slug(), number: this.cart.table() }),
-          { k: this.cart.token() },
+          { k: this.cart.token(), client_id: this.guestId },
         );
         if (++this.ticks % 6 === 0) void this.menu.refresh();
       }
@@ -439,8 +460,18 @@ export class OrderService {
     return this._receipts().filter((r) => r.paidAt >= start.getTime()).reduce((s, r) => s + r.totals.total, 0) - this._todayRefunds();
   });
 
+  private startClock(): void {
+    if (this.clockTimer) return;
+    this.clock.set(Date.now());
+    this.clockTimer = setInterval(() => this.clock.set(Date.now()), 1000);
+  }
+
+  private stopClock(): void {
+    if (this.clockTimer) clearInterval(this.clockTimer);
+    this.clockTimer = null;
+  }
+
   constructor() {
-    setInterval(() => this.clock.set(Date.now()), 1000);
     if (typeof window !== 'undefined') window.addEventListener('online', () => { void this.flush(); });
     effect(() => saveJson('byo3-outbox', this.outbox()));
     effect(() => saveJson('byo3-grouped', this.grouped()));
@@ -523,7 +554,7 @@ export class OrderService {
     await this.refresh();
   }
 
-  async updateGuestProfile(name: string, seat: number | null, newTable?: number | null): Promise<void> {
+  async updateGuestProfile(name: string, seat: number | null, newTable?: number | null, newTableToken = ''): Promise<void> {
     this.me.update({ name: name.trim(), seat });
     const table = this.cart.table();
     if (!table || !this.menu.slug()) return;
@@ -534,12 +565,36 @@ export class OrderService {
         k: this.cart.token(),
         guest: { id: this.guestId, name: name.trim(), seat },
         new_table: newTable ?? undefined,
+        new_table_token: newTable ? newTableToken || undefined : undefined,
       },
     );
     if (res?.table && res.table !== table) {
-      this.cart.setTable(res.table, res.token || '');
+      // Server kabhi doosri table ka token nahi bhejta: naya token wahi hai jo guest ne scan kiya
+      this.cart.setTable(res.table, newTableToken);
     }
     await this.refresh();
+  }
+
+  /**
+   * Guest ne nayi table ka QR scan kiya: pichhli table pe chal rahe uske orders saath le chalo.
+   * Pichhli table ka token humare paas hai, nayi ka abhi scan hua -> dono ka saboot server ko milta hai.
+   */
+  async moveToScannedTable(prevTable: number, prevToken: string, newTable: number, newToken: string): Promise<boolean> {
+    const slug = this.menu.slug();
+    if (!slug || !prevTable || prevTable === newTable) return false;
+    const g = this.me.guest();
+    try {
+      const res = await this.api.patch<{ table: number; saved?: boolean }>(apiUrl(API_CONSTANT.publicGuest, { slug }), {
+        table: prevTable,
+        k: prevToken,
+        guest: { id: this.guestId, name: g.name, seat: null },
+        new_table: newTable,
+        new_table_token: newToken || undefined,
+      });
+      return res?.table === newTable && res.saved !== false;
+    } catch {
+      return false; // pichhla session band ho chuka ya koi order nahi: koi baat nahi
+    }
   }
 
   private retryable(e: unknown): boolean {
@@ -673,10 +728,10 @@ export class OrderService {
     return receipt;
   }
 
-  async closeTable(table: number, force = false): Promise<void> {
+  async closeTable(table: number, force = false, reason = ''): Promise<void> {
     const t = this.menu.table(table);
     if (!t?.id) return;
-    await this.api.post(apiUrl(API_CONSTANT.tableClose, { id: t.id }), { force });
+    await this.api.post(apiUrl(API_CONSTANT.tableClose, { id: t.id }), { force, reason: force ? reason : undefined });
     await this.refresh();
   }
 
@@ -684,6 +739,8 @@ export class OrderService {
     if (!this.menu.slug() || !ratings.length) return;
     await this.api.post(apiUrl(API_CONSTANT.publicRateDishes, { slug: this.menu.slug() }), {
       client_id: this.guestId,
+      table: this.cart.table() || undefined,
+      k: this.cart.token() || undefined,
       ratings,
     });
     await this.menu.refresh(true);

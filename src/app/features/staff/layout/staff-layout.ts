@@ -3,7 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { MenuService } from '../../customer/services/menu.service';
 import { OrderService } from '../../customer/services/order.service';
 import { SoundService } from '../services/sound.service';
-import { StaffSession } from '../services/staff-session';
+import { StaffSession, staffHomeFor } from '../services/staff-session';
 import { CallStaff } from '../components/call-staff/call-staff';
 import { StaffNotifyService } from '../services/staff-notify.service';
 import { PwaService } from '../../shared/services/pwa.service';
@@ -30,13 +30,16 @@ export class StaffLayout {
   readonly hotel = this.menu.hotel;
   readonly customerLink = this.menu.base;
   readonly isAdmin = computed(() => this.session.user()?.role === 'admin');
+  /** kitchen staff can't open the counter page (route guard) so hide its tab */
+  readonly canCounter = computed(() => this.session.user()?.role !== 'kitchen');
   readonly menuOpen = signal(false);
+  private loggingOut = false;
 
   constructor() {
     const slug = this.session.user()?.hotelSlug;
     if (slug) void this.menu.load(slug);
     this.orders.startStaff();
-    this.pwa.setManifest({ name: `${this.session.user()?.hotelName || 'Hotel'} - Staff`, shortName: 'Staff', startPath: '/staff/counter' });
+    this.pwa.setManifest({ name: `${this.session.user()?.hotelName || 'Hotel'} - Staff`, shortName: 'Staff', startPath: staffHomeFor(this.session.user()?.role), orientation: 'any' });
     void this.push.init();
     this.destroyRef.onDestroy(() => this.orders.stop());
   }
@@ -53,9 +56,16 @@ export class StaffLayout {
     }
   }
 
-  logout(): void {
+  /** Unsubscribes push for this device first (session.logout awaits it, failures ignored), then clears. */
+  async logout(): Promise<void> {
+    if (this.loggingOut) return;
+    this.loggingOut = true;
     this.orders.stop();
-    this.session.logout();
-    this.router.navigate(['/staff/login']);
+    try {
+      await this.session.logout();
+    } finally {
+      this.loggingOut = false;
+      void this.router.navigate(['/staff/login']);
+    }
   }
 }

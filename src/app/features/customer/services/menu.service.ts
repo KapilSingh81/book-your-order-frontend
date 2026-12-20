@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   Category, DEFAULT_CONTENT, DEFAULT_STAGES, DEFAULT_THEME, Dish, Hotel, HotelData,
-  HotelSettings, OrderStage, PLATE_IMAGE, PayMethod, TINTS, TableConfig, lowestPrice,
+  HotelSettings, ILLUSTRATIONS, OrderStage, PLATE_IMAGE, PayMethod, TINTS, TableConfig, lowestPrice,
 } from '../data/menu.data';
 import { loadJson, saveJson } from './local-store';
 import { HttpService } from '../../shared/services/http.services.ts/http.services';
@@ -12,6 +12,41 @@ import { LanguageService } from '../../shared/services/language.service';
 import { PlatformService } from '../../shared/services/platform.service';
 
 const SLUG_KEY = 'byo-slug';
+
+/** "Panner Tikka" -> ['paner', 'tika']: lowercase words with doubled letters squeezed, so common spellings meet */
+const wordsOf = (name: string): string[] =>
+  name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).map((w) => w.replace(/(.)\1+/g, '$1'));
+
+const closeWords = (a: string, b: string): boolean => {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
+  // one letter added, dropped or changed (biriyani / biryani, tika / tikka)
+  let i = 0, j = 0, diff = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++diff > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  return diff + (a.length - i) + (b.length - j) <= 1;
+};
+
+const LIBRARY = ILLUSTRATIONS.map((key) => ({ key, words: wordsOf(key) }));
+
+/** Built-in photo whose every word appears in the dish name ("Paneer Tikka Masala" -> paneer-tikka), or '' */
+export const libraryPhotoFor = (name: string): string => {
+  const words = wordsOf(name);
+  let best = '';
+  let bestLen = 0;
+  for (const p of LIBRARY) {
+    if (p.words.length > bestLen && p.words.every((w) => words.some((x) => closeWords(w, x)))) {
+      best = p.key;
+      bestLen = p.words.length;
+    }
+  }
+  return best;
+};
 
 const emptyHotel = (): Hotel => ({
   slug: '', name: '', ownerName: '', city: '', tagline: '', address: '', phone: '',
@@ -64,7 +99,7 @@ const mapHotel = (h: ServerHotel): Hotel => ({
   allowCustomerEdit: h.allow_customer_edit !== false,
   allowCustomerCancel: h.allow_customer_cancel !== false,
   allowCustomerTableSwitch: h.allow_customer_table_switch !== false,
-  googleRating: Number(h.google_rating ?? 4.5),
+  googleRating: Number(h.google_rating ?? 0) || 0,
   theme: { ...DEFAULT_THEME, ...(h.theme || {}) },
   content: {
     ...DEFAULT_CONTENT,
@@ -169,7 +204,16 @@ export class MenuService {
   priceFrom(d: Dish): number { return lowestPrice(d); }
 
   imageOf(d: Dish | undefined | null): string {
-    if (!d || !d.image) return PLATE_IMAGE;
+    return this.photoOf(d) || PLATE_IMAGE;
+  }
+
+  /** Real picture of a dish: its uploaded photo, its chosen illustration, or a built-in photo matching its name. '' if none */
+  photoOf(d: Dish | undefined | null): string {
+    if (!d) return '';
+    if (!d.image) {
+      const match = libraryPhotoFor(d.name);
+      return match ? `images/dishes/${match}.webp` : '';
+    }
     if (d.image.startsWith('data:') || d.image.startsWith('blob:')) return d.image;
     if (d.image.startsWith('/')) return this.api.fileUrl(d.image);
     return `images/dishes/${d.image}.webp`;

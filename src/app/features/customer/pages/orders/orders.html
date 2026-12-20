@@ -123,9 +123,9 @@
                     <li class="flex items-center justify-between gap-3 py-2 text-sm">
                       <span class="min-w-0 truncate font-semibold">{{ l.name }} <span class="text-muted">· {{ l.portion }}</span></span>
                       <div class="inline-flex h-8 items-center rounded-full bg-white ring-1 ring-line">
-                        <button type="button" (click)="bumpEditQty(li, -1)" class="grid h-8 w-8 place-items-center rounded-full hover:bg-paper"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                        <button type="button" (click)="bumpEditQty(li, -1)" [attr.aria-label]="lang.t('Decrease quantity of ' + l.name, l.name + ' की मात्रा कम करें')" class="grid h-8 w-8 place-items-center rounded-full hover:bg-paper"><i class="fa-solid fa-minus text-[10px]" aria-hidden="true"></i></button>
                         <span class="min-w-6 text-center font-bold tabular-nums">{{ l.qty }}</span>
-                        <button type="button" (click)="bumpEditQty(li, 1)" class="grid h-8 w-8 place-items-center rounded-full hover:bg-paper"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                        <button type="button" (click)="bumpEditQty(li, 1)" [attr.aria-label]="lang.t('Increase quantity of ' + l.name, l.name + ' की मात्रा बढ़ाएं')" class="grid h-8 w-8 place-items-center rounded-full hover:bg-paper"><i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i></button>
                       </div>
                     </li>
                   }

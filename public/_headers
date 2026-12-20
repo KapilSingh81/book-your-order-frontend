@@ -1,0 +1,46 @@
+# Cloudflare static-assets headers (Workers assets / Pages format). Copied to dist root by angular.json assets.
+# CSP sources:
+#  - book-your-order-backend.onrender.com : API (connect), dish/hotel uploads (img)
+#  - fonts.googleapis.com / fonts.gstatic.com : Google Fonts (also fetched by the service worker -> connect-src)
+#  - checkout.razorpay.com (script), api/checkout.razorpay.com (frame), *.razorpay.com (img/connect): plan payments
+#  - nominatim.openstreetmap.org : address search in map picker (fetch)
+#  - www.openstreetmap.org : map preview iframe
+#  - *.googletagmanager.com / *.google-analytics.com / *.analytics.google.com : optional GA4 (environment.gaId)
+#  - data: / blob: : QR codes, image previews, PDF/Excel/SVG downloads, generated PWA manifest
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://*.googletagmanager.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://book-your-order-backend.onrender.com https://*.googletagmanager.com https://*.google-analytics.com https://*.razorpay.com; connect-src 'self' data: blob: https://book-your-order-backend.onrender.com https://nominatim.openstreetmap.org https://fonts.googleapis.com https://fonts.gstatic.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.razorpay.com; frame-src https://www.openstreetmap.org https://api.razorpay.com https://checkout.razorpay.com; worker-src 'self'; manifest-src 'self' blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com"), usb=()
+  X-Frame-Options: DENY
+
+/index.html
+  Cache-Control: no-cache
+
+/ngsw-worker.js
+  Cache-Control: no-cache
+
+/safety-worker.js
+  Cache-Control: no-cache
+
+/ngsw.json
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# Content-hashed build output (outputHashing: all) never changes under the same name
+/main-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/chunk-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/polyfills-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/styles-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
