@@ -35,7 +35,7 @@ interface ComplaintItem {
       </div>
 
       <form (submit)="submit($event)" class="mt-6 space-y-4 rounded-3xl border border-line bg-white p-6">
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label class="block">
             <span class="text-sm font-semibold">Category</span>
             <select [value]="category()" (change)="category.set($any($event.target).value)" class="mt-1.5 h-11 w-full rounded-2xl border border-line bg-paper px-3 text-sm outline-none focus:border-forest-700">
@@ -59,7 +59,7 @@ interface ComplaintItem {
           </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label class="block">
             <span class="text-sm font-semibold">Your Name</span>
             <input type="text" maxlength="60" [value]="name()" (input)="name.set($any($event.target).value)" placeholder="Optional" class="mt-1.5 h-11 w-full rounded-2xl border border-line bg-paper px-4 text-sm outline-none focus:border-forest-700 focus:bg-white" />

@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { HttpService } from '../../../shared/services/http.services.ts/http.services';
 import { API_CONSTANT, apiUrl } from '../../../shared/CONSTANT/API_CONSTANT';
 import { NotificationService } from '../../../shared/services/notification-service/notificaiton';
 import { StaffSession } from '../../services/staff-session';
 
 interface Role { id: number; name: string }
+const ASSIGNABLE_ROLES = ['counter', 'kitchen'];
 interface StaffRow { pk_staff_id: number; staff_name: string; email: string; fk_role_id: number; status: boolean; phone: string | null }
 
 /** Owner yahan counter / kitchen ke login banata hai */
@@ -19,6 +20,8 @@ export class StaffAdmin {
   readonly session = inject(StaffSession);
 
   readonly roles = signal<Role[]>([]);
+  /** Owners can't be created or changed here - the backend only allows assigning counter / kitchen. */
+  readonly assignableRoles = computed(() => this.roles().filter((r) => ASSIGNABLE_ROLES.includes(r.name.toLowerCase())));
   readonly staff = signal<StaffRow[]>([]);
   readonly loading = signal(true);
   readonly saving = signal(false);
@@ -45,9 +48,9 @@ export class StaffAdmin {
         this.api.get<Role[]>(API_CONSTANT.roleList),
         this.api.get<StaffRow[]>(API_CONSTANT.staffList),
       ]);
-      this.roles.set(roles.filter((r) => r.name !== 'owner' || true));
+      this.roles.set(roles);
       this.staff.set(staff);
-      if (!this.roleId()) this.roleId.set(roles.find((r) => r.name === 'counter')?.id ?? roles[0]?.id ?? 0);
+      if (!this.assignableRoles().some((r) => r.id === this.roleId())) this.roleId.set(this.assignableRoles().find((r) => r.name.toLowerCase() === 'counter')?.id ?? this.assignableRoles()[0]?.id ?? 0);
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {

@@ -79,7 +79,7 @@ interface DirectoryHotel {
       @if (loading()) {
         <p class="mt-10 text-center text-muted"><i class="fa-solid fa-circle-notch fa-spin mr-2" aria-hidden="true"></i>Loading restaurants...</p>
       } @else {
-        <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           @for (h of hotels(); track h.hotel_slug) {
             <article class="flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
               <div class="relative h-40 bg-forest-900/10">

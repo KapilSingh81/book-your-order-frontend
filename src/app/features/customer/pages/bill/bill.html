@@ -5,9 +5,14 @@
         <h1 class="text-3xl font-extrabold sm:text-4xl">{{ receipt() ? lang.t('Your bill') : lang.t('Bill and payment') }}</h1>
         <p class="mt-1 text-muted">{{ cart.table() ? lang.t('Table') + ' ' + cart.table() + '. ' : '' }}Pay for yourself, or for the whole table.</p>
       </div>
-      <button type="button" (click)="me.openModal()" class="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-semibold hover:bg-paper">
-        <i class="fa-solid fa-user-pen text-forest-700"></i> {{ lang.t('Change table / seat') }}
-      </button>
+      <div class="flex flex-wrap gap-2">
+        <a [routerLink]="base() + '/history'" class="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-semibold hover:bg-paper">
+        <i class="fa-solid fa-clock-rotate-left text-forest-700" aria-hidden="true"></i> {{ lang.t('Past bills', 'पुराने बिल') }}
+      </a>
+        <button type="button" (click)="me.openModal()" class="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-semibold hover:bg-paper">
+          <i class="fa-solid fa-user-pen text-forest-700"></i> {{ lang.t('Change table / seat') }}
+        </button>
+      </div>
     </div>
     <div class="mt-4 inline-flex rounded-full bg-paper p-1 ring-1 ring-line" role="tablist" aria-label="Bill for">
       <button type="button" role="tab" [attr.aria-selected]="scope() === 'mine'" (click)="scope.set('mine')" class="rounded-full px-5 py-2 text-sm font-bold transition" [class]="scope() === 'mine' ? 'bg-forest-900 text-white' : 'text-muted'">{{ lang.t('My bill') }}</button>
@@ -21,7 +26,10 @@
         <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest-900/10 text-3xl text-forest-800" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span>
         <h2 class="mt-4 text-2xl font-extrabold">There is nothing to pay yet</h2>
         <p class="mx-auto mt-1 max-w-sm text-muted">Once you have sent an order to the counter, the bill builds up here.</p>
-        <a [routerLink]="base() + '/menu'" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-marigold-400 px-7 font-display font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Browse the menu') }} <i class="fa-solid fa-arrow-right text-xs"></i></a>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a [routerLink]="base() + '/menu'" class="inline-flex h-12 items-center gap-2 rounded-full bg-marigold-400 px-7 font-display font-extrabold text-forest-950 hover:bg-marigold-300">{{ lang.t('Browse the menu') }} <i class="fa-solid fa-arrow-right text-xs"></i></a>
+          <a [routerLink]="base() + '/history'" class="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-white px-6 font-semibold text-forest-900 hover:bg-paper"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> {{ lang.t('See past bills', 'पुराने बिल देखें') }}</a>
+        </div>
       </div>
     </div>
   } @else {

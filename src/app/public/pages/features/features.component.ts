@@ -46,7 +46,7 @@ import { FeatureCardComponent } from '../../components/feature-card/feature-card
         <div class="mb-12">
           <h2 class="font-display text-2xl font-extrabold text-ink">1. Guest QR Ordering &amp; Dining Experience</h2>
           <p class="mt-1 text-sm text-muted">Fast, mobile-first ordering directly from the table QR code.</p>
-          <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <app-feature-card
               icon="fa-qrcode"
               title="Instant Table QR Menu"
@@ -73,7 +73,7 @@ import { FeatureCardComponent } from '../../components/feature-card/feature-card
         <div class="mb-12">
           <h2 class="font-display text-2xl font-extrabold text-ink">2. Counter, Kitchen &amp; Billing Operations</h2>
           <p class="mt-1 text-sm text-muted">Keep counter and kitchen teams synchronized without shouting order tickets.</p>
-          <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <app-feature-card
               icon="fa-bell"
               title="Real-Time SSE + Push + Sound"
@@ -100,7 +100,7 @@ import { FeatureCardComponent } from '../../components/feature-card/feature-card
         <div id="formats" class="mb-12 scroll-mt-20">
           <h2 class="font-display text-2xl font-extrabold text-ink">3. Owner Analytics, Hotel Studio &amp; Reach</h2>
           <p class="mt-1 text-sm text-muted">Full control over your brand, menu, and daily performance metrics.</p>
-          <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <app-feature-card
               icon="fa-chart-column"
               title="Owner Business Dashboard"

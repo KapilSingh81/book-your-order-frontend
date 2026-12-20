@@ -25,14 +25,14 @@
   @if (orders.pendingAlerts().length) {
     <section class="mt-4 flex flex-wrap gap-2" aria-label="Requests from tables" aria-live="polite">
       @for (a of orders.pendingAlerts(); track a.id) {
-        <div class="flex items-center gap-3 rounded-2xl bg-chili-500 py-2 pl-4 pr-2 text-white shadow">
+        <div class="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl bg-chili-500 py-2 pl-4 pr-2 text-white shadow">
           <i class="fa-solid" [class]="a.type === 'bill' ? 'fa-receipt' : 'fa-bell'"></i>
           <span class="text-sm font-bold">Table {{ a.table }}{{ a.guestName ? ' (' + a.guestName + ')' : '' }} {{ a.type === 'bill' ? 'wants the bill' : 'called a waiter' }}</span>
           <span class="text-xs text-white/75">{{ minutesAgo(a.at) }} min ago</span>
           @if (a.type === 'bill') {
-            <button type="button" (click)="selected.set(a.table)" class="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-chili-600 hover:bg-marigold-300">Open bill</button>
+            <button type="button" (click)="selected.set(a.table)" class="min-h-9 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-chili-600 hover:bg-marigold-300">Open bill</button>
           }
-          <button type="button" (click)="orders.resolveAlert(a.id)" class="rounded-xl bg-white/20 px-3 py-1.5 text-xs font-bold hover:bg-white/30">Done</button>
+          <button type="button" (click)="orders.resolveAlert(a.id)" class="min-h-9 rounded-xl bg-white/20 px-3 py-1.5 text-xs font-bold hover:bg-white/30">Done</button>
         </div>
       }
     </section>
@@ -40,28 +40,28 @@
 
   <!-- tabs -->
   <div class="mt-5 flex flex-wrap items-center gap-2">
-  <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Counter views">
-    <button type="button" role="tab" [attr.aria-selected]="tab() === 'orders'" (click)="tab.set('orders')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'orders' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
-      <i class="fa-solid fa-list-check mr-1.5"></i>{{ lang.t('Orders') }}
+  <div class="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2" role="tablist" aria-label="Counter views">
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'orders'" (click)="tab.set('orders')" class="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1.5 text-xs font-bold leading-tight transition sm:h-11 sm:flex-row sm:gap-0 sm:rounded-full sm:px-5 sm:py-0 sm:text-sm" [class]="tab() === 'orders' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
+      <i class="fa-solid fa-list-check sm:mr-1.5"></i>{{ lang.t('Orders') }}
     </button>
-    <button type="button" role="tab" [attr.aria-selected]="tab() === 'tables'" (click)="tab.set('tables')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'tables' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
-      <i class="fa-solid fa-chair mr-1.5"></i>{{ lang.t('Tables and bills') }}
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'tables'" (click)="tab.set('tables')" class="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1.5 text-xs font-bold leading-tight transition sm:h-11 sm:flex-row sm:gap-0 sm:rounded-full sm:px-5 sm:py-0 sm:text-sm" [class]="tab() === 'tables' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
+      <i class="fa-solid fa-chair sm:mr-1.5"></i>{{ lang.t('Tables and bills') }}
     </button>
-    <button type="button" role="tab" [attr.aria-selected]="tab() === 'bills'" (click)="tab.set('bills')" class="h-11 rounded-full px-5 text-sm font-bold transition" [class]="tab() === 'bills' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
-      <i class="fa-solid fa-receipt mr-1.5"></i>{{ lang.t('Paid bills', 'भुगतान हुए बिल') }}
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'bills'" (click)="tab.set('bills')" class="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1.5 text-xs font-bold leading-tight transition sm:h-11 sm:flex-row sm:gap-0 sm:rounded-full sm:px-5 sm:py-0 sm:text-sm" [class]="tab() === 'bills' ? 'bg-forest-900 text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-line/60'">
+      <i class="fa-solid fa-receipt sm:mr-1.5"></i>{{ lang.t('Paid bills', 'भुगतान हुए बिल') }}
     </button>
   </div>
-    <button type="button" (click)="orderFor.set(null)" class="h-11 rounded-full bg-marigold-400 px-5 text-sm font-extrabold text-forest-950 transition hover:bg-marigold-300 sm:ml-auto"><i class="fa-solid fa-plus mr-1.5"></i>{{ lang.t('New order', 'नया ऑर्डर') }}</button>
+    <button type="button" (click)="orderFor.set(null)" class="h-11 w-full rounded-full bg-marigold-400 px-5 text-sm font-extrabold text-forest-950 transition hover:bg-marigold-300 sm:ml-auto sm:w-auto"><i class="fa-solid fa-plus mr-1.5"></i>{{ lang.t('New order', 'नया ऑर्डर') }}</button>
   </div>
 
   @if (tab() === 'orders') {
     <div class="mt-3 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="How to arrange orders">
       <span class="font-semibold text-muted">Arrange</span>
-      <button type="button" (click)="orders.grouped.set(true)" [attr.aria-pressed]="orders.grouped()" class="h-9 rounded-full px-4 font-bold transition" [class]="orders.grouped() ? 'bg-marigold-400 text-forest-950' : 'bg-white ring-1 ring-line'">By table and customer</button>
-      <button type="button" (click)="orders.grouped.set(false)" [attr.aria-pressed]="!orders.grouped()" class="h-9 rounded-full px-4 font-bold transition" [class]="!orders.grouped() ? 'bg-marigold-400 text-forest-950' : 'bg-white ring-1 ring-line'">By time</button>
+      <button type="button" (click)="orders.grouped.set(true)" [attr.aria-pressed]="orders.grouped()" class="h-10 rounded-full px-3 font-bold transition sm:h-9 sm:px-4" [class]="orders.grouped() ? 'bg-marigold-400 text-forest-950' : 'bg-white ring-1 ring-line'">By table and customer</button>
+      <button type="button" (click)="orders.grouped.set(false)" [attr.aria-pressed]="!orders.grouped()" class="h-10 rounded-full px-3 font-bold transition sm:h-9 sm:px-4" [class]="!orders.grouped() ? 'bg-marigold-400 text-forest-950' : 'bg-white ring-1 ring-line'">By time</button>
     </div>
 
-    <div class="mt-4 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
+    <div class="mt-4 grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
       @for (st of orders.stages(); track st.key) {
         <section
           class="rounded-[28px] p-3 ring-1"

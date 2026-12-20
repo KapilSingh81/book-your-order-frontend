@@ -24,8 +24,8 @@
       <label>{{ lang.t('Minimum bill', 'कम से कम बिल') }}<input type="number" min="0" placeholder="0" [value]="form().minAmount" (input)="set('minAmount', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
       @if (form().type === 'percent') { <label>{{ lang.t('Most it can take off', 'ज़्यादा से ज़्यादा छूट') }}<input type="number" min="1" [placeholder]="lang.t('No limit', 'कोई सीमा नहीं')" [value]="form().maxDiscount" (input)="set('maxDiscount', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label> }
       <label>{{ lang.t('Times it can be used', 'कितनी बार चलेगा') }}<input type="number" min="1" [placeholder]="lang.t('No limit', 'कोई सीमा नहीं')" [value]="form().usageLimit" (input)="set('usageLimit', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
-      <label>{{ lang.t('First day', 'पहला दिन') }}<input type="date" [value]="form().startsOn" (change)="set('startsOn', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
-      <label>{{ lang.t('Last day', 'आखिरी दिन') }}<input type="date" [value]="form().endsOn" (change)="set('endsOn', $any($event.target).value)" class="mt-1 h-11 w-full rounded-xl border border-line bg-paper px-3" /></label>
+      <label>{{ lang.t('First day', 'पहला दिन') }}<input type="date" [value]="form().startsOn" (change)="set('startsOn', $any($event.target).value)" class="mt-1 h-11 w-full min-w-0 rounded-xl border border-line bg-paper px-2 text-sm sm:px-3" /></label>
+      <label>{{ lang.t('Last day', 'आखिरी दिन') }}<input type="date" [value]="form().endsOn" (change)="set('endsOn', $any($event.target).value)" class="mt-1 h-11 w-full min-w-0 rounded-xl border border-line bg-paper px-2 text-sm sm:px-3" /></label>
     </div>
     <button type="submit" [disabled]="saving()" class="mt-4 h-11 rounded-xl bg-marigold-400 px-6 text-sm font-extrabold text-forest-950 hover:bg-marigold-300 disabled:opacity-60">{{ lang.t('Create coupon', 'कूपन बनाएं') }}</button>
   </form>

@@ -12,13 +12,13 @@ import { SeoService } from '../../../shared/services/seo.service';
   template: `
     <div class="min-h-screen bg-paper text-ink">
       <header class="border-b border-line bg-white">
-        <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-8">
-          <a routerLink="/restaurants" class="inline-flex items-center gap-2 text-sm font-bold text-forest-900"><i class="fa-solid fa-arrow-left"></i> {{ lang.t('All Hotels') }}</a>
-          <div class="flex items-center gap-2">
-            <button type="button" (click)="lang.toggle()" class="h-9 rounded-full bg-paper px-3 text-xs font-bold hover:bg-line">
+        <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-8">
+          <a routerLink="/restaurants" class="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-bold text-forest-900"><i class="fa-solid fa-arrow-left"></i> {{ lang.t('All Hotels') }}</a>
+          <div class="flex min-w-0 items-center gap-2">
+            <button type="button" (click)="lang.toggle()" class="h-9 shrink-0 rounded-full bg-paper px-3 text-xs font-bold hover:bg-line">
               {{ lang.lang() === 'en' ? 'हिंदी' : 'EN' }}
             </button>
-            <a [routerLink]="['/h', menu.slug()]" class="inline-flex h-10 items-center gap-2 rounded-full bg-marigold-400 px-5 text-sm font-extrabold text-forest-950">{{ lang.t('Open Interactive Menu') }}</a>
+            <a [routerLink]="['/h', menu.slug()]" class="inline-flex h-10 min-w-0 items-center gap-2 rounded-full bg-marigold-400 px-4 text-sm font-extrabold text-forest-950 sm:px-5"><span class="truncate">{{ lang.t('Open Interactive Menu') }}</span></a>
           </div>
         </div>
       </header>
@@ -31,10 +31,10 @@ import { SeoService } from '../../../shared/services/seo.service';
             }
             <div class="p-6 sm:p-8">
               <div class="flex flex-wrap items-start justify-between gap-4">
-                <div class="flex items-center gap-4">
-                  <img [src]="menu.logoOf()" alt="" class="h-16 w-16 rounded-2xl bg-paper object-contain p-1" />
+                <div class="flex min-w-0 items-center gap-4">
+                  <img [src]="menu.logoOf()" alt="" class="h-16 w-16 shrink-0 rounded-2xl bg-paper object-contain p-1" />
                   <div>
-                    <h1 class="font-display text-3xl font-extrabold">{{ menu.hotel().name }}</h1>
+                    <h1 class="break-words font-display text-2xl font-extrabold sm:text-3xl">{{ menu.hotel().name }}</h1>
                     <p class="text-sm text-muted">{{ menu.hotel().address }}@if (menu.hotel().city) { , {{ menu.hotel().city }} }</p>
                     <p class="mt-1 text-sm font-semibold text-forest-800">{{ menu.hotel().phone }}</p>
                   </div>
@@ -53,9 +53,9 @@ import { SeoService } from '../../../shared/services/seo.service';
 
           <section class="mt-8">
             <h2 class="font-display text-2xl font-extrabold">{{ lang.t('Menu Preview') }} ({{ menu.dishes().length }})</h2>
-            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               @for (d of menu.dishes(); track d.id) {
-                <div class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
+                <div class="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
                   <div class="min-w-0">
                     <p class="font-bold">{{ d.name }}</p>
                     <p class="truncate text-xs text-muted">{{ d.desc }}</p>

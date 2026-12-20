@@ -40,11 +40,11 @@
         <ul class="divide-y divide-line">
           @for (l of cart.detailed(); track l.id + l.p) {
             <li class="flex items-center gap-3 py-3.5" [class.opacity-60]="!l.dish.available">
-              <img [src]="image(l.dish)" alt="" class="h-16 w-16 shrink-0 rounded-2xl bg-paper object-cover" [class.grayscale]="!l.dish.available" width="64" height="64" />
+              <img [src]="image(l.dish)" alt="" class="h-14 w-14 shrink-0 rounded-2xl sm:h-16 sm:w-16 bg-paper object-cover" [class.grayscale]="!l.dish.available" width="64" height="64" />
               <div class="min-w-0 flex-1">
-                <p class="flex items-center gap-2 font-semibold leading-snug">
+                <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold leading-snug">
                   <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="l.dish.veg ? 'bg-leaf' : 'bg-red-700'"></span>
-                  <span class="truncate">{{ l.dish.name }}</span>
+                  <span class="min-w-0 break-words sm:truncate">{{ l.dish.name }}</span>
                   @if (l.dish.portions.length > 1 || l.portion.label !== 'Regular') { <span class="shrink-0 rounded-full bg-paper px-2 py-0.5 text-xs font-bold text-forest-800">{{ l.portion.label }}</span> }
                 </p>
                 @if (l.dish.available) {

@@ -28,7 +28,7 @@ import { PricingCardComponent } from '../../components/pricing-card/pricing-card
     </section>
 
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-8 lg:py-16">
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         @for (p of leads.plans(); track p.pk_plan_id) {
           <app-pricing-card
             [plan]="p"

@@ -1,41 +1,32 @@
 <div class="flex min-h-screen flex-col bg-paper">
   <header class="sticky top-0 z-40 bg-forest-950 text-white shadow-lg print:hidden">
-    <div class="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:gap-x-3 sm:px-6" [class]="isAdmin() ? 'sm:pb-0' : 'sm:py-0'">
-      <a routerLink="/staff" class="flex items-center gap-2.5 max-[400px]:hidden" aria-label="Staff home">
-        <img [src]="menu.logoOf()" alt="" class="h-9 w-9 rounded-lg object-contain" width="36" height="36" />
-        <span class="hidden font-display text-base font-extrabold leading-none sm:block">
-          {{ session.user()?.hotelName || hotel().name }}
-          <span class="mt-1 block text-[11px] font-medium text-white/60">Staff Portal</span>
+    <div class="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:gap-x-3 sm:px-6" [class]="isAdmin() ? 'lg:pb-0' : 'lg:py-0'">
+      <!-- Phone / tablet: nav items live in the left drawer, opened from here -->
+      <button #navToggle type="button" (click)="openNav()" class="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 lg:hidden"
+        [attr.aria-label]="lang.t('Open menu', 'मेनू खोलें')" [attr.aria-expanded]="navOpen()" aria-controls="staff-nav-drawer">
+        <i class="fa-solid fa-bars text-lg"></i>
+        @if (orders.newOrders().length) {
+          <span class="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-chili-500 ring-2 ring-forest-950" aria-hidden="true"></span>
+        }
+      </button>
+
+      <a routerLink="/staff" class="flex min-w-0 flex-1 items-center gap-2.5 lg:flex-none" aria-label="Staff home">
+        <img [src]="menu.logoOf()" alt="" class="h-9 w-9 shrink-0 rounded-lg object-contain" width="36" height="36" />
+        <span class="min-w-0 font-display text-sm font-extrabold leading-none sm:text-base">
+          <span class="block truncate">{{ hotelName() }}</span>
+          <span class="mt-1 block truncate text-[11px] font-medium text-white/60">{{ lang.t('Staff Portal', 'स्टाफ पोर्टल') }}</span>
         </span>
       </a>
 
-      <!-- Owner ke 10 links chhoti screen par ek line me nahi aate, isliye unki apni line hai -->
-      <nav class="no-scrollbar order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto px-1 pb-1" [class]="isAdmin() ? 'sm:pb-2' : 'sm:order-none sm:mx-0 sm:ml-4 sm:w-auto sm:min-w-0 sm:p-0'" aria-label="Staff">
-        @if (isAdmin()) {
-          <a routerLink="/staff/admin/dashboard" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-chart-line max-[400px]:hidden"></i> {{ lang.t('Dashboard') }}</a>
-          <a routerLink="/staff/admin/reports" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-file-invoice-dollar max-[400px]:hidden"></i> {{ lang.t('Reports') }}</a>
-        }
-        @if (canCounter()) {
-          <a routerLink="/staff/counter" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
-            <i class="fa-solid fa-cash-register max-[400px]:hidden"></i> {{ lang.t('Counter') }}
-            @if (orders.newOrders().length) {
+      <!-- Desktop (lg+): owner ke 10 links apni line me, baaki roles ke inline -->
+      <nav class="no-scrollbar order-last -mx-1 hidden w-full items-center gap-0.5 overflow-x-auto xl:gap-1 px-1 pb-1 lg:flex" [class]="isAdmin() ? 'lg:pb-2' : 'lg:order-none lg:mx-0 lg:ml-4 lg:w-auto lg:min-w-0 lg:p-0'" aria-label="Staff">
+        @for (item of navItems(); track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold text-white/85 transition hover:bg-white/10 xl:px-3 xl:text-sm">
+            <i class="fa-solid" [class]="item.icon"></i> {{ lang.t(item.en, item.hi) }}
+            @if (item.badge && orders.newOrders().length) {
               <span class="grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ orders.newOrders().length }}</span>
             }
           </a>
-        }
-        <a routerLink="/staff/kitchen" routerLinkActive="!bg-marigold-400 !text-forest-950" class="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10">
-          <i class="fa-solid fa-fire-burner max-[400px]:hidden"></i> {{ lang.t('Kitchen') }}
-          @if (orders.newOrders().length) {
-            <span class="grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ orders.newOrders().length }}</span>
-          }
-        </a>
-        @if (isAdmin()) {
-          <a routerLink="/staff/admin/menu" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-book-open max-[400px]:hidden"></i> {{ lang.t('Menu') }}</a>
-          <a routerLink="/staff/admin/tables" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-qrcode max-[400px]:hidden"></i> QR</a>
-          <a routerLink="/staff/admin/staff" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-user-group max-[400px]:hidden"></i> {{ lang.t('Staff') }}</a>
-          <a routerLink="/staff/admin/coupons" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-tags max-[400px]:hidden"></i> {{ lang.t('Offers', 'ऑफ़र') }}</a>
-          <a routerLink="/staff/admin/hotel" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-sliders max-[400px]:hidden"></i> {{ lang.t('Studio') }}</a>
-          <a routerLink="/staff/admin/complaints" routerLinkActive="!bg-marigold-400 !text-forest-950" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-white/85 transition hover:bg-white/10"><i class="fa-solid fa-comment-dots max-[400px]:hidden"></i> {{ lang.t('Feedback') }}</a>
         }
       </nav>
 
@@ -48,27 +39,28 @@
           {{ orders.syncError() ? lang.t('Offline') : lang.t('Live') }}
         </span>
         <app-call-staff />
-        <button type="button" (click)="togglePush()" [disabled]="push.busy()" class="relative grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" [attr.aria-pressed]="push.enabled()">
+        <button type="button" (click)="togglePush()" [disabled]="push.busy()" class="relative grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" [attr.aria-pressed]="push.enabled()"
+          [attr.aria-label]="lang.t('Order notifications', 'ऑर्डर नोटिफ़िकेशन')" [title]="lang.t('Order notifications', 'ऑर्डर नोटिफ़िकेशन')">
           <i class="fa-solid" [class]="push.enabled() ? 'fa-bell text-marigold-400' : 'fa-bell-slash text-white/60'"></i>
         </button>
-        <button type="button" (click)="sound.toggle()" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 max-[340px]:hidden" [attr.aria-pressed]="sound.enabled()">
+        <button type="button" (click)="sound.toggle()" class="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 max-[340px]:hidden" [attr.aria-pressed]="sound.enabled()"
+          [attr.aria-label]="lang.t('Order sound', 'ऑर्डर की आवाज़')" [title]="lang.t('Order sound', 'ऑर्डर की आवाज़')">
           <i class="fa-solid" [class]="sound.enabled() ? 'fa-volume-high' : 'fa-volume-xmark text-white/50'"></i>
         </button>
 
-        <div class="relative">
-          <button type="button" (click)="menuOpen.set(!menuOpen())" class="inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-3 text-sm font-semibold sm:pr-4 transition hover:bg-white/20" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu">
+        <!-- Phones: profile / sign out are in the drawer footer -->
+        <div class="relative hidden sm:block">
+          <button type="button" (click)="menuOpen.set(!menuOpen())" class="inline-flex h-10 max-w-[14rem] items-center gap-2 rounded-full bg-white/10 px-3 text-sm font-semibold sm:pr-4 transition hover:bg-white/20" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" [attr.aria-label]="lang.t('Account menu', 'अकाउंट मेनू')">
             <i class="fa-solid fa-circle-user text-marigold-400"></i>
-            <span class="hidden sm:inline">{{ session.user()?.name }}</span>
-            <i class="fa-solid fa-chevron-down hidden text-[10px] text-white/60 sm:inline"></i>
+            <span class="hidden truncate lg:inline">{{ session.user()?.name }}</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-white/60"></i>
           </button>
           @if (menuOpen()) {
-            <div class="absolute right-0 top-12 z-50 w-72 rounded-2xl bg-white p-2 text-ink shadow-2xl ring-1 ring-line" role="menu" (click)="menuOpen.set(false)">
-              <a routerLink="/staff/profile" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-user-gear w-4 text-forest-700"></i> {{ lang.t('Profile & Password') }}</a>
-              @if (isAdmin()) {
-                <a routerLink="/staff/admin/plan" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-crown w-4 text-marigold-600"></i> {{ lang.t('Plan & Upgrade') }}</a>
+            <div class="absolute right-0 top-12 z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-2 text-ink shadow-2xl ring-1 ring-line" role="menu" (click)="menuOpen.set(false)">
+              <p class="truncate px-3 pb-1 pt-2 text-xs font-semibold text-muted lg:hidden">{{ session.user()?.name }}</p>
+              @for (l of accountLinks(); track l.path) {
+                <a [routerLink]="l.path" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid w-4" [class]="l.icon + ' ' + l.tone"></i> {{ lang.t(l.en, l.hi) }}</a>
               }
-              <a routerLink="/staff/support" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-headset w-4 text-forest-700"></i> {{ lang.t('Platform Support') }}</a>
-              <a routerLink="/staff/guide" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-book w-4 text-forest-700"></i> {{ lang.t('Guide') }} (EN / हिंदी)</a>
               <a [routerLink]="customerLink()" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-paper" role="menuitem"><i class="fa-solid fa-qrcode w-4 text-forest-700"></i> {{ lang.t('Open guest view') }}</a>
               <button type="button" (click)="logout()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-chili-600 hover:bg-paper" role="menuitem"><i class="fa-solid fa-right-from-bracket w-4"></i> {{ lang.t('Sign out') }}</button>
             </div>
@@ -77,5 +69,80 @@
       </div>
     </div>
   </header>
+
+  <!-- Mobile / tablet nav drawer (left). Hidden from lg up, where the header nav shows. -->
+  <div class="lg:hidden print:hidden">
+    <div class="fixed inset-0 z-50 bg-forest-950/60 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none"
+      [class]="navOpen() ? 'opacity-100' : 'pointer-events-none opacity-0'" (click)="closeNav()" aria-hidden="true"></div>
+    <aside #navDrawer id="staff-nav-drawer" role="dialog" aria-modal="true" [attr.aria-label]="lang.t('Staff menu', 'स्टाफ मेनू')" tabindex="-1"
+      [attr.inert]="navOpen() ? null : ''"
+      class="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,86vw)] flex-col bg-forest-950 text-white shadow-2xl outline-none transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none"
+      [class]="navOpen() ? 'visible translate-x-0' : 'invisible -translate-x-full'">
+      <div class="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+        <img [src]="menu.logoOf()" alt="" class="h-10 w-10 shrink-0 rounded-lg object-contain" width="40" height="40" />
+        <div class="min-w-0 flex-1">
+          <p class="truncate font-display text-base font-extrabold leading-tight">{{ hotelName() }}</p>
+          <p class="truncate text-xs text-white/60">{{ session.user()?.name }} · {{ lang.t('Staff Portal', 'स्टाफ पोर्टल') }}</p>
+        </div>
+        <button #navClose type="button" (click)="closeNav()" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" [attr.aria-label]="lang.t('Close menu', 'मेनू बंद करें')">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto overscroll-contain px-3 py-3" [attr.aria-label]="lang.t('Staff', 'स्टाफ')">
+        <ul class="space-y-1">
+          @for (item of navItems(); track item.path) {
+            <li>
+              <a [routerLink]="item.path" routerLinkActive="!bg-marigold-400 !text-forest-950" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null" (click)="closeNav()"
+                class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-white/85 transition hover:bg-white/10">
+                <i class="fa-solid w-5 text-center" [class]="item.icon"></i>
+                <span class="min-w-0 flex-1 truncate">{{ lang.t(item.en, item.hi) }}</span>
+                @if (item.badge && orders.newOrders().length) {
+                  <span class="grid h-5 min-w-5 place-items-center rounded-full bg-chili-500 px-1 text-[11px] font-bold text-white">{{ orders.newOrders().length }}</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+        <p class="mt-5 px-3 text-[11px] font-bold uppercase tracking-wider text-white/40">{{ lang.t('Account', 'अकाउंट') }}</p>
+        <ul class="mt-1 space-y-1">
+          @for (l of accountLinks(); track l.path) {
+            <li>
+              <a [routerLink]="l.path" routerLinkActive="!bg-marigold-400 !text-forest-950" (click)="closeNav()" class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-white/80 transition hover:bg-white/10">
+                <i class="fa-solid w-5 text-center" [class]="l.icon"></i><span class="min-w-0 flex-1 truncate">{{ lang.t(l.en, l.hi) }}</span>
+              </a>
+            </li>
+          }
+          <li>
+            <a [routerLink]="customerLink()" target="_blank" rel="noopener noreferrer" (click)="closeNav()" class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-white/80 transition hover:bg-white/10">
+              <i class="fa-solid fa-qrcode w-5 text-center"></i><span class="min-w-0 flex-1 truncate">{{ lang.t('Open guest view') }}</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-white/40"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="space-y-2 border-t border-white/10 p-3">
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="lang.toggle()" class="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-sm font-bold hover:bg-white/20">
+            <i class="fa-solid fa-language"></i> {{ lang.lang() === 'en' ? 'हिंदी' : 'English' }}
+          </button>
+          <button type="button" (click)="sound.toggle()" class="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-white/10 px-3 text-sm font-bold hover:bg-white/20" [attr.aria-pressed]="sound.enabled()">
+            <i class="fa-solid" [class]="sound.enabled() ? 'fa-volume-high' : 'fa-volume-xmark text-white/50'"></i> {{ lang.t('Sound', 'आवाज़') }}
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 px-1 text-xs font-semibold text-white/70">
+          <span class="inline-flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full" [class]="orders.syncError() ? 'bg-chili-500' : 'bg-leaf'"></span>
+            {{ orders.syncError() ? lang.t('Offline') : lang.t('Live') }}
+          </span>
+        </div>
+        <button type="button" (click)="logout()" class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-chili-600/90 text-sm font-bold text-white transition hover:bg-chili-600">
+          <i class="fa-solid fa-right-from-bracket"></i> {{ lang.t('Sign out') }}
+        </button>
+      </div>
+    </aside>
+  </div>
+
   <router-outlet />
 </div>

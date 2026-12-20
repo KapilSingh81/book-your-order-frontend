@@ -8,11 +8,11 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-semibold text-muted">{{ label() }}</span>
         <div class="flex flex-wrap gap-2">
-          <button type="button" (click)="useGps()" [disabled]="locating()" class="rounded-xl bg-white px-3 py-1.5 text-xs font-bold ring-1 ring-line hover:bg-forest-900 hover:text-white disabled:opacity-60">
+          <button type="button" (click)="useGps()" [disabled]="locating()" class="min-h-9 rounded-xl bg-white px-3 py-1.5 text-xs font-bold ring-1 ring-line hover:bg-forest-900 hover:text-white disabled:opacity-60">
             <i class="fa-solid fa-location-crosshairs mr-1"></i>{{ locating() ? 'Locating...' : 'Use Current Location' }}
           </button>
           @if (hasCoords()) {
-            <button type="button" (click)="showMap.set(!showMap())" class="rounded-xl bg-white px-3 py-1.5 text-xs font-bold ring-1 ring-line hover:bg-paper">
+            <button type="button" (click)="showMap.set(!showMap())" class="min-h-9 rounded-xl bg-white px-3 py-1.5 text-xs font-bold ring-1 ring-line hover:bg-paper">
               <i class="fa-solid fa-map-location-dot mr-1 text-forest-700"></i>{{ showMap() ? 'Hide Map' : 'Preview Map' }}
             </button>
           }
@@ -26,9 +26,9 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
           (input)="query.set($any($event.target).value)"
           (keydown.enter)="findAddress($event)"
           placeholder="Search hotel address or area on map..."
-          class="h-10 flex-1 rounded-xl border border-line bg-white px-3 text-xs outline-none focus:border-forest-700"
+          class="h-10 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-xs outline-none focus:border-forest-700"
         />
-        <button type="button" (click)="findAddress()" [disabled]="searching()" class="h-10 rounded-xl bg-forest-900 px-3.5 text-xs font-bold text-white hover:bg-forest-800 disabled:opacity-60">
+        <button type="button" (click)="findAddress()" [disabled]="searching()" class="h-10 shrink-0 whitespace-nowrap rounded-xl bg-forest-900 px-3.5 text-xs font-bold text-white hover:bg-forest-800 disabled:opacity-60">
           {{ searching() ? 'Finding...' : 'Find Pin' }}
         </button>
       </div>
@@ -38,11 +38,11 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
       }
 
       <div class="grid grid-cols-2 gap-2">
-        <label class="block">
+        <label class="block min-w-0">
           <span class="text-[11px] font-semibold text-muted">Latitude</span>
           <input type="text" placeholder="e.g. 26.912434" [value]="lat()" (change)="onManual($any($event.target).value, lng())" class="mt-0.5 h-10 w-full rounded-xl border border-line bg-white px-3 text-xs tabular-nums outline-none focus:border-forest-700" />
         </label>
-        <label class="block">
+        <label class="block min-w-0">
           <span class="text-[11px] font-semibold text-muted">Longitude</span>
           <input type="text" placeholder="e.g. 75.787271" [value]="lng()" (change)="onManual(lat(), $any($event.target).value)" class="mt-0.5 h-10 w-full rounded-xl border border-line bg-white px-3 text-xs tabular-nums outline-none focus:border-forest-700" />
         </label>

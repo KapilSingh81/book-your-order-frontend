@@ -37,9 +37,11 @@ const localDay = (shift: number): string => {
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <a routerLink="/staff/admin/reports" class="inline-flex h-10 items-center gap-2 rounded-xl bg-forest-900 px-4 text-xs font-bold text-white hover:bg-forest-800"><i class="fa-solid fa-file-invoice-dollar"></i> {{ lang.t("Today's full report", 'आज की पूरी रिपोर्ट') }}</a>
-          <input type="date" [value]="from()" (change)="from.set($any($event.target).value); load()" class="h-10 rounded-xl border border-line bg-white px-3 text-xs font-semibold" />
-          <span class="text-xs text-muted">to</span>
-          <input type="date" [value]="to()" (change)="to.set($any($event.target).value); load()" class="h-10 rounded-xl border border-line bg-white px-3 text-xs font-semibold" />
+          <div class="flex w-full items-center gap-2 sm:w-auto">
+            <input type="date" [value]="from()" (change)="from.set($any($event.target).value); load()" class="h-10 w-0 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 text-xs font-semibold sm:w-auto sm:flex-none sm:px-3" [attr.aria-label]="lang.t('From date', 'शुरू की तारीख')" />
+            <span class="shrink-0 text-xs text-muted">to</span>
+            <input type="date" [value]="to()" (change)="to.set($any($event.target).value); load()" class="h-10 w-0 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 text-xs font-semibold sm:w-auto sm:flex-none sm:px-3" [attr.aria-label]="lang.t('To date', 'आखिरी तारीख')" />
+          </div>
         </div>
       </div>
 
@@ -54,7 +56,7 @@ const localDay = (shift: number): string => {
               <h2 class="text-lg font-extrabold">{{ lang.t('Finish setting up your hotel', 'अपने होटल का सेटअप पूरा करें') }}</h2>
               <p class="text-sm text-muted">{{ steps().length - stepsLeft().length }} / {{ steps().length }} {{ lang.t('done', 'पूरे') }}</p>
             </div>
-            <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               @for (s of steps(); track s.link + s.label) {
                 <li>
                   <a [routerLink]="s.link" class="flex h-full items-center gap-3 rounded-2xl border border-line p-3 text-sm hover:bg-paper">

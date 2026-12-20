@@ -165,7 +165,7 @@ interface PublicHotelPreview {
 
     <!-- 1b. PRODUCT PREVIEW -->
     <section class="relative overflow-hidden py-16 lg:py-24" aria-labelledby="preview-title">
-      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+      <div class="mx-auto grid grid-cols-1 max-w-7xl items-center gap-10 px-4 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div class="reveal min-w-0">
           <span class="text-xs font-extrabold uppercase tracking-[0.16em] text-forest-700">{{ lang.t('See it in action', 'लाइव देखें') }}</span>
           <h2 id="preview-title" class="mt-3 font-display text-3xl font-extrabold text-ink sm:text-[2.6rem] sm:leading-[1.1]">
@@ -286,7 +286,7 @@ interface PublicHotelPreview {
                       <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-leaf opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-leaf"></span></span> Live
                     </span>
                   </div>
-                  <div class="grid gap-2.5 sm:grid-cols-2">
+                  <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div class="rounded-2xl border border-line border-l-4 border-l-marigold-400 bg-white p-3">
                       <div class="flex items-center justify-between text-xs font-bold">
                         <span>Table 2 &middot; Seat 1</span>
@@ -361,7 +361,7 @@ interface PublicHotelPreview {
           </p>
         </div>
 
-        <div class="relative mt-12 grid gap-5 md:grid-cols-2 md:gap-8">
+        <div class="relative mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-8">
           <div class="reveal rounded-3xl border border-line bg-paper p-7 sm:p-8">
             <p class="inline-flex items-center gap-2 rounded-full bg-chili-500/10 px-3 py-1 text-xs font-extrabold text-chili-600">
               <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -410,7 +410,7 @@ interface PublicHotelPreview {
           <a routerLink="/demo" class="text-sm font-bold text-forest-800 hover:underline">{{ lang.t('Request a tailored demo', 'अपने बिज़नेस के लिए डेमो लें') }} &rarr;</a>
         </div>
 
-        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           @for (f of formats; track f.title) {
             <article class="reveal group relative overflow-hidden rounded-3xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-forest-900/20 hover:shadow-xl hover:shadow-forest-900/10">
               <div class="relative h-36 overflow-hidden">
@@ -445,7 +445,7 @@ interface PublicHotelPreview {
           </a>
         </div>
 
-        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <app-feature-card
             class="reveal block"
             icon="fa-qrcode"
@@ -512,7 +512,7 @@ interface PublicHotelPreview {
           </h2>
         </div>
 
-        <ol class="relative mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
+        <ol class="relative mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
           <!-- connector line (desktop) -->
           <span class="absolute left-[10%] right-[10%] top-7 hidden h-px bg-gradient-to-r from-marigold-400/0 via-marigold-400/50 to-marigold-400/0 lg:block" aria-hidden="true"></span>
           @for (step of howSteps; track step.n) {
@@ -543,7 +543,7 @@ interface PublicHotelPreview {
     <!-- 6. MARKETING ADDITION: INTERACTIVE PLAN & TABLE CAPACITY ESTIMATOR -->
     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-24" aria-labelledby="calc-title">
       <div class="reveal overflow-hidden rounded-[2rem] border border-line bg-white shadow-[0_30px_80px_-30px_rgba(7,38,34,.2)]">
-        <div class="grid items-stretch lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="grid grid-cols-1 items-stretch lg:grid-cols-[1.1fr_0.9fr]">
           <div class="p-6 sm:p-10">
             <span class="inline-flex items-center gap-2 rounded-full bg-forest-900/[0.06] px-3 py-1 text-xs font-extrabold text-forest-900">
               <i class="fa-solid fa-calculator" aria-hidden="true"></i>
@@ -665,7 +665,7 @@ interface PublicHotelPreview {
           <p class="mt-4 text-muted">{{ lang.t('Start free, then upgrade from your dashboard whenever you need more capacity.', 'मुफ़्त शुरू करें, ज़रूरत होने पर डैशबोर्ड से अपग्रेड करें।') }}</p>
         </div>
 
-        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           @for (p of leads.plans(); track p.pk_plan_id) {
             <app-pricing-card
               class="reveal block"
@@ -695,7 +695,7 @@ interface PublicHotelPreview {
           <a routerLink="/restaurants" class="text-sm font-bold text-forest-800 hover:underline">{{ lang.t('Browse full directory', 'सभी रेस्तरां देखें') }} &rarr;</a>
         </div>
 
-        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           @for (h of partners(); track h.hotel_slug) {
             <article class="reveal group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-forest-900/10">
               <div class="relative h-40 overflow-hidden bg-forest-900/10">
@@ -737,7 +737,7 @@ interface PublicHotelPreview {
 
     <!-- 10. FAQ ACCORDION -->
     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-24" aria-labelledby="faq-title">
-      <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div class="reveal lg:sticky lg:top-24 lg:self-start">
           <span class="text-xs font-extrabold uppercase tracking-[0.16em] text-forest-700">FAQ</span>
           <h2 id="faq-title" class="mt-3 font-display text-3xl font-extrabold text-ink sm:text-[2.6rem] sm:leading-[1.1]">

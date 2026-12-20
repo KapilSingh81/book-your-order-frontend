@@ -3,7 +3,7 @@
   <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="lang.t('Bill number, table or guest', 'बिल नंबर, टेबल या ग्राहक')" [attr.aria-label]="lang.t('Search bills', 'बिल खोजें')" class="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-sm sm:max-w-xs" />
 </div>
 @if (error()) { <p class="mt-4 rounded-2xl bg-chili-500/10 px-4 py-3 text-sm font-semibold text-chili-600" role="alert">{{ error() }}</p> }
-<ul class="mt-4 grid items-start gap-3 lg:grid-cols-2" [class.opacity-50]="loading()">
+<ul class="mt-4 grid grid-cols-1 items-start gap-3 lg:grid-cols-2" [class.opacity-50]="loading()">
   @for (b of shown(); track b.pk) {
     <li class="rounded-2xl border border-line bg-white p-4">
       <div class="flex items-start justify-between gap-3">

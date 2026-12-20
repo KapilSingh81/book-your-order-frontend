@@ -25,7 +25,7 @@ interface SupportTicket {
       <p class="mt-1 text-muted">Raise a ticket for technical help, plan billing, or feature requests.</p>
 
       <form (submit)="submit($event)" class="mt-6 space-y-3 rounded-3xl border border-line bg-white p-6">
-        <div class="grid gap-3 sm:grid-cols-[2fr_1fr]">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr]">
           <input type="text" required placeholder="Subject" [value]="subject()" (input)="subject.set($any($event.target).value)" class="h-11 rounded-2xl border border-line bg-paper px-4 text-sm outline-none" />
           <select [value]="priority()" (change)="priority.set($any($event.target).value)" class="h-11 rounded-2xl border border-line bg-paper px-3 text-sm font-semibold">
             <option value="low">Low Priority</option>

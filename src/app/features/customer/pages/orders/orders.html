@@ -5,6 +5,9 @@
       <p class="mt-1 text-muted">{{ cart.table() ? lang.t('Table') + ' ' + cart.table() + '. ' : '' }}This page updates by itself as the kitchen works.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
+      <a [routerLink]="base() + '/history'" class="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-paper">
+        <i class="fa-solid fa-clock-rotate-left text-forest-700" aria-hidden="true"></i> {{ lang.t('Past bills', 'पुराने बिल') }}
+      </a>
       <button type="button" (click)="me.openModal()" class="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-paper">
         <i class="fa-solid fa-user-pen text-forest-700"></i> {{ lang.t('Change table / seat') }}
       </button>

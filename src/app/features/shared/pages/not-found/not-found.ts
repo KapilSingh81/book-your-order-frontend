@@ -18,7 +18,7 @@ import { SeoService } from '../../services/seo.service';
         <p class="mt-2 text-sm text-muted">
           We couldn't find <span class="break-all font-semibold text-ink">{{ path }}</span>. The link may be old or mistyped.
         </p>
-        <div class="mt-8 grid gap-3 sm:grid-cols-3">
+        <div class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <a routerLink="/" class="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-forest-900 px-4 text-sm font-bold text-white transition hover:bg-forest-800">
             <i class="fa-solid fa-house" aria-hidden="true"></i> Home
           </a>

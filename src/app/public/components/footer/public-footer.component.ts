@@ -9,7 +9,7 @@ import { AnalyticsService } from '../../../features/shared/services/analytics.se
   imports: [RouterLink],
   template: `
     <footer class="border-t border-forest-800 bg-forest-950 text-white/80">
-      <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div class="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-4 py-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
           <a routerLink="/" class="inline-flex items-center gap-2.5 text-white">
             <img src="images/logo.svg" alt="" class="h-9 w-9" width="36" height="36" />

@@ -84,7 +84,7 @@ interface PlansResp {
           </div>
         </section>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           @for (p of d.plans; track p.pk_plan_id) {
             <article class="flex flex-col rounded-3xl border bg-white p-5" [class]="p.pk_plan_id === d.current?.pk_plan_id ? 'border-2 border-forest-900' : 'border-line'">
               <h3 class="font-display text-xl font-extrabold">{{ p.plan_name }}</h3>

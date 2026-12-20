@@ -64,7 +64,7 @@
   } @else if (report(); as r) {
     <div [class.opacity-50]="loading()" class="transition-opacity">
       <!-- Headline -->
-      <section class="mt-6 grid gap-3 lg:grid-cols-[1.25fr_2fr]" [attr.aria-label]="lang.t('Summary', 'सारांश')">
+      <section class="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-[1.25fr_2fr]" [attr.aria-label]="lang.t('Summary', 'सारांश')">
         <div class="rounded-3xl bg-forest-900 p-6 text-white">
           <p class="text-sm font-semibold text-white/75">{{ lang.t('Total sales', 'कुल बिक्री') }}</p>
           <p class="mt-1 font-display text-4xl font-extrabold text-marigold-400">{{ r.summary.netSales | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</p>
@@ -167,7 +167,7 @@
           </div>
         </section>
 
-        <div class="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <div class="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <div class="grid gap-4">
           <!-- Payments -->
           <section class="break-inside-avoid rounded-3xl border border-line bg-white p-5">
@@ -246,7 +246,7 @@
               <tbody class="divide-y divide-line">
                 @for (b of r.bills; track b.billNo) {
                   <tr class="break-inside-avoid"><td class="py-2.5 font-bold">{{ b.billNo }}</td><td class="whitespace-nowrap text-muted">{{ time(b.paidAt) }}</td><td>{{ b.table }}</td><td>{{ b.guest }}</td><td>{{ b.method }}</td><td>{{ b.staff }}</td><td class="text-right tabular-nums text-muted">{{ b.tax | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</td><td class="text-right font-bold tabular-nums">{{ b.total | currency: menu.currencyCode() : 'symbol-narrow' : '1.2-2' }}</td></tr>
-                } @empty { <tr><td colspan="8" class="py-6 text-center text-muted">{{ lang.t('No payments in this report.', 'इस रिपोर्ट में कोई भुगतान नहीं।') }}</td></tr> }
+                } @empty { <tr><td colspan="8" class="py-6 text-left text-muted sm:text-center">{{ lang.t('No payments in this report.', 'इस रिपोर्ट में कोई भुगतान नहीं।') }}</td></tr> }
               </tbody>
             </table>
           </div>
@@ -284,7 +284,7 @@
                     </td>
                     <td class="py-2.5 text-right font-semibold tabular-nums" [class.line-through]="o.payment === 'cancelled'" [class.text-muted]="o.payment === 'cancelled'">{{ o.amount | currency: menu.currencyCode() : 'symbol-narrow' : '1.0-0' }}</td>
                   </tr>
-                } @empty { <tr><td colspan="7" class="py-6 text-center text-muted">{{ lang.t('No orders in this report.', 'इस रिपोर्ट में कोई ऑर्डर नहीं।') }}</td></tr> }
+                } @empty { <tr><td colspan="7" class="py-6 text-left text-muted sm:text-center">{{ lang.t('No orders in this report.', 'इस रिपोर्ट में कोई ऑर्डर नहीं।') }}</td></tr> }
               </tbody>
             </table>
           </div>

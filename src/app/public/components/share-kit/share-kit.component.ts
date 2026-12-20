@@ -6,7 +6,7 @@ import { AnalyticsService } from '../../../features/shared/services/analytics.se
   selector: 'app-share-kit',
   template: `
     <section class="rounded-3xl border border-line bg-white p-6 sm:p-8" aria-labelledby="share-kit-title">
-      <div class="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
+      <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
         <div class="min-w-0">
           <span class="inline-flex items-center gap-2 rounded-full bg-marigold-300/40 px-3.5 py-1 text-xs font-extrabold text-forest-950">
             <i class="fa-solid fa-bullhorn text-marigold-600" aria-hidden="true"></i>

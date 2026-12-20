@@ -3,10 +3,10 @@
   [class]="solid() ? 'border-b border-line bg-white/95 text-ink shadow-sm backdrop-blur' : 'border-b border-transparent text-white'"
 >
   <div class="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-8 md:h-16">
-    <a [routerLink]="base()" class="flex items-center gap-2.5" aria-label="Home">
-      <img [src]="menu.logoOf()" alt="" class="h-9 w-9 rounded-lg object-contain" width="36" height="36" />
+    <a [routerLink]="base()" class="flex min-w-0 flex-1 items-center gap-2.5 md:flex-none" aria-label="Home">
+      <img [src]="menu.logoOf()" alt="" class="h-9 w-9 shrink-0 rounded-lg object-contain" width="36" height="36" />
       <span class="min-w-0 font-display text-[1.05rem] font-extrabold leading-none tracking-tight">
-        <span class="block max-w-[10rem] truncate md:hidden">{{ hotel().name || 'Book Your Order' }}</span>
+        <span class="block truncate md:hidden">{{ hotel().name || 'Book Your Order' }}</span>
         <span class="hidden md:inline">{{ hotel().name || 'Book Your Order' }}</span>
         <span class="mt-1 block text-[11px] font-medium tracking-normal opacity-70">
           <span class="md:hidden"><i class="fa-solid fa-chair mr-1 text-marigold-500"></i>{{ lang.t('Table') }} {{ cart.table() }}</span>
@@ -26,7 +26,7 @@
       }
     </nav>
 
-    <div class="ml-auto flex items-center gap-2">
+    <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         (click)="lang.toggle()"
@@ -40,7 +40,7 @@
       <button
         type="button"
         (click)="me.openModal()"
-        class="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition sm:h-10 sm:px-3.5 sm:text-sm"
+        class="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition max-[380px]:hidden sm:h-10 sm:px-3.5 sm:text-sm"
         [class]="solid() ? 'bg-forest-900/5 text-forest-900 hover:bg-forest-900/10' : 'bg-white/15 text-white hover:bg-white/25'"
         [title]="lang.t('Change table / seat')"
       >

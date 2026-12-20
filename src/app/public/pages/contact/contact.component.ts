@@ -28,7 +28,7 @@ import { PublicLeadsService } from '../../services/public-leads.service';
     </section>
 
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-8 lg:py-16">
-      <div class="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div class="rounded-3xl border border-line bg-white p-6 sm:p-8">
           <h2 class="font-display text-2xl font-extrabold text-ink">Send a Support or Sales Enquiry</h2>
           <p class="mt-1 text-sm text-muted">Tickets are routed directly to our platform administration dashboard.</p>
@@ -43,7 +43,7 @@ import { PublicLeadsService } from '../../services/public-leads.service';
             </div>
           } @else {
             <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4" novalidate>
-              <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label for="c-name" class="block text-sm font-semibold text-ink">Your Name *</label>
                   <input id="c-name" type="text" formControlName="contact_name" placeholder="Your full name" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 text-sm outline-none focus:border-forest-700 focus:bg-white" />

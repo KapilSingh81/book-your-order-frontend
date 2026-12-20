@@ -28,6 +28,11 @@ export const CUSTOMER_ROUTES: Routes = [
         data: { preloadIn: '/h/' },
       },
       {
+        path: 'history',
+        loadComponent: () => import('./pages/history/history').then((m) => m.History),
+        title: 'Past bills',
+      },
+      {
         path: 'support',
         loadComponent: () => import('./pages/support/customer-support').then((m) => m.CustomerSupport),
         title: 'Support & Feedback',

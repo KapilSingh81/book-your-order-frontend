@@ -37,7 +37,7 @@
         <button type="button" (click)="addRow()" class="mt-2 inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold text-forest-800 ring-1 ring-line hover:bg-paper"><i class="fa-solid fa-plus text-xs"></i> Add another size</button>
       </fieldset>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="relative block">
           <span class="text-sm font-semibold">Category</span>
           <button
@@ -92,7 +92,7 @@
         <textarea rows="2" maxlength="160" [value]="desc()" (input)="desc.set($any($event.target).value)" placeholder="Smoky paneer with capsicum, served with mint chutney." class="mt-1.5 w-full resize-none rounded-2xl border border-line bg-paper px-4 py-3 text-sm outline-none focus:border-forest-700 focus:bg-white"></textarea>
       </label>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <span class="text-sm font-semibold">Spice</span>
           <div class="mt-1.5 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Spice level">

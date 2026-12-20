@@ -19,7 +19,7 @@
 
   <!-- TAB 1: INFO & BILLING -->
   @if (tab() === 'info') {
-    <section class="mt-6 grid gap-4 rounded-3xl border border-line bg-white p-5 sm:grid-cols-2">
+    <section class="mt-6 grid grid-cols-1 gap-4 rounded-3xl border border-line bg-white p-5 sm:grid-cols-2">
       <label class="block"><span class="text-sm font-semibold">Hotel name</span>
         <input type="text" maxlength="60" [value]="hotel().name" (change)="set('name', $any($event.target).value)" class="mt-1.5 h-11 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
       <label class="block"><span class="text-sm font-semibold">Owner name</span>
@@ -39,7 +39,7 @@
       <label class="block"><span class="text-sm font-semibold">Website address for QR codes</span>
         <input type="url" placeholder="https://yourhotel.in" [value]="hotel().website" (change)="setWebsite($any($event.target).value)" class="mt-1.5 h-11 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
 
-      <div class="grid gap-3 sm:col-span-2 sm:grid-cols-5">
+      <div class="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-5">
         <label class="block"><span class="text-xs font-semibold">Tax Label (e.g. GST, VAT)</span>
           <input type="text" maxlength="16" [value]="hotel().taxLabel" (change)="set('taxLabel', $any($event.target).value)" class="mt-1 h-11 w-full rounded-2xl border border-line bg-paper px-3 text-sm outline-none" /></label>
         <label class="block"><span class="text-xs font-semibold">Tax Rate (%)</span>
@@ -65,7 +65,7 @@
       </label>
     </section>
 
-    <section class="mt-6 grid gap-6 rounded-3xl border border-line bg-white p-5 sm:grid-cols-2">
+    <section class="mt-6 grid grid-cols-1 gap-6 rounded-3xl border border-line bg-white p-5 sm:grid-cols-2">
       <div>
         <h2 class="font-display text-lg font-extrabold">Logo</h2>
         <div class="mt-3 flex items-center gap-4">
@@ -99,7 +99,7 @@
       </div>
       <label class="mt-4 block max-w-xs"><span class="text-sm font-semibold">Allowed distance (metres)</span>
         <input type="number" min="30" max="5000" [value]="hotel().geoRadius" (change)="setRadius($any($event.target).value)" class="mt-1.5 h-11 w-full rounded-2xl border border-line bg-paper px-4 tabular-nums outline-none" /></label>
-      <div class="mt-4 grid gap-2 sm:grid-cols-3">
+      <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
         @for (m of modes; track m.id) {
           <button type="button" (click)="setMode(m.id)" class="rounded-2xl border-2 p-3 text-left transition" [class]="hotel().geoMode === m.id ? 'border-forest-900 bg-forest-900/5' : 'border-line hover:border-forest-700'">
             <span class="block font-display font-extrabold">{{ m.label }}</span><span class="mt-0.5 block text-xs text-muted">{{ m.hint }}</span>
@@ -117,14 +117,14 @@
 
       <div class="mt-5 space-y-3">
         @for (st of menu.allStages(); track st.id; let i = $index) {
-          <div class="grid gap-3 rounded-2xl border border-line bg-paper/60 p-4 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-center">
+          <div class="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-paper/60 p-4 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-center">
             <div class="flex items-center gap-1">
-              <button type="button" (click)="moveStage(i, -1)" [disabled]="i === 0" class="grid h-8 w-8 place-items-center rounded-lg bg-white ring-1 ring-line disabled:opacity-30" title="Move up"><i class="fa-solid fa-arrow-up text-xs"></i></button>
-              <button type="button" (click)="moveStage(i, 1)" [disabled]="i === menu.allStages().length - 1" class="grid h-8 w-8 place-items-center rounded-lg bg-white ring-1 ring-line disabled:opacity-30" title="Move down"><i class="fa-solid fa-arrow-down text-xs"></i></button>
+              <button type="button" (click)="moveStage(i, -1)" [disabled]="i === 0" class="grid h-10 w-10 place-items-center rounded-lg bg-white ring-1 ring-line disabled:opacity-30 sm:h-8 sm:w-8" title="Move up" aria-label="Move up"><i class="fa-solid fa-arrow-up text-xs"></i></button>
+              <button type="button" (click)="moveStage(i, 1)" [disabled]="i === menu.allStages().length - 1" class="grid h-10 w-10 place-items-center rounded-lg bg-white ring-1 ring-line disabled:opacity-30 sm:h-8 sm:w-8" title="Move down" aria-label="Move down"><i class="fa-solid fa-arrow-down text-xs"></i></button>
             </div>
             <div class="space-y-1.5">
               <div class="flex items-center gap-2">
-                <input type="text" maxlength="40" [value]="st.label" (change)="patchStage(st, { label: $any($event.target).value })" class="h-10 w-full rounded-xl border border-line bg-white px-3 text-sm font-bold" />
+                <input type="text" maxlength="40" [value]="st.label" (change)="patchStage(st, { label: $any($event.target).value })" class="h-10 w-full min-w-0 rounded-xl border border-line bg-white px-3 text-sm font-bold" />
                 @if (st.is_initial) { <span class="shrink-0 rounded-full bg-marigold-400 px-2.5 py-0.5 text-[10px] font-extrabold text-forest-950">INITIAL</span> }
                 @if (st.is_terminal) { <span class="shrink-0 rounded-full bg-leaf px-2.5 py-0.5 text-[10px] font-extrabold text-white">FINAL</span> }
               </div>
@@ -146,13 +146,13 @@
               <button type="button" (click)="patchStage(st, { is_active: !st.is_active })" class="h-9 rounded-xl px-3 text-xs font-bold" [class]="st.is_active ? 'bg-leaf/15 text-leaf' : 'bg-line text-muted'">
                 {{ st.is_active ? 'Active' : 'Hidden' }}
               </button>
-              <button type="button" (click)="removeStage(st)" class="grid h-9 w-9 place-items-center rounded-xl text-chili-600 hover:bg-chili-500/10" title="Delete stage"><i class="fa-solid fa-trash text-xs"></i></button>
+              <button type="button" (click)="removeStage(st)" class="grid h-10 w-10 place-items-center rounded-xl text-chili-600 hover:bg-chili-500/10" title="Delete stage" aria-label="Delete stage"><i class="fa-solid fa-trash text-xs"></i></button>
             </div>
           </div>
         }
       </div>
 
-      <form (submit)="addStage($event)" class="mt-6 grid gap-3 rounded-2xl border border-dashed border-forest-700/40 bg-forest-900/5 p-4 sm:grid-cols-4">
+      <form (submit)="addStage($event)" class="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-dashed border-forest-700/40 bg-forest-900/5 p-4 sm:grid-cols-4">
         <input type="text" required placeholder="New stage name (e.g. Plating)" [value]="newStage().label" (input)="setNewStage('label', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-white px-3 text-sm" />
         <input type="text" placeholder="Hint for customer" [value]="newStage().hint" (input)="setNewStage('hint', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-white px-3 text-sm" />
         <select [value]="newStage().color" (change)="setNewStage('color', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-white px-3 text-sm">
@@ -172,7 +172,7 @@
           <p class="text-sm text-muted">Control what dining customers can change directly from their phone.</p>
         </div>
       </div>
-      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label class="flex items-center justify-between rounded-2xl bg-paper p-4 text-sm font-semibold">
           <span>Allow customer to edit order (before cooking)</span>
           <input type="checkbox" [checked]="hotel().allowCustomerEdit" (change)="set('allowCustomerEdit', $any($event.target).checked)" class="h-5 w-5 accent-forest-900" />
@@ -231,7 +231,7 @@
         </div>
         <button type="button" (click)="resetContent()" class="h-9 rounded-xl border border-line px-3 text-xs font-bold hover:bg-paper">Reset text</button>
       </div>
-      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label class="text-xs font-semibold">Welcome Title<input type="text" [value]="hotel().content.welcomeTitle" (change)="setContent('welcomeTitle', $any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm" /></label>
         <label class="text-xs font-semibold">Opening Hours<input type="text" placeholder="e.g. Open 11 AM - 11 PM" [value]="hotel().content.openingHours" (change)="setContent('openingHours', $any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm" /></label>
         <label class="text-xs font-semibold">Hero Headline<input type="text" [value]="hotel().content.heroTitle" (change)="setContent('heroTitle', $any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm" /></label>
@@ -260,7 +260,7 @@
         </div>
         <div class="mt-2 space-y-2">
           @for (s of hotel().content.howSteps; track $index) {
-            <div class="grid gap-2 rounded-xl bg-paper p-3 sm:grid-cols-[1fr_2fr_auto]">
+            <div class="grid grid-cols-1 gap-2 rounded-xl bg-paper p-3 sm:grid-cols-[1fr_2fr_auto]">
               <input type="text" [value]="s.title" (change)="updateStep($index, 'title', $any($event.target).value)" class="h-9 rounded-lg border border-line bg-white px-2.5 text-xs font-bold" />
               <input type="text" [value]="s.text" (change)="updateStep($index, 'text', $any($event.target).value)" class="h-9 rounded-lg border border-line bg-white px-2.5 text-xs" />
               <button type="button" (click)="removeStep($index)" class="px-2 text-xs font-bold text-chili-600"><i class="fa-solid fa-trash"></i></button>
@@ -280,17 +280,17 @@
       <div class="mt-4 space-y-3">
         @for (m of allMethods(); track m.pk_method_id) {
           <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-paper/50 p-3">
-            <input type="text" [value]="m.label" (change)="patchMethod(m, { method_name: $any($event.target).value })" class="h-10 w-44 rounded-xl border border-line bg-white px-3 text-sm font-bold" />
-            <input type="text" [value]="m.hint" (change)="patchMethod(m, { hint: $any($event.target).value })" placeholder="Hint" class="h-10 flex-1 rounded-xl border border-line bg-white px-3 text-sm" />
+            <input type="text" [value]="m.label" (change)="patchMethod(m, { method_name: $any($event.target).value })" class="h-10 min-w-0 flex-1 basis-40 rounded-xl border border-line bg-white px-3 text-sm font-bold sm:w-44 sm:flex-none" />
+            <input type="text" [value]="m.hint" (change)="patchMethod(m, { hint: $any($event.target).value })" placeholder="Hint" class="h-10 min-w-0 flex-1 basis-56 rounded-xl border border-line bg-white px-3 text-sm" />
             <button type="button" (click)="patchMethod(m, { status: !m.status })" class="h-9 rounded-xl px-3 text-xs font-bold" [class]="m.status !== false ? 'bg-leaf/15 text-leaf' : 'bg-line text-muted'">
               {{ m.status !== false ? 'Active' : 'Disabled' }}
             </button>
-            <button type="button" (click)="removeMethod(m)" class="grid h-9 w-9 place-items-center rounded-xl text-chili-600 hover:bg-chili-500/10"><i class="fa-solid fa-trash text-xs"></i></button>
+            <button type="button" (click)="removeMethod(m)" class="grid h-10 w-10 place-items-center rounded-xl text-chili-600 hover:bg-chili-500/10" aria-label="Delete payment method"><i class="fa-solid fa-trash text-xs"></i></button>
           </div>
         }
       </div>
 
-      <form (submit)="addMethod($event)" class="mt-5 grid gap-3 rounded-2xl border border-dashed border-forest-700/40 bg-forest-900/5 p-4 sm:grid-cols-3">
+      <form (submit)="addMethod($event)" class="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-dashed border-forest-700/40 bg-forest-900/5 p-4 sm:grid-cols-3">
         <input type="text" required placeholder="Name (e.g. PhonePe QR)" [value]="newMethod().method_name" (input)="setNewMethod('method_name', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-white px-3 text-sm" />
         <input type="text" placeholder="Hint (e.g. Scan at table)" [value]="newMethod().hint" (input)="setNewMethod('hint', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-white px-3 text-sm" />
         <button type="submit" class="h-10 rounded-xl bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800">+ Add Payment Method</button>

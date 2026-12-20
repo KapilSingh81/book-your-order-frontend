@@ -95,6 +95,7 @@ export const API_CONSTANT = {
   publicPay: 'public/{slug}/pay',
   publicRateDishes: 'public/{slug}/rate-dishes',
   publicComplaint: 'public/{slug}/complaint',
+  publicHistory: 'public/{slug}/history',
   publicMyComplaints: 'public/{slug}/complaints',
 
   // super admin

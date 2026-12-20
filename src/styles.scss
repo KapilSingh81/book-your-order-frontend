@@ -47,6 +47,8 @@
     outline-offset: 2px;
   }
   img { max-width: 100%; }
+  /* Mobile Chrome date fields have a wide built-in min width; let flex/grid shrink them */
+  input[type='date'], input[type='time'], input[type='datetime-local'] { min-width: 0; }
 }
 
 /* ---------- motion ---------- */

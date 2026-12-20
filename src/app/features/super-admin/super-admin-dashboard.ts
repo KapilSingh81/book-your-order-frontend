@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, HostListener, OnDestroy, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { HttpService } from '../shared/services/http.services.ts/http.services';
@@ -7,6 +7,8 @@ import { StaffSession } from '../staff/services/staff-session';
 import { NotificationService } from '../shared/services/notification-service/notificaiton';
 import { ThemeService } from '../shared/services/theme.service';
 import { GuideSection, PlatformConfig, PlatformService } from '../shared/services/platform.service';
+
+type SaTab = 'overview' | 'hotels' | 'plans' | 'subscriptions' | 'complaints' | 'support' | 'demos' | 'platform' | 'profile';
 
 interface SaHotel {
   pk_hotel_id: number;
@@ -147,23 +149,63 @@ interface SaDemoLead {
   template: `
     <div class="min-h-screen bg-paper text-ink">
       <header class="sticky top-0 z-30 bg-forest-950 text-white shadow">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
-          <div class="flex items-center gap-3">
-            <img src="images/logo.svg" alt="" class="h-8 w-8" />
-            <div>
-              <span class="font-display text-lg font-extrabold leading-none">Super Admin</span>
-              <span class="block text-[11px] text-marigold-400">Platform Command Center</span>
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+          <div class="flex min-w-0 items-center gap-3">
+            <button #saNavToggle type="button" (click)="openNav()" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 lg:hidden" aria-label="Open menu" [attr.aria-expanded]="navOpen()" aria-controls="sa-nav-drawer">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+            <img src="images/logo.svg" alt="" class="h-8 w-8 shrink-0" />
+            <div class="min-w-0">
+              <span class="block truncate font-display text-lg font-extrabold leading-none">Super Admin</span>
+              <span class="block truncate text-[11px] text-marigold-400">Platform Command Center</span>
             </div>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="hidden shrink-0 items-center gap-3 lg:flex">
             <a routerLink="/" class="text-xs font-semibold text-white/80 hover:text-white">Public Portal</a>
             <button type="button" (click)="tab.set('profile')" class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">
               <i class="fa-solid fa-user-shield mr-1 text-marigold-400"></i>{{ session.user()?.name }}
             </button>
             <button type="button" (click)="logout()" class="rounded-full bg-chili-500 px-4 py-1.5 text-xs font-bold text-white">Sign out</button>
           </div>
+          <button type="button" (click)="logout()" class="h-10 shrink-0 rounded-full bg-chili-500 px-4 text-xs font-bold text-white lg:hidden">Sign out</button>
         </div>
       </header>
+
+      <!-- Phones / tablets: sections live in a left drawer -->
+      <div class="lg:hidden">
+        <div class="fixed inset-0 z-40 bg-forest-950/60 transition-opacity duration-300 motion-reduce:transition-none" [class]="navOpen() ? 'opacity-100' : 'pointer-events-none opacity-0'" (click)="closeNav()" aria-hidden="true"></div>
+        <aside id="sa-nav-drawer" role="dialog" aria-modal="true" aria-label="Super admin menu" [attr.inert]="navOpen() ? null : ''"
+          class="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,86vw)] flex-col bg-forest-950 text-white shadow-2xl transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none"
+          [class]="navOpen() ? 'visible translate-x-0' : 'invisible -translate-x-full'">
+          <div class="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+            <img src="images/logo.svg" alt="" class="h-9 w-9 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-display text-base font-extrabold leading-tight">Super Admin</p>
+              <p class="truncate text-xs text-white/60">{{ session.user()?.name }}</p>
+            </div>
+            <button #saNavClose type="button" (click)="closeNav()" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Close menu"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+          <nav class="flex-1 overflow-y-auto overscroll-contain px-3 py-3" aria-label="Sections">
+            <ul class="space-y-1">
+              @for (t of tabs(); track t.id) {
+                <li>
+                  <button type="button" (click)="selectTab(t.id)" [attr.aria-current]="tab() === t.id ? 'page' : null"
+                    class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-bold transition"
+                    [class]="tab() === t.id ? 'bg-marigold-400 text-forest-950' : 'text-white/85 hover:bg-white/10'">
+                    <i class="fa-solid w-5 text-center" [class]="t.icon"></i>
+                    <span class="min-w-0 flex-1 truncate">{{ t.label }}</span>
+                    @if (t.count !== undefined) { <span class="rounded-full bg-white/15 px-2 text-xs">{{ t.count }}</span> }
+                  </button>
+                </li>
+              }
+            </ul>
+          </nav>
+          <div class="space-y-2 border-t border-white/10 p-3">
+            <a routerLink="/" (click)="closeNav()" class="flex h-10 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold hover:bg-white/20"><i class="fa-solid fa-globe"></i> Public Portal</a>
+            <button type="button" (click)="logout()" class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-chili-500 text-sm font-bold text-white"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+          </div>
+        </aside>
+      </div>
 
       <main class="mx-auto max-w-7xl px-4 py-8 sm:px-8">
         <!-- KPIs -->
@@ -207,22 +249,20 @@ interface SaDemoLead {
           </section>
         }
 
-        <!-- Tabs -->
-        <div class="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
-          <button type="button" (click)="tab.set('overview')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'overview' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Overview &amp; Expiring</button>
-          <button type="button" (click)="tab.set('hotels')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'hotels' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Hotels ({{ hotels().length }})</button>
-          <button type="button" (click)="tab.set('plans')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'plans' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Plans ({{ plans().length }})</button>
-          <button type="button" (click)="tab.set('subscriptions')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'subscriptions' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Subscriptions ({{ subscriptions().length }})</button>
-          <button type="button" (click)="tab.set('complaints')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'complaints' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Complaints ({{ complaints().length }})</button>
-          <button type="button" (click)="tab.set('support')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'support' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Support ({{ tickets().length }})</button>
-          <button type="button" (click)="tab.set('demos')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'demos' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Demo Leads ({{ demoLeads().length }})</button>
-          <button type="button" (click)="tab.set('platform')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'platform' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Platform &amp; Guide CMS</button>
-          <button type="button" (click)="tab.set('profile')" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === 'profile' ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">Profile</button>
+        <!-- Tabs (desktop). Below lg the drawer lists them; this shows the current one. -->
+        <div class="no-scrollbar mt-6 hidden gap-2 overflow-x-auto pb-1 lg:flex">
+          @for (t of tabs(); track t.id) {
+            <button type="button" (click)="tab.set(t.id)" class="shrink-0 rounded-full px-4 py-2 text-sm font-bold" [class]="tab() === t.id ? 'bg-forest-900 text-white' : 'bg-white ring-1 ring-line'">{{ t.label }}@if (t.count !== undefined) { ({{ t.count }}) }</button>
+          }
         </div>
+        <button type="button" (click)="openNav()" class="mt-6 flex h-11 w-full items-center justify-between gap-3 rounded-2xl bg-white px-4 text-left text-sm font-bold ring-1 ring-line lg:hidden" aria-haspopup="dialog">
+          <span class="min-w-0 truncate"><i class="fa-solid mr-2 text-forest-700" [class]="currentTab().icon"></i>{{ currentTab().label }}@if (currentTab().count !== undefined) { ({{ currentTab().count }}) }</span>
+          <span class="shrink-0 text-xs font-semibold text-muted">Sections <i class="fa-solid fa-chevron-right ml-1"></i></span>
+        </button>
 
         <!-- TAB: OVERVIEW & EXPIRING -->
         @if (tab() === 'overview') {
-          <div class="mt-5 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
             <section class="rounded-3xl border border-line bg-white p-5">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="font-display text-xl font-extrabold">Plans Expiring Soon &amp; Expired</h2>
@@ -360,7 +400,7 @@ interface SaDemoLead {
         <!-- TAB: PLANS -->
         @if (tab() === 'plans') {
           <section class="mt-5 space-y-6">
-            <form (submit)="createPlan($event)" class="grid gap-3 rounded-3xl border border-dashed border-forest-700/40 bg-white p-5 sm:grid-cols-4">
+            <form (submit)="createPlan($event)" class="grid grid-cols-1 gap-3 rounded-3xl border border-dashed border-forest-700/40 bg-white p-5 sm:grid-cols-4">
               <h2 class="font-display text-lg font-extrabold sm:col-span-4">+ Create New Subscription Plan</h2>
               <input type="text" required placeholder="Plan Name (e.g. Half-Yearly)" [value]="newPlan().plan_name" (input)="setNewPlan('plan_name', $any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
               <input type="number" required min="0" placeholder="Price" [value]="newPlan().price" (input)="setNewPlan('price', +$any($event.target).value)" class="h-10 rounded-xl border border-line bg-paper px-3 text-sm" />
@@ -377,12 +417,12 @@ interface SaDemoLead {
               <button type="submit" class="h-10 rounded-xl bg-forest-900 px-4 text-sm font-bold text-white hover:bg-forest-800 sm:col-span-3">Create Plan</button>
             </form>
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               @for (p of plans(); track p.pk_plan_id) {
-                <div class="space-y-3 rounded-3xl border border-line bg-white p-5">
-                  <div class="flex items-center justify-between gap-2">
-                    <input type="text" [value]="p.plan_name" (change)="savePlan({ ...p, plan_name: $any($event.target).value })" class="font-display text-lg font-extrabold outline-none" />
-                    <div class="flex items-center gap-2">
+                <div class="min-w-0 space-y-3 rounded-3xl border border-line bg-white p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <input type="text" [value]="p.plan_name" (change)="savePlan({ ...p, plan_name: $any($event.target).value })" class="min-w-0 flex-1 basis-40 font-display text-lg font-extrabold outline-none" />
+                    <div class="flex shrink-0 items-center gap-2">
                       <span class="rounded-full bg-paper px-2.5 py-0.5 text-xs font-bold">{{ p.plan_code }}</span>
                       <button type="button" (click)="savePlan({ ...p, is_active: !p.is_active })" class="rounded-full px-2.5 py-0.5 text-xs font-bold" [class]="p.is_active ? 'bg-leaf/15 text-leaf' : 'bg-line text-muted'">{{ p.is_active ? 'Active' : 'Hidden' }}</button>
                     </div>
@@ -525,7 +565,7 @@ interface SaDemoLead {
         <!-- TAB: PLATFORM & GUIDE CMS -->
         @if (tab() === 'platform' && cfg(); as c) {
           <section class="mt-5 space-y-6">
-            <div class="rounded-3xl border border-line bg-white p-6">
+            <div class="rounded-3xl border border-line bg-white p-4 sm:p-6">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 class="font-display text-xl font-extrabold">Global Platform Settings</h2>
@@ -536,7 +576,7 @@ interface SaDemoLead {
                 </button>
               </div>
 
-              <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <label class="text-xs font-semibold sm:col-span-2">Platform Brand Name
                   <input type="text" [value]="c.platform_name" (input)="patchCfg('platform_name', $any($event.target).value)" class="mt-1 h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm font-bold" />
                 </label>
@@ -556,26 +596,26 @@ interface SaDemoLead {
             </div>
 
             <!-- Currencies -->
-            <div class="rounded-3xl border border-line bg-white p-6">
-              <div class="flex items-center justify-between">
+            <div class="rounded-3xl border border-line bg-white p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-display text-lg font-extrabold">Supported Currencies</h3>
                 <button type="button" (click)="addCurrency()" class="rounded-xl bg-paper px-3 py-1.5 text-xs font-bold hover:bg-line">+ Add Currency</button>
               </div>
-              <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 @for (cur of c.currencies; track $index; let ci = $index) {
                   <div class="flex items-center gap-2 rounded-xl bg-paper p-2">
-                    <input type="text" [value]="cur.code" (input)="updateCurrency(ci, 'code', $any($event.target).value.toUpperCase())" placeholder="Code" class="h-9 w-16 rounded-lg border border-line bg-white px-2 text-xs font-bold" />
-                    <input type="text" [value]="cur.symbol" (input)="updateCurrency(ci, 'symbol', $any($event.target).value)" placeholder="Sym" class="h-9 w-14 rounded-lg border border-line bg-white px-2 text-xs" />
-                    <input type="text" [value]="cur.label" (input)="updateCurrency(ci, 'label', $any($event.target).value)" placeholder="Label" class="h-9 flex-1 rounded-lg border border-line bg-white px-2 text-xs" />
-                    <button type="button" (click)="removeCurrency(ci)" class="px-2 text-xs text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                    <input type="text" [value]="cur.code" (input)="updateCurrency(ci, 'code', $any($event.target).value.toUpperCase())" placeholder="Code" class="h-9 w-16 shrink-0 rounded-lg border border-line bg-white px-2 text-xs font-bold" />
+                    <input type="text" [value]="cur.symbol" (input)="updateCurrency(ci, 'symbol', $any($event.target).value)" placeholder="Sym" class="h-9 w-14 shrink-0 rounded-lg border border-line bg-white px-2 text-xs" />
+                    <input type="text" [value]="cur.label" (input)="updateCurrency(ci, 'label', $any($event.target).value)" placeholder="Label" class="h-9 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-xs" />
+                    <button type="button" (click)="removeCurrency(ci)" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-xs text-chili-600 hover:bg-chili-500/10" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>
                   </div>
                 }
               </div>
             </div>
 
             <!-- Category Tints & Portion Presets -->
-            <div class="grid gap-6 lg:grid-cols-2">
-              <div class="rounded-3xl border border-line bg-white p-6">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div class="rounded-3xl border border-line bg-white p-4 sm:p-6">
                 <h3 class="font-display text-lg font-extrabold">Category Background Tints (comma-separated hex)</h3>
                 <textarea rows="3" [value]="c.tints.join(', ')" (change)="updateTints($any($event.target).value)" class="mt-2 w-full rounded-xl border border-line bg-paper p-3 text-xs font-mono"></textarea>
                 <div class="mt-2 flex flex-wrap gap-1.5">
@@ -585,14 +625,14 @@ interface SaDemoLead {
                 </div>
               </div>
 
-              <div class="rounded-3xl border border-line bg-white p-6">
+              <div class="rounded-3xl border border-line bg-white p-4 sm:p-6">
                 <h3 class="font-display text-lg font-extrabold">Dish Portion Presets</h3>
                 <div class="mt-3 space-y-2">
                   @for (pr of c.portion_presets; track $index; let pi = $index) {
                     <div class="flex items-center gap-2 rounded-xl bg-paper p-2 text-xs">
-                      <input type="text" [value]="pr.name" (change)="updatePresetName(pi, $any($event.target).value)" class="h-8 w-36 rounded-lg border border-line bg-white px-2 font-bold" />
-                      <input type="text" [value]="presetLabels(pr.rows)" (change)="updatePresetLabels(pi, $any($event.target).value)" placeholder="Half, Full" class="h-8 flex-1 rounded-lg border border-line bg-white px-2" />
-                      <button type="button" (click)="removePreset(pi)" class="px-2 text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                      <input type="text" [value]="pr.name" (change)="updatePresetName(pi, $any($event.target).value)" class="h-8 w-28 shrink-0 rounded-lg sm:w-36 border border-line bg-white px-2 font-bold" />
+                      <input type="text" [value]="presetLabels(pr.rows)" (change)="updatePresetLabels(pi, $any($event.target).value)" placeholder="Half, Full" class="h-8 min-w-0 flex-1 rounded-lg border border-line bg-white px-2" />
+                      <button type="button" (click)="removePreset(pi)" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-chili-600 hover:bg-chili-500/10" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>
                     </div>
                   }
                   <button type="button" (click)="addPreset()" class="rounded-xl bg-paper px-3 py-1.5 text-xs font-bold hover:bg-line">+ Add Preset</button>
@@ -601,28 +641,28 @@ interface SaDemoLead {
             </div>
 
             <!-- Dynamic Guide CMS (EN / HI) -->
-            <div class="rounded-3xl border border-line bg-white p-6">
-              <div class="flex items-center justify-between">
+            <div class="rounded-3xl border border-line bg-white p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-display text-lg font-extrabold">Dynamic Bilingual Guide CMS (EN / हिंदी)</h3>
                 <button type="button" (click)="addGuideSection()" class="rounded-xl bg-paper px-3 py-1.5 text-xs font-bold hover:bg-line">+ Add Section</button>
               </div>
               <div class="mt-4 space-y-5">
                 @for (sec of c.guide_sections; track $index; let si = $index) {
                   <div class="rounded-2xl border border-line bg-paper/50 p-4 space-y-3">
-                    <div class="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
                       <input type="text" [value]="sec.title_en" (input)="updateGuideSec(si, 'title_en', $any($event.target).value)" placeholder="Section Title (EN)" class="h-9 rounded-xl border border-line bg-white px-3 text-xs font-bold" />
                       <input type="text" [value]="sec.title_hi" (input)="updateGuideSec(si, 'title_hi', $any($event.target).value)" placeholder="Section Title (हिंदी)" class="h-9 rounded-xl border border-line bg-white px-3 text-xs font-bold" />
                       <button type="button" (click)="removeGuideSection(si)" class="h-9 rounded-xl px-3 text-xs font-bold text-chili-600 hover:bg-chili-500/10">Delete Section</button>
                     </div>
                     <div class="space-y-2">
                       @for (it of sec.items; track $index; let ii = $index) {
-                        <div class="grid gap-2 rounded-xl bg-white p-3 sm:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-2 rounded-xl bg-white p-3 sm:grid-cols-2">
                           <input type="text" [value]="it.title_en" (input)="updateGuideItem(si, ii, 'title_en', $any($event.target).value)" placeholder="Step Title (EN)" class="h-8 rounded-lg border border-line bg-paper px-2.5 text-xs font-bold" />
                           <input type="text" [value]="it.title_hi" (input)="updateGuideItem(si, ii, 'title_hi', $any($event.target).value)" placeholder="Step Title (हिंदी)" class="h-8 rounded-lg border border-line bg-paper px-2.5 text-xs font-bold" />
                           <input type="text" [value]="it.text_en" (input)="updateGuideItem(si, ii, 'text_en', $any($event.target).value)" placeholder="Description (EN)" class="h-8 rounded-lg border border-line bg-paper px-2.5 text-xs" />
                           <div class="flex gap-2">
-                            <input type="text" [value]="it.text_hi" (input)="updateGuideItem(si, ii, 'text_hi', $any($event.target).value)" placeholder="Description (हिंदी)" class="h-8 flex-1 rounded-lg border border-line bg-paper px-2.5 text-xs" />
-                            <button type="button" (click)="removeGuideItem(si, ii)" class="px-2 text-xs text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                            <input type="text" [value]="it.text_hi" (input)="updateGuideItem(si, ii, 'text_hi', $any($event.target).value)" placeholder="Description (हिंदी)" class="h-8 min-w-0 flex-1 rounded-lg border border-line bg-paper px-2.5 text-xs" />
+                            <button type="button" (click)="removeGuideItem(si, ii)" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-xs text-chili-600 hover:bg-chili-500/10" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>
                           </div>
                         </div>
                       }
@@ -634,8 +674,8 @@ interface SaDemoLead {
             </div>
 
             <!-- Dynamic Translation Overrides -->
-            <div class="rounded-3xl border border-line bg-white p-6">
-              <div class="flex items-center justify-between">
+            <div class="rounded-3xl border border-line bg-white p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 class="font-display text-lg font-extrabold">Dynamic Hindi Translation Overrides</h3>
                   <p class="text-xs text-muted">Add or override any English phrase &rarr; Hindi label live across the app.</p>
@@ -645,9 +685,9 @@ interface SaDemoLead {
               <div class="mt-3 space-y-2">
                 @for (pair of i18nEntries(); track $index) {
                   <div class="flex gap-2">
-                    <input type="text" [value]="pair[0]" (change)="renameI18nKey(pair[0], $any($event.target).value)" placeholder="English key" class="h-9 flex-1 rounded-xl border border-line bg-paper px-3 text-xs font-bold" />
-                    <input type="text" [value]="pair[1]" (change)="setI18nVal(pair[0], $any($event.target).value)" placeholder="Hindi translation" class="h-9 flex-1 rounded-xl border border-line bg-paper px-3 text-xs" />
-                    <button type="button" (click)="removeI18nKey(pair[0])" class="px-2 text-xs text-chili-600"><i class="fa-solid fa-trash"></i></button>
+                    <input type="text" [value]="pair[0]" (change)="renameI18nKey(pair[0], $any($event.target).value)" placeholder="English key" class="h-9 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-xs font-bold" />
+                    <input type="text" [value]="pair[1]" (change)="setI18nVal(pair[0], $any($event.target).value)" placeholder="Hindi translation" class="h-9 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-xs" />
+                    <button type="button" (click)="removeI18nKey(pair[0])" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-xs text-chili-600 hover:bg-chili-500/10" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>
                   </div>
                 }
               </div>
@@ -676,7 +716,7 @@ interface SaDemoLead {
     </div>
   `,
 })
-export class SuperAdminDashboard implements OnInit {
+export class SuperAdminDashboard implements OnInit, OnDestroy {
   private readonly api = inject(HttpService);
   readonly session = inject(StaffSession);
   private readonly router = inject(Router);
@@ -684,7 +724,49 @@ export class SuperAdminDashboard implements OnInit {
   private readonly theme = inject(ThemeService);
   readonly platform = inject(PlatformService);
 
-  readonly tab = signal<'overview' | 'hotels' | 'plans' | 'subscriptions' | 'complaints' | 'support' | 'demos' | 'platform' | 'profile'>('overview');
+  readonly tab = signal<SaTab>('overview');
+  readonly navOpen = signal(false);
+  private readonly doc = inject(DOCUMENT);
+  private readonly navToggle = viewChild<ElementRef<HTMLButtonElement>>('saNavToggle');
+  private readonly navClose = viewChild<ElementRef<HTMLButtonElement>>('saNavClose');
+  readonly tabs = computed(() => [
+    { id: 'overview' as const, label: 'Overview & Expiring', icon: 'fa-gauge-high', count: undefined as number | undefined },
+    { id: 'hotels' as const, label: 'Hotels', icon: 'fa-hotel', count: this.hotels().length },
+    { id: 'plans' as const, label: 'Plans', icon: 'fa-layer-group', count: this.plans().length },
+    { id: 'subscriptions' as const, label: 'Subscriptions', icon: 'fa-receipt', count: this.subscriptions().length },
+    { id: 'complaints' as const, label: 'Complaints', icon: 'fa-triangle-exclamation', count: this.complaints().length },
+    { id: 'support' as const, label: 'Support', icon: 'fa-headset', count: this.tickets().length },
+    { id: 'demos' as const, label: 'Demo Leads', icon: 'fa-calendar-check', count: this.demoLeads().length },
+    { id: 'platform' as const, label: 'Platform & Guide CMS', icon: 'fa-sliders', count: undefined },
+    { id: 'profile' as const, label: 'Profile', icon: 'fa-user-shield', count: undefined },
+  ]);
+  readonly currentTab = computed(() => this.tabs().find((t) => t.id === this.tab()) ?? this.tabs()[0]);
+  private readonly bodyLock = effect(() => { this.doc.body.style.overflow = this.navOpen() ? 'hidden' : ''; });
+
+  openNav(): void {
+    this.navOpen.set(true);
+    setTimeout(() => this.navClose()?.nativeElement.focus(), 50);
+  }
+
+  closeNav(restoreFocus = true): void {
+    if (!this.navOpen()) return;
+    this.navOpen.set(false);
+    if (restoreFocus) this.navToggle()?.nativeElement.focus();
+  }
+
+  selectTab(id: SaTab): void {
+    this.tab.set(id);
+    this.closeNav();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void { this.closeNav(); }
+
+  @HostListener('window:resize')
+  onResize(): void { if (this.navOpen() && window.innerWidth >= 1024) this.closeNav(false); }
+
+  ngOnDestroy(): void { this.doc.body.style.overflow = ''; }
+
   readonly cfg = signal<PlatformConfig | null>(null);
   readonly savingCfg = signal(false);
   readonly i18nEntries = computed(() => Object.entries(this.cfg()?.i18n_overrides ?? {}));

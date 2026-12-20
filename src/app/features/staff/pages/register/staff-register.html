@@ -8,7 +8,7 @@
     <h1 class="text-3xl font-extrabold">{{ lang.t('Create your hotel account') }}</h1>
     <p class="mt-2 text-muted">Start on the Free plan (1 staff, 1 table, 3 recipes) and upgrade anytime.</p>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
       <label class="block sm:col-span-2"><span class="text-sm font-semibold">Hotel or restaurant name *</span>
         <input type="text" maxlength="60" [value]="form().hotel_name" (input)="set('hotel_name', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
       <label class="block"><span class="text-sm font-semibold">Your name (Owner) *</span>
@@ -22,7 +22,7 @@
       <label class="block sm:col-span-2"><span class="text-sm font-semibold">Full Address *</span>
         <input type="text" maxlength="120" [value]="form().hotel_address" (input)="set('hotel_address', $any($event.target).value)" class="mt-1.5 h-12 w-full rounded-2xl border border-line bg-paper px-4 outline-none focus:border-forest-700 focus:bg-white" /></label>
 
-      <div class="sm:col-span-2 grid gap-3 sm:grid-cols-2">
+      <div class="sm:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="flex items-center gap-3 rounded-2xl bg-paper p-3">
           @if (logoPreview()) {
             <img [src]="logoPreview()" alt="" class="h-12 w-12 rounded-xl bg-white object-contain p-1" />
