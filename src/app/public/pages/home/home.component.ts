@@ -11,6 +11,7 @@ import { FeatureCardComponent } from '../../components/feature-card/feature-card
 import { PricingCardComponent } from '../../components/pricing-card/pricing-card.component';
 import { QrCode } from '../../../features/staff/components/qr-code/qr-code';
 import { ShareKitComponent } from '../../components/share-kit/share-kit.component';
+import { TestimonialsComponent } from '../../components/testimonials/testimonials.component';
 
 interface PublicHotelPreview {
   hotel_slug: string;
@@ -25,7 +26,7 @@ interface PublicHotelPreview {
 
 @Component({
   selector: 'app-public-landing-home',
-  imports: [RouterLink, CurrencyPipe, QrCode, FeatureCardComponent, PricingCardComponent, ShareKitComponent],
+  imports: [RouterLink, CurrencyPipe, QrCode, FeatureCardComponent, PricingCardComponent, ShareKitComponent, TestimonialsComponent],
   template: `
     <!-- 1. HERO -->
     <section class="relative overflow-hidden bg-forest-950 text-white">
@@ -539,6 +540,9 @@ interface PublicHotelPreview {
         </div>
       </div>
     </section>
+
+    <!-- 5a. TESTIMONIALS: rating + video & review sliders -->
+    <app-testimonials />
 
     <!-- 6. MARKETING ADDITION: INTERACTIVE PLAN & TABLE CAPACITY ESTIMATOR -->
     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-24" aria-labelledby="calc-title">
